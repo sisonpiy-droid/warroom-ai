@@ -9,10 +9,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        mission: {
-          bg: '#070B14',
-          card: '#0F172A',
-          elevated: '#111C33',
+        canvas: '#08090a',
+        panel: '#0f1011',
+        elevated: '#191a1b',
+        hover: '#222428',
+        indigoBrand: '#5e6ad2',
+        indigoAccent: '#7170ff',
+        indigoHover: '#828fff',
+        ink: {
+          primary: '#f7f8f8',
+          secondary: '#d0d6e0',
+          muted: '#8a8f98',
+          subtle: '#62666d',
         },
       },
       fontFamily: {

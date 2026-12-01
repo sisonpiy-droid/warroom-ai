@@ -2,6 +2,7 @@ import type {
   DraftArtifacts,
   ExportArtifacts,
   RoiModel,
+  RunResult,
   ScoutOutput,
   StrategistOutput,
   ValidatedRunInput,
@@ -202,5 +203,60 @@ export function buildExportArtifacts(
     hubspotDealPayload,
     outreachSequenceCsv,
     executiveMarkdownBrief,
+  };
+}
+
+export function buildBatchOutreachCsv(runs: RunResult[]): string {
+  const headers = [
+    'Company',
+    'Domain',
+    'Target_Persona',
+    'Deal_ACV_USD',
+    'Projected_Annual_Savings_USD',
+    'Payback_Months',
+    'Critic_Score',
+    'Verified_Claims',
+    'Day1_Subject',
+    'Day1_Cold_Email',
+    'Day3_LinkedIn_DM',
+    'Day7_Memo_Title',
+    'Day7_Executive_Memo',
+    'Trace_ID',
+  ];
+
+  const rows = runs.map((r) => [
+    r.input.companyName,
+    r.scout.domain,
+    r.input.targetPersona,
+    r.strategist.roi.dealSizeAcvUsd,
+    r.strategist.roi.annualSavingsUsd,
+    r.strategist.roi.paybackMonths,
+    r.finalCritique.totalScore,
+    `${r.finalCritique.verifiedClaimCount}/${r.finalCritique.totalAuditedClaims}`,
+    r.finalDraft.coldEmail.subject,
+    r.finalDraft.coldEmail.body,
+    r.finalDraft.linkedinDm,
+    r.finalDraft.executiveMemo.title,
+    r.finalDraft.executiveMemo.body,
+    r.traceId,
+  ]);
+
+  return [
+    headers.map(csvEscape).join(','),
+    ...rows.map((row) => row.map(csvEscape).join(',')),
+  ].join('\n');
+}
+
+export function buildBatchHubSpotJson(runs: RunResult[]): Record<string, unknown> {
+  return {
+    apiEndpoint: 'POST https://api.hubapi.com/crm/v3/objects/deals/batch/create',
+    generatedAt: new Date().toISOString(),
+    count: runs.length,
+    inputs: runs.map((r) => ({
+      properties: r.exports.hubspotDealPayload.properties,
+      associations: r.exports.hubspotDealPayload.associations,
+      engagementNotes: r.exports.hubspotDealPayload.engagementNotes,
+      traceId: r.traceId,
+    })),
   };
 }

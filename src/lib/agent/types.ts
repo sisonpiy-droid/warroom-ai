@@ -3,7 +3,7 @@ export type EngineMode =
   | 'hybrid-deterministic'
   | 'fallback-deterministic';
 
-export type LlmProvider = 'gemini' | 'openai' | 'none';
+export type LlmProvider = 'gemini' | 'openai' | 'anthropic' | 'none';
 
 export interface LlmConfig {
   provider: LlmProvider;
@@ -11,6 +11,27 @@ export interface LlmConfig {
   model?: string;
   baseUrl?: string;
 }
+
+export interface CriticRubricWeights {
+  evidenceGrounding: number;
+  specificityVsFluff: number;
+  personaFit: number;
+  unverifiedClaimPenalty: number;
+  ctaClarity: number;
+}
+
+export interface CriticPolicyConfig {
+  weights?: Partial<CriticRubricWeights>;
+  customBannedBuzzwords?: string[];
+  disabledDefaultBuzzwords?: string[];
+}
+
+export interface PromptOverrides {
+  strategist?: string;
+  writer?: string;
+}
+
+export type AblationMode = 'single-shot' | 'single-pass-critic' | 'bounded-dag';
 
 export interface RunRequest {
   companyName: string;
@@ -36,6 +57,12 @@ export interface RunRequest {
     lastScore: number;
     priorBuyerAngle?: string;
   };
+  /** Custom Critic rubric weights & banned buzzword policy */
+  criticPolicy?: CriticPolicyConfig;
+  /** Optional system prompt overrides for Strategist / Writer */
+  promptOverrides?: PromptOverrides;
+  /** Optional ablation execution mode for reproducible benchmarks */
+  ablationMode?: AblationMode;
   /** When true, skips live HTTP fetch (useful in offline unit tests/evals) */
   skipWebFetch?: boolean;
   llmConfig?: LlmConfig;
@@ -52,6 +79,9 @@ export interface ValidatedRunInput {
   maxRetries: number;
   dealSizeAcvUsd: number;
   skipWebFetch: boolean;
+  ablationMode: AblationMode;
+  criticPolicy?: CriticPolicyConfig;
+  promptOverrides?: PromptOverrides;
   customDraftOverride?: {
     subject?: string;
     coldEmailBody?: string;
@@ -88,12 +118,16 @@ export interface EvidenceItem {
   toolName: ScoutToolName;
   confidence: number; // 0.0 - 1.0
   verified: boolean;
+  liveExtracted?: boolean;
 }
 
 export interface ToolCallRecord {
   tool: ScoutToolName | string;
+  spanId: string;
+  parentSpanId: string;
   input: string;
   status: 'ok' | 'blocked' | 'fallback' | 'skipped';
+  startOffsetMs: number;
   latencyMs: number;
   tokensIn: number;
   tokensOut: number;
@@ -102,15 +136,27 @@ export interface ToolCallRecord {
   payload: Record<string, unknown>;
 }
 
+export interface ExtractedWebQuote {
+  tag: 'title' | 'meta' | 'h1' | 'h2';
+  text: string;
+}
+
 export interface LiveWebResult {
   attempted: boolean;
   reachable: boolean;
   status: 'fetched' | 'blocked-ssrf' | 'timeout' | 'unreachable' | 'skipped';
   httpStatus?: number;
+  finalUrl?: string;
   title?: string;
   metaDescription?: string;
+  ogDescription?: string;
   headings: string[];
   detectedKeywords: string[];
+  pricingSignals: string[];
+  enterpriseSignals: string[];
+  securitySignals: string[];
+  techHints: string[];
+  extractedQuotes: ExtractedWebQuote[];
   latencyMs: number;
   note: string;
 }
@@ -255,12 +301,7 @@ export interface DraftArtifacts {
 
 export interface CriticDimensionScore {
   name: string;
-  key:
-    | 'evidenceGrounding'
-    | 'specificityVsFluff'
-    | 'personaFit'
-    | 'unverifiedClaimPenalty'
-    | 'ctaClarity';
+  key: keyof CriticRubricWeights;
   score: number;
   maxScore: number;
   notes: string;
@@ -308,6 +349,8 @@ export interface CriticEvaluation {
   totalScore: number;
   threshold: number;
   passed: boolean;
+  appliedWeights: CriticRubricWeights;
+  activeBuzzwordCount: number;
   dimensions: CriticDimensionScore[];
   bannedBuzzwordsFound: string[];
   invalidCitations: string[];
@@ -375,6 +418,8 @@ export type AgentName =
 
 export interface NodeTelemetry {
   nodeId: DagNodeId;
+  spanId: string;
+  parentSpanId?: string;
   agent: AgentName;
   label: string;
   status: 'completed' | 'retry' | 'warning' | 'fallback';
@@ -390,11 +435,14 @@ export interface NodeTelemetry {
 
 export interface TraceEvent {
   id: string;
+  spanId: string;
+  parentSpanId?: string;
   step: number;
   nodeId: DagNodeId;
   agent: AgentName;
   action: string;
   status: 'completed' | 'retry' | 'warning' | 'fallback';
+  startOffsetMs: number;
   latencyMs: number;
   tokensIn: number;
   tokensOut: number;
@@ -432,6 +480,7 @@ export interface ExportArtifacts {
 export interface RunMetrics {
   totalLatencyMs: number;
   evidenceCount: number;
+  liveQuotesCount: number;
   citationsUsed: number;
   parallelToolsRun: number;
   buzzwordsEliminated: number;
@@ -450,7 +499,8 @@ export interface RunMetrics {
 
 export interface RunResult {
   runId: string;
-  versionTag: 'v2.0';
+  traceId: string;
+  versionTag: 'v3.0';
   mode: EngineMode;
   provider: LlmProvider;
   modelUsed: string;
@@ -485,4 +535,47 @@ export interface PresetConfig {
   dealSizeAcvUsd: number;
   criticThreshold: number;
   maxRetries: number;
+}
+
+export interface SellerProfile {
+  companyName: string;
+  sellerProduct: string;
+  sellerValueProp: string;
+  defaultPersona: string;
+  defaultAcvUsd: number;
+  defaultCriticThreshold: number;
+  defaultMaxRetries: number;
+}
+
+export interface BatchAccountRow {
+  id: string;
+  companyName: string;
+  companyUrl: string;
+  targetPersona: string;
+  dealSizeAcvUsd: number;
+  status: 'queued' | 'running' | 'completed' | 'failed';
+  error?: string;
+  result?: RunResult;
+}
+
+export type WebhookFormat = 'slack' | 'hubspot' | 'zapier';
+
+export interface WebhookConfig {
+  url: string;
+  format: WebhookFormat;
+  label: string;
+  autoDispatch: boolean;
+}
+
+export interface WebhookDeliveryLog {
+  id: string;
+  timestamp: string;
+  format: WebhookFormat;
+  url: string;
+  accountName: string;
+  dryRun: boolean;
+  ok: boolean;
+  httpStatus: number;
+  latencyMs: number;
+  message: string;
 }

@@ -4,6 +4,7 @@ import {
   computeDraftDiff,
   evaluateDraftWithCritic,
   extractCitationIds,
+  resolveActiveCriticPolicy,
 } from '../src/lib/agent/critic.ts';
 import {
   clearAccountMemoryForTests,
@@ -11,8 +12,14 @@ import {
   runWarRoomPipeline,
   validateRunRequest,
 } from '../src/lib/agent/engine.ts';
+import { buildBatchHubSpotJson, buildBatchOutreachCsv } from '../src/lib/agent/exporter.ts';
 import { STARTUP_PRESETS } from '../src/lib/agent/presets.ts';
-import { normalizeUrlAndDomain, runScoutAgent } from '../src/lib/agent/tools.ts';
+import {
+  extractHtmlSignals,
+  normalizeUrlAndDomain,
+  runScoutAgent,
+} from '../src/lib/agent/tools.ts';
+import { buildWebhookPayload, validateWebhookUrl } from '../src/lib/agent/webhook.ts';
 
 test('STARTUP_PRESETS provides 4 complete startup presets', () => {
   assert.equal(STARTUP_PRESETS.length, 4);
@@ -354,4 +361,170 @@ test('Node token and cost telemetry aggregates accurately across all 7 DAG nodes
   assert.equal(result.metrics.totalTokensOut, sumOut);
   assert.equal(result.metrics.totalCostUsd, sumCost);
   assert.ok(result.metrics.totalCostUsd > 0 && result.metrics.totalCostUsd < 0.05);
+  assert.ok(result.traceId.startsWith('trc_'));
+  assert.ok(result.dagNodes.every((n) => n.spanId.startsWith('spn_')));
+});
+
+test('Real HTML intelligence parser extracts title, meta, headings, pricing, enterprise, security & tech hints', () => {
+  const sampleHtml = `
+    <!doctype html>
+    <html>
+      <head>
+        <title>Stripe | Financial Infrastructure to Grow Your Revenue &amp; Scale</title>
+        <meta name="description" content="Stripe powers online and in-person payment processing with usage-based pricing and enterprise SLAs." />
+        <script src="/_next/static/chunks/main.js"></script>
+        <script src="https://cdn.segment.com/analytics.js/v1/key/analytics.min.js"></script>
+      </head>
+      <body>
+        <h1>Financial infrastructure to grow your revenue</h1>
+        <h2>Built for global scale with SOC 2 compliance and SAML SSO</h2>
+        <a href="/pricing">Pricing</a>
+        <p>Start for free or contact sales for custom enterprise pricing with PCI-DSS and 99.99% uptime SLA.</p>
+      </body>
+    </html>
+  `;
+  const parsed = extractHtmlSignals(sampleHtml);
+  assert.equal(parsed.title, 'Stripe | Financial Infrastructure to Grow Your Revenue & Scale');
+  assert.ok(parsed.metaDescription?.includes('usage-based pricing'));
+  assert.ok(parsed.headings.includes('Financial infrastructure to grow your revenue'));
+  assert.ok(parsed.pricingSignals.includes('Public Pricing Page'));
+  assert.ok(parsed.pricingSignals.includes('Usage-Based Pricing'));
+  assert.ok(parsed.enterpriseSignals.includes('Enterprise Tier'));
+  assert.ok(parsed.securitySignals.includes('SOC 2 Compliance'));
+  assert.ok(parsed.securitySignals.includes('SAML SSO / SCIM'));
+  assert.ok(parsed.techHints.includes('Next.js'));
+  assert.ok(parsed.techHints.includes('Segment'));
+  assert.ok(parsed.extractedQuotes.length >= 2);
+});
+
+test('Custom Critic rubric weights and custom banned buzzword overrides are enforced live', async () => {
+  const policy = resolveActiveCriticPolicy({
+    weights: {
+      evidenceGrounding: 40,
+      specificityVsFluff: 25,
+      personaFit: 15,
+      unverifiedClaimPenalty: 10,
+      ctaClarity: 10,
+    },
+    customBannedBuzzwords: ['hypergrowth'],
+  });
+  assert.equal(
+    policy.weights.evidenceGrounding +
+      policy.weights.specificityVsFluff +
+      policy.weights.personaFit +
+      policy.weights.unverifiedClaimPenalty +
+      policy.weights.ctaClarity,
+    100
+  );
+  assert.ok(policy.activeBuzzwords.includes('hypergrowth'));
+
+  const result = await runWarRoomPipeline({
+    companyName: 'Notion',
+    companyUrl: 'https://notion.so',
+    sellerProduct: 'EvalBench',
+    sellerValueProp: 'Automated LLM evaluation telemetry cutting regression bugs by 60%.',
+    skipWebFetch: true,
+    criticPolicy: {
+      weights: {
+        evidenceGrounding: 40,
+        specificityVsFluff: 25,
+        personaFit: 15,
+        unverifiedClaimPenalty: 10,
+        ctaClarity: 10,
+      },
+      customBannedBuzzwords: ['hypergrowth'],
+    },
+    customDraftOverride: {
+      subject: 'Notion hypergrowth AI quality',
+      coldEmailBody:
+        'Hi VP of Engineering,\n\nBuilt for hypergrowth teams at Notion [E1][E2][E3]. EvalBench cuts regression bugs by 60% [E4].\n\nWorth a 12-min teardown next Tuesday?',
+      linkedinDm: 'Noticed Notion scaling AI [E4] — worth a 12-min look?',
+    },
+  });
+
+  const v1 = result.iterations[0].critique;
+  assert.ok(v1.bannedBuzzwordsFound.includes('hypergrowth'));
+  assert.equal(v1.appliedWeights.evidenceGrounding, 40);
+  assert.equal(
+    v1.dimensions.find((d) => d.key === 'evidenceGrounding')?.maxScore,
+    40
+  );
+  assert.equal(result.converged, true);
+  assert.equal(result.finalCritique.bannedBuzzwordsFound.length, 0);
+});
+
+test('Outbound webhook SSRF guard blocks private/loopback/metadata/HTTP endpoints and formats Slack/HubSpot/Zapier payloads', async () => {
+  const blockedUrls = [
+    'http://127.0.0.1:8080/hook',
+    'https://localhost/webhook',
+    'https://169.254.169.254/latest/meta-data/',
+    'https://10.0.0.5/internal',
+    'https://192.168.1.1/admin',
+    'https://172.20.1.9/api',
+    'https://[::1]/hook',
+    'https://metadata.google.internal/computeMetadata/v1/',
+    'http://hooks.slack.com/services/T00/B00/XXX', // non-HTTPS rejected for webhooks
+    'https://2130706433/hook', // decimal IP obfuscation
+  ];
+  for (const url of blockedUrls) {
+    assert.equal(validateWebhookUrl(url).safe, false, `Expected SSRF guard to block ${url}`);
+  }
+
+  const okWebhook = validateWebhookUrl('https://hooks.slack.com/services/T000/B000/XXXX');
+  assert.equal(okWebhook.safe, true);
+  assert.equal(okWebhook.hostname, 'hooks.slack.com');
+
+  const run = await runWarRoomPipeline({
+    companyName: 'Figma',
+    companyUrl: 'https://figma.com',
+    sellerProduct: 'DesignOps Sync',
+    sellerValueProp: 'Automated token-to-code PR syncing cutting handoff lag by 35%.',
+    skipWebFetch: true,
+  });
+
+  const slackPayload = buildWebhookPayload('slack', run);
+  assert.ok(Array.isArray(slackPayload.blocks));
+  const hubspotPayload = buildWebhookPayload('hubspot', run);
+  assert.equal(hubspotPayload.source, 'warroom-ai-v3');
+  const zapierPayload = buildWebhookPayload('zapier', run);
+  assert.equal(zapierPayload.event, 'warroom.dossier.completed');
+
+  const batchCsv = buildBatchOutreachCsv([run]);
+  assert.ok(batchCsv.includes('Figma'));
+  assert.ok(batchCsv.includes(run.traceId));
+  const batchHubspot = buildBatchHubSpotJson([run]);
+  assert.equal(batchHubspot.count, 1);
+});
+
+test('Reproducible ablation modes demonstrate strictly improving quality from single-shot -> single-pass -> bounded DAG', async () => {
+  const baseReq = {
+    companyName: 'Stripe',
+    companyUrl: 'https://stripe.com',
+    sellerProduct: 'Postman Enterprise',
+    sellerValueProp: 'OpenAPI governance cutting partner onboarding time by 45%.',
+    targetPersona: 'VP of Platform Engineering',
+    criticThreshold: 92,
+    skipWebFetch: true,
+    customDraftOverride: {
+      subject: 'Revolutionary game-changer for Stripe',
+      coldEmailBody:
+        'Hope this finds you well! Postman is #1 in the world and guaranteed 500% instant ROI [E99]. Let me know your thoughts!',
+      linkedinDm: 'Synergy! Guaranteed 100% ROI [E99].',
+    },
+  };
+
+  const singleShot = await runWarRoomPipeline({ ...baseReq, ablationMode: 'single-shot', maxRetries: 1 });
+  const singlePass = await runWarRoomPipeline({ ...baseReq, ablationMode: 'single-pass-critic', maxRetries: 2 });
+  const boundedDag = await runWarRoomPipeline({ ...baseReq, ablationMode: 'bounded-dag', maxRetries: 3 });
+
+  assert.equal(singleShot.totalIterations, 1);
+  assert.equal(singlePass.totalIterations, 2);
+  assert.equal(boundedDag.totalIterations, 3);
+  assert.equal(singleShot.converged, false);
+  assert.equal(singlePass.converged, false);
+  assert.equal(boundedDag.converged, true);
+  assert.ok(singleShot.finalCritique.totalScore < singlePass.finalCritique.totalScore);
+  assert.ok(singlePass.finalCritique.totalScore < boundedDag.finalCritique.totalScore);
+  assert.equal(boundedDag.finalCritique.ungroundedClaims.length, 0);
+  assert.equal(boundedDag.finalCritique.invalidCitations.length, 0);
 });

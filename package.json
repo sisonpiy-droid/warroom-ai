@@ -1,9 +1,9 @@
 {
   "name": "warroom-ai",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "7-Node Parallel Multi-Agent B2B Revenue & Red-Team Critic Engine",
+  "description": "Enterprise Multi-Agent B2B Revenue Intelligence & Red-Team Critic Engine",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

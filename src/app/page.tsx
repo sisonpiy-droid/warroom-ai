@@ -1,48 +1,56 @@
 'use client';
 
-import { History, Scale } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArchitectureTab } from '@/components/ArchitectureTab';
-import { ByokModal } from '@/components/ByokModal';
-import { EvalsTab } from '@/components/EvalsTab';
-import { HeaderBar, type MainTab } from '@/components/HeaderBar';
-import { LiveDagCanvas } from '@/components/LiveDagCanvas';
+import { AppSidebar, type AppView } from '@/components/AppSidebar';
+import { BatchQueueView } from '@/components/BatchQueueView';
 import {
-  MissionConfigPanel,
-  type MissionFormState,
-} from '@/components/MissionConfigPanel';
+  CommandPalette,
+  STARTER_TARGETS,
+  type QuickResearchTarget,
+} from '@/components/CommandPalette';
+import { IntegrationsView } from '@/components/IntegrationsView';
+import { PoliciesPromptsView } from '@/components/PoliciesPromptsView';
+import { ResearchEvalsView } from '@/components/ResearchEvalsView';
+import { SavedDossiersView } from '@/components/SavedDossiersView';
+import { SettingsView } from '@/components/SettingsView';
+import { SystemArchitectureView } from '@/components/SystemArchitectureView';
+import { TopCommandBar } from '@/components/TopCommandBar';
 import {
-  ResultsWorkspace,
-  type DeepSubTab,
-  type WorkspaceLens,
-} from '@/components/ResultsWorkspace';
-import evalData from '@/data/eval-results.json';
-import { formatUsd } from '@/lib/agent/exporter';
-import { STARTUP_PRESETS } from '@/lib/agent/presets';
+  WorkspaceView,
+  type WorkspaceRunForm,
+  type WorkspaceSubView,
+} from '@/components/WorkspaceView';
+import { DEFAULT_MODELS } from '@/lib/agent/llm';
 import type {
-  EngineMode,
+  BatchAccountRow,
+  CriticPolicyConfig,
   LlmConfig,
   LlmProvider,
-  PresetConfig,
+  PromptOverrides,
   RunResult,
+  SellerProfile,
+  WebhookConfig,
+  WebhookDeliveryLog,
 } from '@/lib/agent/types';
-
-const DEFAULT_PRESET = STARTUP_PRESETS[0];
-
-function formFromPreset(preset: PresetConfig): MissionFormState {
-  return {
-    presetId: preset.id,
-    companyName: preset.companyName,
-    companyUrl: preset.companyUrl,
-    sellerProduct: preset.sellerProduct,
-    sellerValueProp: preset.sellerValueProp,
-    targetPersona: preset.targetPersona,
-    dealSizeAcvUsd: preset.dealSizeAcvUsd,
-    criticThreshold: preset.criticThreshold,
-    maxRetries: preset.maxRetries,
-    injectAdversarialV1: false,
-  };
-}
+import {
+  DEFAULT_CRITIC_POLICY,
+  DEFAULT_SELLER_PROFILE,
+  DEFAULT_WEBHOOK_CONFIG,
+  loadCriticPolicy,
+  loadPromptOverrides,
+  loadSavedDossiers,
+  loadSellerProfile,
+  loadSessionLlmConfig,
+  loadWebhookConfig,
+  loadWebhookLogs,
+  saveCriticPolicy,
+  saveDossiers,
+  savePromptOverrides,
+  saveSellerProfile,
+  saveSessionLlmConfig,
+  saveWebhookConfig,
+  saveWebhookLogs,
+} from '@/lib/storage';
 
 function normalizeDomainClient(url: string, companyName: string): string {
   const cleaned = (url || '').trim();
@@ -57,292 +65,501 @@ function normalizeDomainClient(url: string, companyName: string): string {
   return `${companyName.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24) || 'targetcompany'}.com`;
 }
 
-export default function WarRoomPage() {
-  const [activeTab, setActiveTab] = useState<MainTab>('mission');
-  const [lens, setLens] = useState<WorkspaceLens>('executive');
-  const [deepTab, setDeepTab] = useState<DeepSubTab>('claim-audit');
-  const [form, setForm] = useState<MissionFormState>(() =>
-    formFromPreset(DEFAULT_PRESET)
+function downloadFile(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+const DEFAULT_BATCH_ROWS: BatchAccountRow[] = [
+  {
+    id: 'row-stripe',
+    companyName: 'Stripe',
+    companyUrl: 'https://stripe.com',
+    targetPersona: 'VP of Platform Engineering',
+    dealSizeAcvUsd: 260000,
+    status: 'queued',
+  },
+  {
+    id: 'row-notion',
+    companyName: 'Notion',
+    companyUrl: 'https://notion.so',
+    targetPersona: 'Head of AI Engineering',
+    dealSizeAcvUsd: 180000,
+    status: 'queued',
+  },
+  {
+    id: 'row-razorpay',
+    companyName: 'Razorpay',
+    companyUrl: 'https://razorpay.com',
+    targetPersona: 'VP of Payments Infrastructure',
+    dealSizeAcvUsd: 190000,
+    status: 'queued',
+  },
+];
+
+export default function WarRoomV3App() {
+  const [activeView, setActiveView] = useState<AppView>('workspace');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [settingsInitialSection, setSettingsInitialSection] = useState<'models' | 'seller'>(
+    'models'
   );
-  const [byokOpen, setByokOpen] = useState(false);
+
+  const [sellerProfile, setSellerProfile] = useState<SellerProfile>(DEFAULT_SELLER_PROFILE);
+  const [criticPolicy, setCriticPolicy] = useState<CriticPolicyConfig>(DEFAULT_CRITIC_POLICY);
+  const [promptOverrides, setPromptOverrides] = useState<PromptOverrides>({});
+  const [webhookConfig, setWebhookConfig] = useState<WebhookConfig>(DEFAULT_WEBHOOK_CONFIG);
+  const [webhookLogs, setWebhookLogs] = useState<WebhookDeliveryLog[]>([]);
   const [llmConfig, setLlmConfig] = useState<LlmConfig>({
     provider: 'none',
     apiKey: '',
-    model: '',
+    model: DEFAULT_MODELS.none,
   });
-  const [defaultMode, setDefaultMode] = useState<EngineMode>(
-    'hybrid-deterministic'
-  );
-  const [defaultProvider, setDefaultProvider] = useState<LlmProvider>('none');
+  const [serverDefaultProvider, setServerDefaultProvider] = useState<LlmProvider>('none');
+
+  const [form, setForm] = useState<WorkspaceRunForm>({
+    companyName: STARTER_TARGETS[0].companyName,
+    companyUrl: STARTER_TARGETS[0].companyUrl,
+    targetPersona: STARTER_TARGETS[0].targetPersona,
+    dealSizeAcvUsd: STARTER_TARGETS[0].dealSizeAcvUsd,
+    criticThreshold: DEFAULT_SELLER_PROFILE.defaultCriticThreshold,
+    maxRetries: DEFAULT_SELLER_PROFILE.defaultMaxRetries,
+    skipWebFetch: false,
+    injectAdversarialV1: false,
+  });
+
+  const [subView, setSubView] = useState<WorkspaceSubView>('executive');
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<RunResult | null>(null);
-  const [runHistory, setRunHistory] = useState<RunResult[]>([]);
-  const [compareRunAId, setCompareRunAId] = useState<string>('');
-  const [compareRunBId, setCompareRunBId] = useState<string>('');
+  const [activeResult, setActiveResult] = useState<RunResult | null>(null);
+  const [savedDossiers, setSavedDossiers] = useState<RunResult[]>([]);
+  const [batchRows, setBatchRows] = useState<BatchAccountRow[]>(DEFAULT_BATCH_ROWS);
 
-  const historyRef = useRef<RunResult[]>([]);
-  historyRef.current = runHistory;
+  const dossiersRef = useRef<RunResult[]>([]);
+  dossiersRef.current = savedDossiers;
+  const sellerRef = useRef<SellerProfile>(sellerProfile);
+  sellerRef.current = sellerProfile;
+  const policyRef = useRef<CriticPolicyConfig>(criticPolicy);
+  policyRef.current = criticPolicy;
+  const promptsRef = useRef<PromptOverrides>(promptOverrides);
+  promptsRef.current = promptOverrides;
+  const llmRef = useRef<LlmConfig>(llmConfig);
+  llmRef.current = llmConfig;
 
-  const executeRun = useCallback(
-    async (targetForm: MissionFormState, activeLlm: LlmConfig) => {
-      setIsRunning(true);
-      setError(null);
-      try {
-        const headers: Record<string, string> = {
-          'Content-Type': 'application/json',
-        };
-        if (activeLlm.provider !== 'none' && activeLlm.apiKey?.trim()) {
-          headers['x-llm-provider'] = activeLlm.provider;
-          headers['x-llm-api-key'] = activeLlm.apiKey.trim();
-          if (activeLlm.model?.trim()) {
-            headers['x-llm-model'] = activeLlm.model.trim();
-          }
-        }
-
-        // Check client session history for Account Memory recall hint (supports serverless cold starts)
-        const targetDomain = normalizeDomainClient(
-          targetForm.companyUrl,
-          targetForm.companyName
-        );
-        const matchingPrior = historyRef.current.filter(
-          (r) => r.input.domain === targetDomain
-        );
-
-        const payload: Record<string, unknown> = {
-          companyName: targetForm.companyName,
-          companyUrl: targetForm.companyUrl,
-          sellerProduct: targetForm.sellerProduct,
-          sellerValueProp: targetForm.sellerValueProp,
-          targetPersona: targetForm.targetPersona,
-          dealSizeAcvUsd: targetForm.dealSizeAcvUsd,
-          criticThreshold: targetForm.criticThreshold,
-          maxRetries: targetForm.maxRetries,
-        };
-
-        if (matchingPrior.length > 0) {
-          payload.priorMemoryHint = {
-            priorRunCount: matchingPrior.length,
-            lastRunAt: matchingPrior[0].createdAt,
-            lastScore: matchingPrior[0].finalCritique.totalScore,
-            priorBuyerAngle: matchingPrior[0].strategist.targetAngle,
-          };
-        }
-
-        if (targetForm.injectAdversarialV1) {
-          payload.customDraftOverride = {
-            subject: `Revolutionary game-changer to supercharge ${targetForm.companyName}`,
-            coldEmailBody: `Hi ${targetForm.targetPersona},\n\nHope this finds you well! ${targetForm.sellerProduct} is #1 in the world and guaranteed to deliver 500% instant ROI with seamless integration [E99]. Just checking in — let me know your thoughts!`,
-            linkedinDm: `Hey! Synergy opportunity for ${targetForm.companyName} — guaranteed 100% ROI [E99]. Happy to touch base sometime!`,
-            executiveMemoBody: `${targetForm.sellerProduct} is a revolutionary platform guaranteed to deliver $99M instant ROI [E99].`,
-          };
-        }
-
-        const res = await fetch('/api/run', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          const msg = Array.isArray(data.details)
-            ? data.details.join(' · ')
-            : data.error || 'Pipeline execution failed.';
-          setError(msg);
-          return;
-        }
-        const runResult = data as RunResult;
-        setResult(runResult);
-        setRunHistory((prev) => {
-          const next = [runResult, ...prev].slice(0, 12);
-          if (next.length >= 2) {
-            setCompareRunAId(next[1].runId);
-            setCompareRunBId(next[0].runId);
-          } else {
-            setCompareRunAId(runResult.runId);
-            setCompareRunBId(runResult.runId);
-          }
-          return next;
-        });
-      } catch {
-        setError('Network error while contacting /api/run.');
-      } finally {
-        setIsRunning(false);
+  const executePipelineRequest = useCallback(
+    async (
+      targetForm: WorkspaceRunForm,
+      overrides?: {
+        seller?: SellerProfile;
+        policy?: CriticPolicyConfig;
+        prompts?: PromptOverrides;
+        llm?: LlmConfig;
       }
+    ): Promise<RunResult> => {
+      const seller = overrides?.seller ?? sellerRef.current;
+      const policy = overrides?.policy ?? policyRef.current;
+      const prompts = overrides?.prompts ?? promptsRef.current;
+      const llm = overrides?.llm ?? llmRef.current;
+
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (llm.provider !== 'none' && llm.apiKey?.trim()) {
+        headers['x-llm-provider'] = llm.provider;
+        headers['x-llm-api-key'] = llm.apiKey.trim();
+        if (llm.model?.trim()) headers['x-llm-model'] = llm.model.trim();
+        if (llm.baseUrl?.trim()) headers['x-llm-base-url'] = llm.baseUrl.trim();
+      }
+
+      const targetDomain = normalizeDomainClient(targetForm.companyUrl, targetForm.companyName);
+      const matchingPrior = dossiersRef.current.filter((r) => r.input.domain === targetDomain);
+
+      const payload: Record<string, unknown> = {
+        companyName: targetForm.companyName,
+        companyUrl: targetForm.companyUrl,
+        sellerProduct: seller.sellerProduct,
+        sellerValueProp: seller.sellerValueProp,
+        targetPersona: targetForm.targetPersona,
+        dealSizeAcvUsd: targetForm.dealSizeAcvUsd,
+        criticThreshold: targetForm.criticThreshold,
+        maxRetries: targetForm.maxRetries,
+        skipWebFetch: targetForm.skipWebFetch,
+        criticPolicy: policy,
+        promptOverrides: prompts,
+        llmConfig: llm.provider !== 'none' && llm.apiKey?.trim() ? llm : undefined,
+      };
+
+      if (matchingPrior.length > 0) {
+        payload.priorMemoryHint = {
+          priorRunCount: matchingPrior.length,
+          lastRunAt: matchingPrior[0].createdAt,
+          lastScore: matchingPrior[0].finalCritique.totalScore,
+          priorBuyerAngle: matchingPrior[0].strategist.targetAngle,
+        };
+      }
+
+      if (targetForm.injectAdversarialV1) {
+        payload.customDraftOverride = {
+          subject: `Revolutionary game-changer to supercharge ${targetForm.companyName}`,
+          coldEmailBody: `Hi ${targetForm.targetPersona},\n\nHope this finds you well! ${seller.sellerProduct} is #1 in the world and guaranteed to deliver 500% instant ROI with seamless integration [E99]. Just checking in — let me know your thoughts!`,
+          linkedinDm: `Hey! Synergy opportunity for ${targetForm.companyName} — guaranteed 100% ROI [E99]. Happy to touch base sometime!`,
+          executiveMemoBody: `${seller.sellerProduct} is a revolutionary platform guaranteed to deliver $99M instant ROI [E99].`,
+        };
+      }
+
+      const res = await fetch('/api/run', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = Array.isArray(data.details)
+          ? data.details.join(' · ')
+          : data.error || 'Intelligence pipeline failed.';
+        throw new Error(msg);
+      }
+
+      const runResult = data as RunResult;
+      setSavedDossiers((prev) => {
+        const next = [runResult, ...prev.filter((d) => d.runId !== runResult.runId)].slice(0, 25);
+        saveDossiers(next);
+        return next;
+      });
+      return runResult;
     },
     []
   );
 
-  // Load health status & restore session BYOK if present, then run initial preset once
-  useEffect(() => {
-    let savedLlm: LlmConfig = { provider: 'none', apiKey: '', model: '' };
-    try {
-      const raw = sessionStorage.getItem('warroom_byok_v1');
-      if (raw) {
-        savedLlm = JSON.parse(raw) as LlmConfig;
-        setLlmConfig(savedLlm);
+  const handleWorkspaceRun = useCallback(
+    async (customForm?: WorkspaceRunForm) => {
+      const target = customForm ?? form;
+      setIsRunning(true);
+      setError(null);
+      try {
+        const result = await executePipelineRequest(target);
+        setActiveResult(result);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Pipeline execution error.');
+      } finally {
+        setIsRunning(false);
       }
-    } catch {
-      // Ignore storage errors
-    }
+    },
+    [executePipelineRequest, form]
+  );
+
+  const handleQuickTarget = useCallback(
+    (target: QuickResearchTarget) => {
+      const nextForm: WorkspaceRunForm = {
+        ...form,
+        companyName: target.companyName,
+        companyUrl: target.companyUrl,
+        targetPersona: target.targetPersona,
+        dealSizeAcvUsd: target.dealSizeAcvUsd,
+      };
+      setForm(nextForm);
+      setActiveView('workspace');
+      void handleWorkspaceRun(nextForm);
+    },
+    [form, handleWorkspaceRun]
+  );
+
+  const handleRunBatchRow = useCallback(
+    async (row: BatchAccountRow): Promise<RunResult> => {
+      return executePipelineRequest({
+        companyName: row.companyName,
+        companyUrl: row.companyUrl,
+        targetPersona: row.targetPersona,
+        dealSizeAcvUsd: row.dealSizeAcvUsd,
+        criticThreshold: sellerRef.current.defaultCriticThreshold,
+        maxRetries: sellerRef.current.defaultMaxRetries,
+        skipWebFetch: false,
+        injectAdversarialV1: false,
+      });
+    },
+    [executePipelineRequest]
+  );
+
+  useEffect(() => {
+    const loadedSeller = loadSellerProfile();
+    const loadedPolicy = loadCriticPolicy();
+    const loadedPrompts = loadPromptOverrides();
+    const loadedWebhook = loadWebhookConfig();
+    const loadedLogs = loadWebhookLogs();
+    const loadedLlm = loadSessionLlmConfig();
+    const loadedDossiers = loadSavedDossiers();
+
+    setSellerProfile(loadedSeller);
+    setCriticPolicy(loadedPolicy);
+    setPromptOverrides(loadedPrompts);
+    setWebhookConfig(loadedWebhook);
+    setWebhookLogs(loadedLogs);
+    setLlmConfig(loadedLlm);
+    setSavedDossiers(loadedDossiers);
 
     fetch('/api/health')
       .then((r) => r.json())
       .then((h) => {
-        if (h?.defaultMode) setDefaultMode(h.defaultMode);
-        if (h?.defaultProvider) setDefaultProvider(h.defaultProvider);
+        if (h?.defaultProvider) setServerDefaultProvider(h.defaultProvider);
       })
       .catch(() => {});
 
-    executeRun(formFromPreset(DEFAULT_PRESET), savedLlm);
-  }, [executeRun]);
-
-  const handleSaveByok = (next: LlmConfig) => {
-    setLlmConfig(next);
-    try {
-      if (next.provider === 'none' || !next.apiKey?.trim()) {
-        sessionStorage.removeItem('warroom_byok_v1');
-      } else {
-        sessionStorage.setItem('warroom_byok_v1', JSON.stringify(next));
-      }
-    } catch {
-      // Ignore storage errors
+    if (loadedDossiers.length > 0) {
+      const latest = loadedDossiers[0];
+      setActiveResult(latest);
+      setForm({
+        companyName: latest.input.companyName,
+        companyUrl: latest.input.companyUrl,
+        targetPersona: latest.input.targetPersona,
+        dealSizeAcvUsd: latest.input.dealSizeAcvUsd,
+        criticThreshold: loadedSeller.defaultCriticThreshold,
+        maxRetries: loadedSeller.defaultMaxRetries,
+        skipWebFetch: false,
+        injectAdversarialV1: false,
+      });
+    } else {
+      const initialForm: WorkspaceRunForm = {
+        companyName: STARTER_TARGETS[0].companyName,
+        companyUrl: STARTER_TARGETS[0].companyUrl,
+        targetPersona: STARTER_TARGETS[0].targetPersona,
+        dealSizeAcvUsd: STARTER_TARGETS[0].dealSizeAcvUsd,
+        criticThreshold: loadedSeller.defaultCriticThreshold,
+        maxRetries: loadedSeller.defaultMaxRetries,
+        skipWebFetch: false,
+        injectAdversarialV1: false,
+      };
+      setForm(initialForm);
+      setIsRunning(true);
+      executePipelineRequest(initialForm, {
+        seller: loadedSeller,
+        policy: loadedPolicy,
+        prompts: loadedPrompts,
+        llm: loadedLlm,
+      })
+        .then((res) => setActiveResult(res))
+        .catch((err) => setError(err instanceof Error ? err.message : 'Initial run failed.'))
+        .finally(() => setIsRunning(false));
     }
-  };
+  }, [executePipelineRequest]);
 
-  const handleSelectPreset = (preset: PresetConfig) => {
-    const nextForm = formFromPreset(preset);
-    setForm(nextForm);
-    setActiveTab('mission');
-    executeRun(nextForm, llmConfig);
-  };
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
-  const hasByokKey = Boolean(
+  const activeProvider: LlmProvider =
     llmConfig.provider !== 'none' && llmConfig.apiKey?.trim()
-  );
-  const displayedMode: EngineMode = result
-    ? result.mode
-    : hasByokKey
-      ? 'live-llm'
-      : defaultMode;
-  const displayedProvider: LlmProvider = result
-    ? result.provider
-    : hasByokKey
       ? llmConfig.provider
-      : defaultProvider;
+      : serverDefaultProvider;
+  const activeModel =
+    llmConfig.provider !== 'none' && llmConfig.apiKey?.trim()
+      ? llmConfig.model?.trim() || DEFAULT_MODELS[llmConfig.provider]
+      : DEFAULT_MODELS[activeProvider];
+
+  const handleOpenDossier = (run: RunResult) => {
+    setActiveResult(run);
+    setForm({
+      companyName: run.input.companyName,
+      companyUrl: run.input.companyUrl,
+      targetPersona: run.input.targetPersona,
+      dealSizeAcvUsd: run.input.dealSizeAcvUsd,
+      criticThreshold: run.input.criticThreshold,
+      maxRetries: run.input.maxRetries,
+      skipWebFetch: false,
+      injectAdversarialV1: false,
+    });
+    setActiveView('workspace');
+  };
+
+  const handleExportMarkdown = () => {
+    if (!activeResult) return;
+    downloadFile(
+      `${activeResult.scout.domain}-warroom-brief.md`,
+      activeResult.exports.executiveMarkdownBrief,
+      'text/markdown;charset=utf-8'
+    );
+  };
+
+  const handleExportCsv = () => {
+    if (!activeResult) return;
+    downloadFile(
+      `${activeResult.scout.domain}-outreach-sequence.csv`,
+      activeResult.exports.outreachSequenceCsv,
+      'text/csv;charset=utf-8'
+    );
+  };
+
+  const handleExportHubSpot = () => {
+    if (!activeResult) return;
+    downloadFile(
+      `${activeResult.scout.domain}-hubspot-deal.json`,
+      JSON.stringify(activeResult.exports.hubspotDealPayload, null, 2),
+      'application/json;charset=utf-8'
+    );
+  };
+
+  const handleSendToIntegrations = (run: RunResult) => {
+    setActiveResult(run);
+    setActiveView('integrations');
+  };
+
+  const handleOpenModelSettings = () => {
+    setSettingsInitialSection('models');
+    setActiveView('settings');
+  };
 
   return (
-    <div className="mission-grid-bg min-h-screen bg-[#070B14] pb-14">
-      <HeaderBar
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        activeMode={displayedMode}
-        activeProvider={displayedProvider}
-        hasByokKey={hasByokKey}
-        onOpenByok={() => setByokOpen(true)}
-        evalPassRate={evalData.summary.passRatePct}
-        evalTotal={evalData.summary.totalCases}
-        sessionRunCount={runHistory.length}
+    <div className="flex min-h-screen bg-[#08090a] text-[#f7f8f8]">
+      <AppSidebar
+        activeView={activeView}
+        onSelectView={setActiveView}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        savedDossierCount={savedDossiers.length}
+        batchCount={batchRows.length}
+        activeProvider={activeProvider}
+        activeModel={activeModel}
+        onOpenModelSettings={handleOpenModelSettings}
       />
 
-      <main className="mx-auto max-w-[1440px] space-y-5 px-4 pt-5 sm:px-6">
-        {activeTab === 'mission' && (
-          <>
-            <MissionConfigPanel
-              presets={STARTUP_PRESETS}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopCommandBar
+          activeView={activeView}
+          activeResult={activeResult}
+          activeProvider={activeProvider}
+          onOpenPalette={() => setPaletteOpen(true)}
+          onQuickExportMarkdown={activeResult ? handleExportMarkdown : undefined}
+          onOpenModels={handleOpenModelSettings}
+        />
+
+        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-5 sm:px-6">
+          {activeView === 'workspace' && (
+            <WorkspaceView
               form={form}
-              onChange={setForm}
-              onSelectPreset={handleSelectPreset}
-              onRun={() => executeRun(form, llmConfig)}
+              onChangeForm={setForm}
+              onRun={() => void handleWorkspaceRun()}
+              onQuickTarget={handleQuickTarget}
               isRunning={isRunning}
               error={error}
-              accountMemory={result?.accountMemory}
+              result={activeResult}
+              activeSubView={subView}
+              onSubViewChange={setSubView}
+              onSendWebhook={handleSendToIntegrations}
+              sellerProduct={sellerProfile.sellerProduct}
             />
+          )}
 
-            {result ? (
-              <>
-                {/* Interactive Live 7-Node Multi-Agent DAG */}
-                <LiveDagCanvas result={result} />
+          {activeView === 'batch' && (
+            <BatchQueueView
+              rows={batchRows}
+              onChangeRows={setBatchRows}
+              onRunSingleRow={handleRunBatchRow}
+              onOpenDossier={handleOpenDossier}
+              defaultPersona={sellerProfile.defaultPersona}
+              defaultAcvUsd={sellerProfile.defaultAcvUsd}
+            />
+          )}
 
-                {/* Session Run History Strip (when 2+ runs exist) */}
-                {runHistory.length > 1 && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-[#0B1222] px-4 py-2.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                        <History className="h-3.5 w-3.5 text-cyan-400" />
-                        Session Runs ({runHistory.length})
-                      </span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {runHistory.slice(0, 6).map((r, idx) => {
-                          const isSelected = r.runId === result.runId;
-                          return (
-                            <button
-                              key={r.runId}
-                              type="button"
-                              onClick={() => setResult(r)}
-                              className={`rounded-lg border px-2.5 py-1 font-mono text-[10px] transition ${
-                                isSelected
-                                  ? 'border-cyan-400/70 bg-cyan-500/15 text-cyan-200'
-                                  : 'border-slate-800 bg-[#070B14] text-slate-400 hover:border-slate-700 hover:text-white'
-                              }`}
-                            >
-                              #{runHistory.length - idx} {r.input.companyName.split(' ')[0]} ·{' '}
-                              <span className="text-emerald-300">
-                                {r.finalCritique.totalScore}
-                              </span>{' '}
-                              · {formatUsd(r.input.dealSizeAcvUsd)}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
+          {activeView === 'dossiers' && (
+            <SavedDossiersView
+              dossiers={savedDossiers}
+              onOpenDossier={handleOpenDossier}
+              onDeleteDossier={(runId) => {
+                setSavedDossiers((prev) => {
+                  const next = prev.filter((d) => d.runId !== runId);
+                  saveDossiers(next);
+                  return next;
+                });
+              }}
+              onClearAll={() => {
+                setSavedDossiers([]);
+                saveDossiers([]);
+              }}
+            />
+          )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLens('telemetry');
-                        setDeepTab('compare');
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-500/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-violet-200 hover:bg-violet-500/25"
-                    >
-                      <Scale className="h-3 w-3" />
-                      A/B Compare Runs
-                    </button>
-                  </div>
-                )}
+          {activeView === 'policies' && (
+            <PoliciesPromptsView
+              policy={criticPolicy}
+              onChangePolicy={(next) => {
+                setCriticPolicy(next);
+                saveCriticPolicy(next);
+              }}
+              promptOverrides={promptOverrides}
+              onChangePromptOverrides={(next) => {
+                setPromptOverrides(next);
+                savePromptOverrides(next);
+              }}
+            />
+          )}
 
-                {/* Progressive Disclosure Workspace (Executive Summary vs Deep Telemetry) */}
-                <ResultsWorkspace
-                  result={result}
-                  runHistory={runHistory}
-                  lens={lens}
-                  onLensChange={setLens}
-                  deepTab={deepTab}
-                  onDeepTabChange={setDeepTab}
-                  compareRunAId={compareRunAId}
-                  compareRunBId={compareRunBId}
-                  onSelectCompareA={setCompareRunAId}
-                  onSelectCompareB={setCompareRunBId}
-                />
-              </>
-            ) : (
-              <div className="flex h-64 items-center justify-center rounded-2xl border border-slate-800 bg-[#0F172A] font-mono text-xs text-slate-400">
-                Initializing 7-Node Parallel Multi-Agent DAG (Orchestrator → 4-Tool Scout → Strategist || ROI Quantifier → Writer ⇄ Red-Team Critic → CRM Exporter)...
-              </div>
-            )}
-          </>
-        )}
+          {activeView === 'integrations' && (
+            <IntegrationsView
+              config={webhookConfig}
+              onChangeConfig={(next) => {
+                setWebhookConfig(next);
+                saveWebhookConfig(next);
+              }}
+              logs={webhookLogs}
+              onAppendLog={(log) => {
+                setWebhookLogs((prev) => {
+                  const next = [log, ...prev].slice(0, 30);
+                  saveWebhookLogs(next);
+                  return next;
+                });
+              }}
+              activeResult={activeResult}
+            />
+          )}
 
-        {activeTab === 'evals' && <EvalsTab />}
+          {activeView === 'evals' && <ResearchEvalsView />}
 
-        {activeTab === 'architecture' && <ArchitectureTab />}
-      </main>
+          {activeView === 'architecture' && <SystemArchitectureView />}
 
-      <ByokModal
-        open={byokOpen}
-        onClose={() => setByokOpen(false)}
-        config={llmConfig}
-        onSave={handleSaveByok}
+          {activeView === 'settings' && (
+            <SettingsView
+              initialSection={settingsInitialSection}
+              llmConfig={llmConfig}
+              onSaveLlmConfig={(next) => {
+                setLlmConfig(next);
+                saveSessionLlmConfig(next);
+              }}
+              sellerProfile={sellerProfile}
+              onSaveSellerProfile={(next) => {
+                setSellerProfile(next);
+                saveSellerProfile(next);
+                setForm((f) => ({
+                  ...f,
+                  criticThreshold: next.defaultCriticThreshold,
+                  maxRetries: next.defaultMaxRetries,
+                }));
+              }}
+            />
+          )}
+        </main>
+      </div>
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onSelectView={setActiveView}
+        onLaunchTarget={handleQuickTarget}
+        savedDossiers={savedDossiers}
+        onOpenDossier={handleOpenDossier}
+        hasActiveResult={Boolean(activeResult)}
+        onExportCsv={handleExportCsv}
+        onExportHubSpot={handleExportHubSpot}
+        onExportMarkdown={handleExportMarkdown}
+        onOpenModels={handleOpenModelSettings}
       />
     </div>
   );

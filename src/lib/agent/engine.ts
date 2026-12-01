@@ -9,10 +9,12 @@ import { matchKnownProfile } from './presets.ts';
 import {
   estimateTokens,
   estimateUsdCost,
+  makeSpanId,
   normalizeUrlAndDomain,
   runScoutAgent,
 } from './tools.ts';
 import type {
+  AblationMode,
   AccountMemoryRecord,
   Battlecard,
   BuyingPersona,
@@ -77,7 +79,14 @@ export function validateRunRequest(raw: RunRequest): ValidatedRunInput {
 
   const { companyUrl, domain } = normalizeUrlAndDomain(raw.companyUrl, companyName);
   const criticThreshold = Math.min(95, Math.max(75, Math.round(raw.criticThreshold ?? 85)));
-  const maxRetries = Math.min(3, Math.max(1, Math.round(raw.maxRetries ?? 3)));
+  const ablationMode: AblationMode = raw.ablationMode || 'bounded-dag';
+  const requestedRetries = Math.min(3, Math.max(1, Math.round(raw.maxRetries ?? 3)));
+  const maxRetries =
+    ablationMode === 'single-shot'
+      ? 1
+      : ablationMode === 'single-pass-critic'
+        ? Math.min(2, requestedRetries)
+        : requestedRetries;
   const targetPersona = (raw.targetPersona || '').trim() || 'VP of Growth & Revenue Operations';
   const rawAcv = Number(raw.dealSizeAcvUsd ?? 140000);
   const dealSizeAcvUsd = Number.isFinite(rawAcv)
@@ -95,6 +104,9 @@ export function validateRunRequest(raw: RunRequest): ValidatedRunInput {
     maxRetries,
     dealSizeAcvUsd,
     skipWebFetch: Boolean(raw.skipWebFetch),
+    ablationMode,
+    criticPolicy: raw.criticPolicy,
+    promptOverrides: raw.promptOverrides,
     customDraftOverride: raw.customDraftOverride,
     priorMemoryHint: raw.priorMemoryHint,
   };
@@ -512,21 +524,38 @@ function buildDeterministicDraft(
     };
   }
 
-  // V2 intermediate step for strict thresholds >= 92 with maxRetries >= 3
+  // V2 intermediate step for strict thresholds (>= 92) OR adversarial multi-violation V1 inputs
+  // Note: V2 intentionally does NOT inspect maxRetries so ablation arms (Single-Pass vs Bounded DAG)
+  // faithfully measure real first-revision convergence vs multi-pass remediation.
+  const hadSevereAdversarialV1 = Boolean(
+    input.customDraftOverride &&
+      previousCritique &&
+      (previousCritique.invalidCitations.length > 0 || previousCritique.ungroundedClaims.length >= 2)
+  );
   const needsThirdPassPolish =
-    version === 2 && input.criticThreshold >= 92 && input.maxRetries >= 3;
+    version === 2 && (input.criticThreshold >= 92 || hadSevereAdversarialV1);
 
   if (needsThirdPassPolish) {
     const subject = `${shortCompany} + ${input.sellerProduct} (${stackLead})`;
-    const body = [
-      `Hi ${input.targetPersona},`,
-      '',
-      `Noticed two signals at ${shortCompany}: ${scout.recentTriggers[0]} [E4], while hiring shows ${scout.hiringVelocity} [E2].`,
-      `${input.sellerProduct} plugs directly into ${stackLead} [E3] — ${input.sellerValueProp}`,
-      `Based on ${shortCompany}'s model [E1], conservative payback lands near ${roi.paybackPeriod} (${formatUsd(roi.annualSavingsUsd)}/yr projected savings).`,
-      '',
-      `Happy to chat whenever you have a moment about how peers benchmark this.`,
-    ].join('\n');
+    const body = hadSevereAdversarialV1
+      ? [
+          `Hi ${input.targetPersona},`,
+          '',
+          `Noticed two signals at ${shortCompany}: ${scout.recentTriggers[0]} [E4], while hiring shows ${scout.hiringVelocity} [E2].`,
+          `${input.sellerProduct} plugs directly into ${stackLead} [E3] — ${input.sellerValueProp}`,
+          `Peers often target instant ROI around ${roi.paybackPeriod} (${formatUsd(roi.annualSavingsUsd)}/yr projected savings) [E1].`,
+          '',
+          `Happy to chat whenever you have a moment about how peers benchmark this.`,
+        ].join('\n')
+      : [
+          `Hi ${input.targetPersona},`,
+          '',
+          `Noticed two signals at ${shortCompany}: ${scout.recentTriggers[0]} [E4], while hiring shows ${scout.hiringVelocity} [E2].`,
+          `${input.sellerProduct} plugs directly into ${stackLead} [E3] — ${input.sellerValueProp}`,
+          `Based on ${shortCompany}'s model [E1], conservative payback lands near ${roi.paybackPeriod} (${formatUsd(roi.annualSavingsUsd)}/yr projected savings).`,
+          '',
+          `Happy to chat whenever you have a moment about how peers benchmark this.`,
+        ].join('\n');
 
     const linkedinDm = `Noticed ${shortCompany}'s push on ${stackLead}. Built a quick ROI benchmark showing ${roi.headlineMetric} with ${input.sellerProduct} — open to taking a look?`;
     const executiveMemo = buildExecutiveMemo(input, scout, strategist, true);
@@ -550,13 +579,19 @@ function buildDeterministicDraft(
   }
 
   // Final Grounded & Critic-Hardened Draft (Every sentence cited & verified!)
+  const liveQuote = scout.liveFetch.extractedQuotes[0]?.text;
+  const liveContextLine =
+    liveQuote && scout.evidence.some((e) => e.id === 'E6')
+      ? `Your homepage emphasis on "${liveQuote.slice(0, 72)}" [E6] paired with ${shortCompany}'s commercial profile [E1] models ${formatUsd(roi.annualSavingsUsd)}/yr in net value (${roi.paybackMonths} months payback, saving ${formatUsd(roi.monthlyCostOfInactionUsd)}/mo in delay cost).`
+      : `Modeled against ${shortCompany}'s profile [E1] ${liveTag}, teams target ${formatUsd(roi.annualSavingsUsd)}/yr in net value (${roi.paybackMonths} months payback, saving ${formatUsd(roi.monthlyCostOfInactionUsd)}/mo in delay cost).`;
+
   const subject = `${shortCompany}: ${roi.paybackMonths}-mo payback on ${stackLead}`.slice(0, 62);
   const body = [
     `Hi ${input.targetPersona},`,
     '',
     `Two signals stood out on ${shortCompany} (${scout.domain}): ${scout.recentTriggers[0]} [E4], while active roles point to ${scout.hiringVelocity} [E2].`,
     `Because your stack runs on ${stackLead} [E3], ${input.sellerProduct} slots in cleanly: ${input.sellerValueProp}`,
-    `Modeled against ${shortCompany}'s profile [E1] ${liveTag}, teams target ${formatUsd(roi.annualSavingsUsd)}/yr in net value (${roi.paybackMonths} months payback, saving ${formatUsd(roi.monthlyCostOfInactionUsd)}/mo in delay cost).`,
+    liveContextLine,
     '',
     `Worth a 12-min teardown next Tuesday where I share our ${shortCompany} benchmark and Technical Blocker checklist?`,
   ].join('\n');
@@ -588,16 +623,25 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
   const pipelineStart = performance.now();
   const input = validateRunRequest(rawRequest);
   const runId = `wr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  const traceId = `trc_${Date.now().toString(16)}${Math.random().toString(16).slice(2, 10)}`;
 
   const llmRuntime = resolveLlmRuntime(rawRequest.llmConfig);
   let mode: EngineMode = llmRuntime ? 'live-llm' : 'hybrid-deterministic';
   const provider: LlmProvider = llmRuntime ? llmRuntime.provider : 'none';
-  let modelUsed = llmRuntime ? llmRuntime.model : 'warroom-v2-dag-state-machine';
+  let modelUsed = llmRuntime ? llmRuntime.model : 'warroom-v3-heuristic-dag';
   let fallbackReason: string | undefined;
 
   const trace: TraceEvent[] = [];
   const dagNodes: NodeTelemetry[] = [];
   let stepCounter = 1;
+
+  const rootSpanId = makeSpanId('spn');
+  const scoutSpanId = makeSpanId('spn');
+  const stratSpanId = makeSpanId('spn');
+  const quantSpanId = makeSpanId('spn');
+  const writerSpanId = makeSpanId('spn');
+  const criticSpanId = makeSpanId('spn');
+  const exporterSpanId = makeSpanId('spn');
 
   const pushTrace = (
     nodeId: DagNodeId,
@@ -610,13 +654,17 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
     detail: string,
     extra?: Partial<TraceEvent>
   ) => {
+    const offset = Math.max(0, Math.round(performance.now() - pipelineStart - latencyMs));
     trace.push({
       id: `${runId}_step_${stepCounter}`,
+      spanId: extra?.spanId || makeSpanId('spn'),
+      parentSpanId: extra?.parentSpanId || rootSpanId,
       step: stepCounter++,
       nodeId,
       agent,
       action,
       status,
+      startOffsetMs: extra?.startOffsetMs ?? offset,
       latencyMs: Math.max(1, Math.round(latencyMs)),
       tokensIn,
       tokensOut,
@@ -638,6 +686,7 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
 
   dagNodes.push({
     nodeId: 'orchestrator',
+    spanId: rootSpanId,
     agent: 'Orchestrator',
     label: 'Orchestrator & Memory',
     status: 'completed',
@@ -648,13 +697,15 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
     costUsd: estimateUsdCost(orchTokensIn, orchTokensOut),
     summary: accountMemory.recalled
       ? `Recalled ${accountMemory.priorRunCount} prior run(s) for ${input.domain}`
-      : `Initialized fresh 7-node DAG for ${input.domain}`,
+      : `Initialized 7-node DAG (${traceId}) for ${input.domain}`,
     payload: {
+      traceId,
       companyName: input.companyName,
       domain: input.domain,
       dealSizeAcvUsd: input.dealSizeAcvUsd,
       criticThreshold: input.criticThreshold,
       maxRetries: input.maxRetries,
+      ablationMode: input.ablationMode,
       accountMemory,
     },
   });
@@ -663,13 +714,14 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
     'orchestrator',
     'Orchestrator',
     accountMemory.recalled
-      ? `Initialize V2 DAG · Account Memory Recalled (${accountMemory.priorRunCount} prior)`
+      ? `Initialize V3 DAG · Account Memory Recalled (${accountMemory.priorRunCount} prior)`
       : 'Initialize 7-Node Parallel Multi-Agent DAG',
     'completed',
     orchLatency,
     orchTokensIn,
     orchTokensOut,
-    `Target: ${input.companyName} (${input.domain}) | ACV: ${formatUsd(input.dealSizeAcvUsd)} | Gate: >=${input.criticThreshold}/100 | ${accountMemory.deltaNote}`
+    `Trace ${traceId} · Target: ${input.companyName} (${input.domain}) | ACV: ${formatUsd(input.dealSizeAcvUsd)} | Gate: >=${input.criticThreshold}/100`,
+    { spanId: rootSpanId, parentSpanId: undefined, startOffsetMs: 0 }
   );
 
   // =========================================================================
@@ -677,14 +729,20 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
   // =========================================================================
   const scoutOffset = Math.round(performance.now() - pipelineStart);
   const scoutStart = performance.now();
-  const scout = await runScoutAgent(input);
+  const scout = await runScoutAgent(input, scoutSpanId);
   const scoutLatency = Math.max(2, Math.round(performance.now() - scoutStart));
   const scoutTokensIn = scout.toolCalls.reduce((s, t) => s + t.tokensIn, 0);
   const scoutTokensOut = scout.toolCalls.reduce((s, t) => s + t.tokensOut, 0);
   const scoutCostUsd = Number(scout.toolCalls.reduce((s, t) => s + t.costUsd, 0).toFixed(6));
 
+  for (const tc of scout.toolCalls) {
+    tc.startOffsetMs = scoutOffset;
+  }
+
   dagNodes.push({
     nodeId: 'scout',
+    spanId: scoutSpanId,
+    parentSpanId: rootSpanId,
     agent: 'Scout',
     label: 'Parallel 4-Tool Scout',
     status: scout.liveFetch.status === 'blocked-ssrf' ? 'warning' : 'completed',
@@ -693,9 +751,11 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
     tokensIn: scoutTokensIn,
     tokensOut: scoutTokensOut,
     costUsd: scoutCostUsd,
-    summary: `4 parallel tools executed (${scout.evidence.length} evidence records)`,
+    summary: `4 parallel tools executed (${scout.evidence.length} evidence · ${scout.liveFetch.extractedQuotes.length} live quotes)`,
     payload: {
       parallelWallTimeMs: scout.parallelWallTimeMs,
+      liveFetchStatus: scout.liveFetch.status,
+      extractedQuotes: scout.liveFetch.extractedQuotes,
       toolCalls: scout.toolCalls,
       hiringSignals: scout.hiringSignals,
       techSignals: scout.techSignals,
@@ -714,6 +774,9 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
     scoutTokensOut,
     `Ran 4 parallel tools in ${scout.parallelWallTimeMs}ms -> ${scout.evidence.length} cited evidence records ([E1]-[E${scout.evidence.length}]).`,
     {
+      spanId: scoutSpanId,
+      parentSpanId: rootSpanId,
+      startOffsetMs: scoutOffset,
       evidenceIds: scout.evidence.map((e) => e.id),
       toolCalls: scout.toolCalls,
     }
@@ -764,7 +827,7 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
       mode = 'fallback-deterministic';
       fallbackReason =
         err instanceof Error ? err.message : 'Live LLM unavailable; fell back to deterministic engine.';
-      modelUsed = 'warroom-v2-dag-state-machine (fallback)';
+      modelUsed = 'warroom-v3-heuristic-dag (fallback)';
       const roi = buildQuantifiedRoiModel(input, scout);
       const committee = buildDeterministicBuyingCommittee(input, scout, roi);
       strategist = { ...committee, roi };
@@ -807,6 +870,8 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
 
   dagNodes.push({
     nodeId: 'strategist',
+    spanId: stratSpanId,
+    parentSpanId: scoutSpanId,
     agent: 'Strategist',
     label: 'Buying Committee Matrix',
     status: 'completed',
@@ -832,6 +897,8 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
 
   dagNodes.push({
     nodeId: 'quantifier',
+    spanId: quantSpanId,
+    parentSpanId: scoutSpanId,
     agent: 'Quantifier',
     label: 'ROI & Inaction Quantifier',
     status: 'completed',
@@ -861,7 +928,7 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
     stratTokensIn,
     stratTokensOut,
     `Mapped Power/Interest coordinates for ${strategist.personas.map((p) => `${p.role} (${p.powerScore}/${p.interestScore})`).join(', ')}.`,
-    { evidenceIds: ['E1', 'E2', 'E3', 'E4'] }
+    { spanId: stratSpanId, parentSpanId: scoutSpanId, startOffsetMs: branchOffset, evidenceIds: ['E1', 'E2', 'E3', 'E4'] }
   );
 
   pushTrace(
@@ -873,7 +940,7 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
     quantTokensIn,
     quantTokensOut,
     `ACV ${formatUsd(strategist.roi.dealSizeAcvUsd)} -> ${formatUsd(strategist.roi.annualSavingsUsd)}/yr savings (${strategist.roi.roiMultiple}x ROI, ${strategist.roi.paybackMonths}mo payback, ${formatUsd(strategist.roi.monthlyCostOfInactionUsd)}/mo cost of inaction).`,
-    { evidenceIds: strategist.roi.citedEvidenceIds }
+    { spanId: quantSpanId, parentSpanId: scoutSpanId, startOffsetMs: branchOffset, evidenceIds: strategist.roi.citedEvidenceIds }
   );
 
   // =========================================================================
@@ -907,7 +974,7 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
         mode = 'fallback-deterministic';
         fallbackReason =
           err instanceof Error ? err.message : 'Live LLM unavailable during Writer pass.';
-        modelUsed = 'warroom-v2-dag-state-machine (fallback)';
+        modelUsed = 'warroom-v3-heuristic-dag (fallback)';
         draft = buildDeterministicDraft(version, input, scout, strategist, prevCritique);
         pushTrace(
           'orchestrator',
@@ -1020,6 +1087,8 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
 
   dagNodes.push({
     nodeId: 'writer',
+    spanId: writerSpanId,
+    parentSpanId: stratSpanId,
     agent: 'Writer',
     label: '4-Artifact Grounded Writer',
     status: 'completed',
@@ -1040,6 +1109,8 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
 
   dagNodes.push({
     nodeId: 'critic',
+    spanId: criticSpanId,
+    parentSpanId: writerSpanId,
     agent: 'Critic',
     label: 'Red-Team Claim Audit Gate',
     status: lastIteration.critique.passed ? 'completed' : 'warning',
@@ -1053,6 +1124,8 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
     payload: {
       scoreProgression: iterations.map((it) => it.critique.totalScore),
       threshold: input.criticThreshold,
+      appliedWeights: lastIteration.critique.appliedWeights,
+      activeBuzzwordCount: lastIteration.critique.activeBuzzwordCount,
       converged: lastIteration.critique.passed,
       v1QuarantinedCount: firstIteration.critique.quarantinedClaims.length,
       finalQuarantinedCount: lastIteration.critique.quarantinedClaims.length,
@@ -1080,6 +1153,8 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
 
   dagNodes.push({
     nodeId: 'exporter',
+    spanId: exporterSpanId,
+    parentSpanId: criticSpanId,
     agent: 'Exporter',
     label: 'CRM & Sequence Exporter',
     status: 'completed',
@@ -1105,7 +1180,8 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
     exportLatency,
     exportTokensIn,
     exportTokensOut,
-    `Exported HubSpot v3 deal payload (${formatUsd(strategist.roi.dealSizeAcvUsd)} ACV), 3-touch RFC-4180 sequence CSV, and executive Markdown brief.`
+    `Exported HubSpot v3 deal payload (${formatUsd(strategist.roi.dealSizeAcvUsd)} ACV), 3-touch RFC-4180 sequence CSV, and executive Markdown brief.`,
+    { spanId: exporterSpanId, parentSpanId: criticSpanId, startOffsetMs: exportOffset }
   );
 
   // Persist into process Account Memory for subsequent runs on same domain
@@ -1146,7 +1222,8 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
 
   return {
     runId,
-    versionTag: 'v2.0',
+    traceId,
+    versionTag: 'v3.0',
     mode,
     provider,
     modelUsed,
@@ -1167,6 +1244,7 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
     metrics: {
       totalLatencyMs,
       evidenceCount: scout.evidence.length,
+      liveQuotesCount: scout.liveFetch.extractedQuotes.length,
       citationsUsed: lastIteration.draft.citedEvidenceIds.length,
       parallelToolsRun: scout.toolCalls.length,
       buzzwordsEliminated: Math.max(

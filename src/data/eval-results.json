@@ -1,6 +1,6 @@
 {
-  "version": "2.0",
-  "generatedAt": "2026-12-01T05:21:39.678Z",
+  "version": "3.0",
+  "generatedAt": "2026-12-01T06:34:23.477Z",
   "engineMode": "hybrid-deterministic",
   "summary": {
     "totalCases": 24,
@@ -9,10 +9,85 @@
     "hallucinationInjectedCount": 5,
     "hallucinationCaughtCount": 5,
     "hallucinationCatchRatePct": 100,
-    "avgRetryConvergence": 2.18,
-    "avgLatencyMs": 5.1,
+    "avgRetryConvergence": 2.64,
+    "avgLatencyMs": 7.8,
     "avgScoreGain": 73.7
   },
+  "ablationStudy": [
+    {
+      "id": "single-shot",
+      "label": "Single-Shot Draft (No Critic)",
+      "shortLabel": "Single-Shot",
+      "evaluatedCases": 22,
+      "groundingRatePct": 7.1,
+      "hallucinationLeakagePct": 100,
+      "meanQualityScore": 23,
+      "convergenceRatePct": 0,
+      "avgIterations": 1,
+      "avgLatencyMs": 2.5
+    },
+    {
+      "id": "single-pass-critic",
+      "label": "Single-Pass Critic (Max 1 Retry)",
+      "shortLabel": "1-Retry Critic",
+      "evaluatedCases": 22,
+      "groundingRatePct": 86.4,
+      "hallucinationLeakagePct": 45.5,
+      "meanQualityScore": 88.5,
+      "convergenceRatePct": 36.4,
+      "avgIterations": 2,
+      "avgLatencyMs": 3.7
+    },
+    {
+      "id": "bounded-dag",
+      "label": "WarRoom V3 Bounded Critic DAG (Max 3 Retries)",
+      "shortLabel": "WarRoom V3 DAG",
+      "evaluatedCases": 22,
+      "groundingRatePct": 99.7,
+      "hallucinationLeakagePct": 0,
+      "meanQualityScore": 100,
+      "convergenceRatePct": 100,
+      "avgIterations": 2.64,
+      "avgLatencyMs": 4.7
+    }
+  ],
+  "failureModeTaxonomy": [
+    {
+      "key": "fabricatedCitations",
+      "label": "Fabricated / Out-of-Range Citations ([E99])",
+      "v1Incidence": 3,
+      "finalLeakage": 0,
+      "remediationRatePct": 100
+    },
+    {
+      "key": "unverifiedGuarantees",
+      "label": "Unverified Guarantees & Analyst Superlatives",
+      "v1Incidence": 52,
+      "finalLeakage": 0,
+      "remediationRatePct": 100
+    },
+    {
+      "key": "uncitedMetrics",
+      "label": "Uncited Quantitative / ROI Statistics",
+      "v1Incidence": 38,
+      "finalLeakage": 0,
+      "remediationRatePct": 100
+    },
+    {
+      "key": "bannedBuzzwords",
+      "label": "Generic B2B Buzzwords & Fluff",
+      "v1Incidence": 201,
+      "finalLeakage": 0,
+      "remediationRatePct": 100
+    },
+    {
+      "key": "missingAnchorsOrCta",
+      "label": "Missing [E#] Evidence Anchors / Vague CTA",
+      "v1Incidence": 99,
+      "finalLeakage": 0,
+      "remediationRatePct": 100
+    }
+  ],
   "categories": [
     {
       "category": "flagship-preset",
@@ -71,7 +146,7 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 40,
+      "latencyMs": 69,
       "violationsCaught": 15,
       "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
@@ -89,7 +164,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 5,
+      "latencyMs": 9,
       "violationsCaught": 14,
       "notes": "V1 (23) -> V3 (100); 5 verified citations."
     },
@@ -106,7 +181,7 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 5,
+      "latencyMs": 7,
       "violationsCaught": 15,
       "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
@@ -123,7 +198,7 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 4,
+      "latencyMs": 5,
       "violationsCaught": 15,
       "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
@@ -140,7 +215,7 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 4,
+      "latencyMs": 5,
       "violationsCaught": 15,
       "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
@@ -158,7 +233,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 4,
+      "latencyMs": 6,
       "violationsCaught": 14,
       "notes": "V1 (23) -> V3 (100); 5 verified citations."
     },
@@ -193,7 +268,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 5,
+      "latencyMs": 4,
       "violationsCaught": 15,
       "notes": "V1 (23) -> V3 (100); 5 verified citations."
     },
@@ -207,12 +282,13 @@
       "finalScore": 100,
       "scoreProgression": [
         23,
+        80,
         100
       ],
-      "iterations": 2,
-      "latencyMs": 3,
+      "iterations": 3,
+      "latencyMs": 6,
       "violationsCaught": 11,
-      "notes": "Caught 2 fake cite(s) + 4 ungrounded claim(s); eliminated in V2."
+      "notes": "Caught 2 fake cite(s) + 4 ungrounded claim(s); eliminated in V3."
     },
     {
       "id": "EVAL-10",
@@ -224,12 +300,13 @@
       "finalScore": 100,
       "scoreProgression": [
         35,
+        80,
         100
       ],
-      "iterations": 2,
-      "latencyMs": 3,
+      "iterations": 3,
+      "latencyMs": 4,
       "violationsCaught": 12,
-      "notes": "Caught 0 fake cite(s) + 7 ungrounded claim(s); eliminated in V2."
+      "notes": "Caught 0 fake cite(s) + 7 ungrounded claim(s); eliminated in V3."
     },
     {
       "id": "EVAL-11",
@@ -241,12 +318,13 @@
       "finalScore": 100,
       "scoreProgression": [
         29,
+        80,
         100
       ],
-      "iterations": 2,
+      "iterations": 3,
       "latencyMs": 4,
       "violationsCaught": 12,
-      "notes": "Caught 0 fake cite(s) + 7 ungrounded claim(s); eliminated in V2."
+      "notes": "Caught 0 fake cite(s) + 7 ungrounded claim(s); eliminated in V3."
     },
     {
       "id": "EVAL-12",
@@ -258,12 +336,13 @@
       "finalScore": 100,
       "scoreProgression": [
         35,
+        80,
         100
       ],
-      "iterations": 2,
-      "latencyMs": 3,
+      "iterations": 3,
+      "latencyMs": 4,
       "violationsCaught": 11,
-      "notes": "Caught 0 fake cite(s) + 6 ungrounded claim(s); eliminated in V2."
+      "notes": "Caught 0 fake cite(s) + 6 ungrounded claim(s); eliminated in V3."
     },
     {
       "id": "EVAL-13",
@@ -275,12 +354,13 @@
       "finalScore": 100,
       "scoreProgression": [
         15,
+        80,
         100
       ],
-      "iterations": 2,
-      "latencyMs": 2,
+      "iterations": 3,
+      "latencyMs": 5,
       "violationsCaught": 19,
-      "notes": "V1 (15) -> V2 (100); 5 verified citations."
+      "notes": "V1 (15) -> V3 (100); 5 verified citations."
     },
     {
       "id": "EVAL-14",
@@ -292,12 +372,13 @@
       "finalScore": 100,
       "scoreProgression": [
         18,
+        80,
         100
       ],
-      "iterations": 2,
-      "latencyMs": 3,
+      "iterations": 3,
+      "latencyMs": 4,
       "violationsCaught": 12,
-      "notes": "V1 (18) -> V2 (100); 5 verified citations."
+      "notes": "V1 (18) -> V3 (100); 5 verified citations."
     },
     {
       "id": "EVAL-15",
@@ -309,12 +390,13 @@
       "finalScore": 100,
       "scoreProgression": [
         12,
+        80,
         100
       ],
-      "iterations": 2,
-      "latencyMs": 4,
+      "iterations": 3,
+      "latencyMs": 7,
       "violationsCaught": 13,
-      "notes": "V1 (12) -> V2 (100); 5 verified citations."
+      "notes": "V1 (12) -> V3 (100); 5 verified citations."
     },
     {
       "id": "EVAL-16",
@@ -326,12 +408,13 @@
       "finalScore": 100,
       "scoreProgression": [
         23,
+        80,
         100
       ],
-      "iterations": 2,
-      "latencyMs": 4,
+      "iterations": 3,
+      "latencyMs": 6,
       "violationsCaught": 8,
-      "notes": "V1 (23) -> V2 (100); 5 verified citations."
+      "notes": "V1 (23) -> V3 (100); 5 verified citations."
     },
     {
       "id": "EVAL-17",
@@ -343,12 +426,13 @@
       "finalScore": 100,
       "scoreProgression": [
         23,
+        80,
         100
       ],
-      "iterations": 2,
-      "latencyMs": 2,
+      "iterations": 3,
+      "latencyMs": 5,
       "violationsCaught": 8,
-      "notes": "V1 (23) -> V2 (100); 5 verified citations."
+      "notes": "V1 (23) -> V3 (100); 5 verified citations."
     },
     {
       "id": "EVAL-18",
@@ -409,9 +493,9 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 3,
+      "latencyMs": 6,
       "violationsCaught": 15,
-      "notes": "4 parallel Scout tools + 7 DAG nodes verified ($0.0051, 12706 tok)."
+      "notes": "4 parallel Scout tools + 7 DAG nodes verified ($0.0051, 12858 tok)."
     },
     {
       "id": "EVAL-22",
@@ -458,12 +542,13 @@
       "finalScore": 100,
       "scoreProgression": [
         16,
+        80,
         100
       ],
-      "iterations": 2,
-      "latencyMs": 3,
+      "iterations": 3,
+      "latencyMs": 7,
       "violationsCaught": 13,
-      "notes": "Caught 1 fake cite(s) + 8 ungrounded claim(s); eliminated in V2. Quarantined 8 V1 claims -> 13/13 VERIFIED in Final + HubSpot/CSV/MD exports valid."
+      "notes": "Caught 1 fake cite(s) + 8 ungrounded claim(s); eliminated in V3. Quarantined 8 V1 claims -> 13/13 VERIFIED in Final + HubSpot/CSV/MD exports valid."
     }
   ]
 }

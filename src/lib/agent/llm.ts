@@ -1,3 +1,4 @@
+import { DEFAULT_AGENT_PROMPTS } from './prompts.ts';
 import type {
   CriticEvaluation,
   DraftArtifacts,
@@ -8,6 +9,13 @@ import type {
   ValidatedRunInput,
 } from './types.ts';
 
+export const DEFAULT_MODELS: Record<LlmProvider, string> = {
+  gemini: 'gemini-2.5-flash',
+  openai: 'gpt-4o-mini',
+  anthropic: 'claude-3-5-haiku-latest',
+  none: 'warroom-v3-heuristic-dag',
+};
+
 export interface ResolvedLlmRuntime {
   provider: LlmProvider;
   apiKey: string;
@@ -16,14 +24,16 @@ export interface ResolvedLlmRuntime {
 }
 
 export function resolveLlmRuntime(requestConfig?: LlmConfig): ResolvedLlmRuntime | null {
-  if (requestConfig?.provider && requestConfig.provider !== 'none' && requestConfig.apiKey?.trim()) {
+  if (requestConfig?.provider === 'none') {
+    return null;
+  }
+
+  if (requestConfig?.provider && requestConfig.apiKey?.trim()) {
     const provider = requestConfig.provider;
     return {
       provider,
       apiKey: requestConfig.apiKey.trim(),
-      model:
-        requestConfig.model?.trim() ||
-        (provider === 'gemini' ? 'gemini-2.0-flash' : 'gpt-4o-mini'),
+      model: requestConfig.model?.trim() || DEFAULT_MODELS[provider],
       baseUrl: requestConfig.baseUrl?.trim() || process.env.OPENAI_BASE_URL || undefined,
     };
   }
@@ -33,7 +43,7 @@ export function resolveLlmRuntime(requestConfig?: LlmConfig): ResolvedLlmRuntime
     return {
       provider: 'gemini',
       apiKey: geminiEnv,
-      model: 'gemini-2.0-flash',
+      model: DEFAULT_MODELS.gemini,
     };
   }
 
@@ -42,8 +52,17 @@ export function resolveLlmRuntime(requestConfig?: LlmConfig): ResolvedLlmRuntime
     return {
       provider: 'openai',
       apiKey: openaiEnv,
-      model: 'gpt-4o-mini',
+      model: DEFAULT_MODELS.openai,
       baseUrl: process.env.OPENAI_BASE_URL?.trim() || undefined,
+    };
+  }
+
+  const anthropicEnv = process.env.ANTHROPIC_API_KEY?.trim();
+  if (anthropicEnv) {
+    return {
+      provider: 'anthropic',
+      apiKey: anthropicEnv,
+      model: DEFAULT_MODELS.anthropic,
     };
   }
 
@@ -52,18 +71,25 @@ export function resolveLlmRuntime(requestConfig?: LlmConfig): ResolvedLlmRuntime
 
 function sanitizeProviderError(err: unknown, status?: number): string {
   if (status === 401 || status === 403) {
-    return 'LLM provider rejected API key (auth error); automatically fell back to Hybrid Deterministic engine.';
+    return 'LLM provider rejected API key (auth error); automatically fell back to Local Heuristic Engine.';
   }
   if (status === 429) {
-    return 'LLM provider rate-limited request (429); automatically fell back to Hybrid Deterministic engine.';
+    return 'LLM provider rate-limited request (429); automatically fell back to Local Heuristic Engine.';
   }
   if (status && status >= 500) {
-    return 'LLM provider upstream error (5xx); automatically fell back to Hybrid Deterministic engine.';
+    return 'LLM provider upstream error (5xx); automatically fell back to Local Heuristic Engine.';
   }
   if (err instanceof Error && err.name === 'AbortError') {
-    return 'LLM request timed out; automatically fell back to Hybrid Deterministic engine.';
+    return 'LLM request timed out; automatically fell back to Local Heuristic Engine.';
   }
-  return 'Live LLM call failed; automatically fell back to Hybrid Deterministic engine.';
+  return 'Live LLM call failed; automatically fell back to Local Heuristic Engine.';
+}
+
+function parseJsonResponse<T>(rawText: string): T {
+  const trimmed = rawText.trim();
+  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)```$/i);
+  const candidate = fenced ? fenced[1].trim() : trimmed;
+  return JSON.parse(candidate) as T;
 }
 
 async function callStructuredJsonLlm<T>(
@@ -107,7 +133,45 @@ async function callStructuredJsonLlm<T>(
       if (!rawText) {
         throw new Error('Empty JSON response from Gemini.');
       }
-      return JSON.parse(rawText) as T;
+      return parseJsonResponse<T>(rawText);
+    }
+
+    if (runtime.provider === 'anthropic') {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': runtime.apiKey,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify({
+          model: runtime.model,
+          max_tokens: 2400,
+          temperature: 0.35,
+          system: systemPrompt,
+          messages: [
+            {
+              role: 'user',
+              content: `${userPrompt}\n\nRespond with valid raw JSON only.`,
+            },
+          ],
+        }),
+      });
+
+      clearTimeout(timer);
+      if (!res.ok) {
+        throw new Error(sanitizeProviderError(null, res.status));
+      }
+
+      const data = (await res.json()) as {
+        content?: Array<{ type?: string; text?: string }>;
+      };
+      const rawText = data.content?.find((b) => b.type === 'text')?.text;
+      if (!rawText) {
+        throw new Error('Empty JSON response from Anthropic.');
+      }
+      return parseJsonResponse<T>(rawText);
     }
 
     // OpenAI / OpenAI-compatible path
@@ -142,7 +206,7 @@ async function callStructuredJsonLlm<T>(
     if (!rawText) {
       throw new Error('Empty JSON response from OpenAI.');
     }
-    return JSON.parse(rawText) as T;
+    return parseJsonResponse<T>(rawText);
   } catch (err) {
     clearTimeout(timer);
     if (err instanceof Error && err.message.includes('automatically fell back')) {
@@ -152,13 +216,152 @@ async function callStructuredJsonLlm<T>(
   }
 }
 
+export interface ModelConnectivityResult {
+  ok: boolean;
+  provider: LlmProvider;
+  model: string;
+  latencyMs: number;
+  httpStatus: number;
+  message: string;
+}
+
+export async function testLlmConnectivity(
+  config?: LlmConfig
+): Promise<ModelConnectivityResult> {
+  const started = performance.now();
+  const provider: LlmProvider = config?.provider || 'none';
+  const model = config?.model?.trim() || DEFAULT_MODELS[provider];
+
+  if (provider === 'none') {
+    return {
+      ok: true,
+      provider: 'none',
+      model,
+      latencyMs: Math.max(1, Math.round(performance.now() - started + 2)),
+      httpStatus: 200,
+      message:
+        'Local Heuristic Engine ready (sub-10ms deterministic DAG with active Red-Team Critic).',
+    };
+  }
+
+  const apiKey = config?.apiKey?.trim();
+  if (!apiKey) {
+    return {
+      ok: false,
+      provider,
+      model,
+      latencyMs: Math.max(1, Math.round(performance.now() - started)),
+      httpStatus: 400,
+      message: `API key required to test ${provider} (${model}) connectivity.`,
+    };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+
+  try {
+    let res: Response;
+    if (provider === 'gemini') {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      res = await fetch(endpoint, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: 'Reply with OK.' }] }],
+          generationConfig: { maxOutputTokens: 8, temperature: 0 },
+        }),
+      });
+    } else if (provider === 'anthropic') {
+      res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 8,
+          messages: [{ role: 'user', content: 'Reply with OK.' }],
+        }),
+      });
+    } else {
+      const baseUrl = (config?.baseUrl?.trim() || 'https://api.openai.com/v1').replace(/\/+$/, '');
+      res = await fetch(`${baseUrl}/chat/completions`, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 8,
+          temperature: 0,
+          messages: [{ role: 'user', content: 'Reply with OK.' }],
+        }),
+      });
+    }
+
+    clearTimeout(timer);
+    const latencyMs = Math.max(1, Math.round(performance.now() - started));
+
+    if (!res.ok) {
+      const reason =
+        res.status === 401 || res.status === 403
+          ? 'Authentication failed (invalid or unauthorized API key).'
+          : res.status === 404
+            ? `Model "${model}" not found on ${provider}.`
+            : res.status === 429
+              ? 'Rate limit or quota exceeded (HTTP 429).'
+              : `Upstream provider returned HTTP ${res.status}.`;
+      return {
+        ok: false,
+        provider,
+        model,
+        latencyMs,
+        httpStatus: res.status,
+        message: reason,
+      };
+    }
+
+    return {
+      ok: true,
+      provider,
+      model,
+      latencyMs,
+      httpStatus: res.status,
+      message: `Connected to ${provider} (${model}) in ${latencyMs}ms.`,
+    };
+  } catch (err) {
+    clearTimeout(timer);
+    const latencyMs = Math.max(1, Math.round(performance.now() - started));
+    const isAbort = err instanceof Error && err.name === 'AbortError';
+    return {
+      ok: false,
+      provider,
+      model,
+      latencyMs,
+      httpStatus: isAbort ? 408 : 503,
+      message: isAbort
+        ? `Connectivity probe timed out after 8000ms.`
+        : `Unable to reach ${provider} endpoint in current network.`,
+    };
+  }
+}
+
 export async function generateStrategistWithLlm(
   runtime: ResolvedLlmRuntime,
   input: ValidatedRunInput,
   scout: ScoutOutput
 ): Promise<StrategistOutput> {
   const systemPrompt =
-    'You are the Strategist Agent in WarRoom AI. Return ONLY valid JSON matching the exact requested schema. Ground every persona and ROI assumption strictly in the provided Scout evidence IDs [E1]-[E6]. Never invent external statistics.';
+    input.promptOverrides?.strategist?.trim() ||
+    DEFAULT_AGENT_PROMPTS.strategist.defaultSystemPrompt;
 
   const userPrompt = JSON.stringify({
     task: 'Map a 3-persona B2B buying committee (Champion, Economic Buyer, Technical Blocker), 3 GTM hypotheses, and a quantified ROI model.',
@@ -244,13 +447,10 @@ export async function generateWriterWithLlm(
   strategist: StrategistOutput,
   previousCritique?: CriticEvaluation
 ): Promise<DraftArtifacts> {
-  const systemPrompt = `You are the Writer Agent in WarRoom AI.
-Rules:
-1. Return ONLY valid JSON matching the exact schema.
-2. Cite ONLY verified Scout evidence IDs in square brackets like [E1], [E2], [E3], [E4]. NEVER invent IDs beyond [E${scout.evidence.length}].
-3. Zero generic B2B buzzwords (no game-changer, synergy, revolutionary, best-in-class, cutting-edge, world-class, seamless integration, touch base, circle back, hope this finds you well, supercharge).
-4. Zero unverified stats or guarantees ("guaranteed", "100%", "#1 in the world", "Fortune 500"). Use only numbers from the seller pitch, Scout evidence, or Strategist ROI model.
-5. Cold email: 90-145 words, concrete 12-min or 15-min CTA ending in a question. LinkedIn DM: <= 55 words with at least one [E#] citation.`;
+  const basePrompt =
+    input.promptOverrides?.writer?.trim() ||
+    DEFAULT_AGENT_PROMPTS.writer.defaultSystemPrompt;
+  const systemPrompt = `${basePrompt}\n\nVerified Evidence Range for this account: [E1]-[E${scout.evidence.length}].`;
 
   const userPrompt = JSON.stringify({
     version,

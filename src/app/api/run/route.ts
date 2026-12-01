@@ -24,17 +24,24 @@ export async function POST(request: Request) {
       | undefined;
     const headerApiKey = request.headers.get('x-llm-api-key')?.trim();
     const headerModel = request.headers.get('x-llm-model')?.trim();
+    const headerBaseUrl = request.headers.get('x-llm-base-url')?.trim();
+
+    const validHeaderProvider =
+      headerProvider === 'gemini' ||
+      headerProvider === 'openai' ||
+      headerProvider === 'anthropic';
 
     const mergedRequest: RunRequest = {
       ...body,
       llmConfig:
-        body.llmConfig?.apiKey?.trim()
+        body.llmConfig?.apiKey?.trim() || body.llmConfig?.provider === 'none'
           ? body.llmConfig
-          : headerApiKey && (headerProvider === 'gemini' || headerProvider === 'openai')
+          : headerApiKey && validHeaderProvider
             ? {
                 provider: headerProvider,
                 apiKey: headerApiKey,
                 model: headerModel || undefined,
+                baseUrl: headerBaseUrl || undefined,
               }
             : body.llmConfig,
     };

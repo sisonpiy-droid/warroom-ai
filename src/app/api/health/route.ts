@@ -9,11 +9,12 @@ export async function GET() {
   return NextResponse.json({
     status: 'ok',
     service: 'warroom-ai',
-    version: '2.0.0',
+    version: '3.0.0',
     dagNodes: 7,
+    supportedProviders: ['gemini', 'openai', 'anthropic', 'none'],
     defaultMode: runtimeInfo ? 'live-llm' : 'hybrid-deterministic',
     defaultProvider: runtimeInfo ? runtimeInfo.provider : 'none',
-    defaultModel: runtimeInfo ? runtimeInfo.model : 'warroom-v2-dag-state-machine',
+    defaultModel: runtimeInfo ? runtimeInfo.model : 'warroom-v3-heuristic-dag',
     timestamp: new Date().toISOString(),
   });
 }

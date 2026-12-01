@@ -4,6 +4,8 @@ import type {
   CriticDiagnostic,
   CriticDimensionScore,
   CriticEvaluation,
+  CriticPolicyConfig,
+  CriticRubricWeights,
   DiffLine,
   DraftArtifacts,
   DraftDiff,
@@ -12,6 +14,69 @@ import type {
   StrategistOutput,
   ValidatedRunInput,
 } from './types.ts';
+
+export const DEFAULT_CRITIC_WEIGHTS: CriticRubricWeights = {
+  evidenceGrounding: 25,
+  specificityVsFluff: 20,
+  personaFit: 20,
+  unverifiedClaimPenalty: 20,
+  ctaClarity: 15,
+};
+
+export function resolveActiveCriticPolicy(policy?: CriticPolicyConfig): {
+  weights: CriticRubricWeights;
+  activeBuzzwords: string[];
+} {
+  const raw: CriticRubricWeights = {
+    evidenceGrounding: Math.max(5, Math.round(policy?.weights?.evidenceGrounding ?? DEFAULT_CRITIC_WEIGHTS.evidenceGrounding)),
+    specificityVsFluff: Math.max(5, Math.round(policy?.weights?.specificityVsFluff ?? DEFAULT_CRITIC_WEIGHTS.specificityVsFluff)),
+    personaFit: Math.max(5, Math.round(policy?.weights?.personaFit ?? DEFAULT_CRITIC_WEIGHTS.personaFit)),
+    unverifiedClaimPenalty: Math.max(5, Math.round(policy?.weights?.unverifiedClaimPenalty ?? DEFAULT_CRITIC_WEIGHTS.unverifiedClaimPenalty)),
+    ctaClarity: Math.max(5, Math.round(policy?.weights?.ctaClarity ?? DEFAULT_CRITIC_WEIGHTS.ctaClarity)),
+  };
+
+  const sum =
+    raw.evidenceGrounding +
+    raw.specificityVsFluff +
+    raw.personaFit +
+    raw.unverifiedClaimPenalty +
+    raw.ctaClarity;
+
+  let weights: CriticRubricWeights;
+  if (sum === 100) {
+    weights = raw;
+  } else {
+    const scale = 100 / sum;
+    const eg = Math.max(5, Math.round(raw.evidenceGrounding * scale));
+    const sf = Math.max(5, Math.round(raw.specificityVsFluff * scale));
+    const pf = Math.max(5, Math.round(raw.personaFit * scale));
+    const uc = Math.max(5, Math.round(raw.unverifiedClaimPenalty * scale));
+    const cta = Math.max(5, 100 - eg - sf - pf - uc);
+    weights = {
+      evidenceGrounding: eg,
+      specificityVsFluff: sf,
+      personaFit: pf,
+      unverifiedClaimPenalty: uc,
+      ctaClarity: cta,
+    };
+  }
+
+  const disabledSet = new Set(
+    (policy?.disabledDefaultBuzzwords || []).map((w) => w.trim().toLowerCase()).filter(Boolean)
+  );
+  const customList = (policy?.customBannedBuzzwords || [])
+    .map((w) => w.trim().toLowerCase())
+    .filter((w) => w.length >= 2);
+
+  const activeBuzzwords = Array.from(
+    new Set([
+      ...BANNED_BUZZWORDS.filter((bw) => !disabledSet.has(bw.toLowerCase())),
+      ...customList,
+    ])
+  );
+
+  return { weights, activeBuzzwords };
+}
 
 export const BANNED_BUZZWORDS: string[] = [
   'game-changer',
@@ -139,7 +204,8 @@ function splitIntoClaimSentences(text: string): string[] {
 function buildSentenceClaimAudit(
   draft: DraftArtifacts,
   validEvidenceIds: Set<string>,
-  allowedNumbers: Set<string>
+  allowedNumbers: Set<string>,
+  activeBuzzwords: string[]
 ): { claimAudit: ClaimAuditRow[]; quarantinedClaims: QuarantinedClaim[] } {
   const sources: Array<{ channel: ClaimChannel; text: string }> = [
     { channel: 'Day-1 Cold Email', text: draft.coldEmail.body },
@@ -163,7 +229,7 @@ function buildSentenceClaimAudit(
       const validCites = cites.filter((c) => validEvidenceIds.has(c));
       const invalidCites = cites.filter((c) => !validEvidenceIds.has(c));
 
-      const matchedBuzzwords = BANNED_BUZZWORDS.filter((bw) =>
+      const matchedBuzzwords = activeBuzzwords.filter((bw) =>
         new RegExp(`\\b${escapeRegex(bw)}\\b`, 'i').test(sentence)
       );
 
@@ -301,6 +367,7 @@ export function evaluateDraftWithCritic(
   strategist: StrategistOutput
 ): CriticEvaluation {
   const threshold = input.criticThreshold;
+  const { weights, activeBuzzwords } = resolveActiveCriticPolicy(input.criticPolicy);
   const validEvidenceIds = new Set(scout.evidence.map((e) => e.id));
 
   const outreachText = `${draft.coldEmail.subject}\n${draft.coldEmail.body}\n${draft.linkedinDm}\n${draft.executiveMemo.title}\n${draft.executiveMemo.body}`;
@@ -396,10 +463,10 @@ export function evaluateDraftWithCritic(
   evidenceScore = Math.min(25, Math.max(0, evidenceScore));
 
   // =========================================================================
-  // 2. Specificity vs Generic Fluff (0 - 20 points)
+  // 2. Specificity vs Generic Fluff (raw 0 - 20, scaled by weights)
   // =========================================================================
   const lowerOutreach = outreachText.toLowerCase();
-  const bannedBuzzwordsFound = BANNED_BUZZWORDS.filter((bw) => {
+  const bannedBuzzwordsFound = activeBuzzwords.filter((bw) => {
     const regex = new RegExp(`\\b${escapeRegex(bw)}\\b`, 'i');
     return regex.test(lowerOutreach);
   });
@@ -627,41 +694,51 @@ export function evaluateDraftWithCritic(
   const { claimAudit, quarantinedClaims } = buildSentenceClaimAudit(
     draft,
     validEvidenceIds,
-    allowedNumbers
+    allowedNumbers,
+    activeBuzzwords
   );
   const verifiedClaimCount = claimAudit.filter((c) => c.verdict === 'VERIFIED').length;
   const totalAuditedClaims = claimAudit.length;
+
+  const scaleDim = (raw: number, baseMax: number, targetWeight: number) =>
+    Math.min(targetWeight, Math.max(0, Math.round((raw / baseMax) * targetWeight)));
+
+  const weightedEvidence = scaleDim(evidenceScore, 25, weights.evidenceGrounding);
+  const weightedSpecificity = scaleDim(specificityScore, 20, weights.specificityVsFluff);
+  const weightedPersona = scaleDim(personaScore, 20, weights.personaFit);
+  const weightedClaim = scaleDim(claimScore, 20, weights.unverifiedClaimPenalty);
+  const weightedCta = scaleDim(ctaScore, 15, weights.ctaClarity);
 
   const dimensions: CriticDimensionScore[] = [
     {
       name: 'Evidence Grounding',
       key: 'evidenceGrounding',
-      score: evidenceScore,
-      maxScore: 25,
+      score: weightedEvidence,
+      maxScore: weights.evidenceGrounding,
       notes: `${validOutreachCitations.length} verified outreach citation(s), ${validAllCitations.length} total, ${invalidCitations.length} invalid.`,
     },
     {
       name: 'Specificity vs Generic Fluff',
       key: 'specificityVsFluff',
-      score: specificityScore,
-      maxScore: 20,
+      score: weightedSpecificity,
+      maxScore: weights.specificityVsFluff,
       notes:
         bannedBuzzwordsFound.length === 0
-          ? 'Zero banned buzzwords; concrete account-specific terminology.'
+          ? `Zero banned buzzwords (enforced ${activeBuzzwords.length} policy rules); concrete account terminology.`
           : `${bannedBuzzwordsFound.length} banned buzzword(s) caught.`,
     },
     {
       name: 'Persona Fit',
       key: 'personaFit',
-      score: personaScore,
-      maxScore: 20,
+      score: weightedPersona,
+      maxScore: weights.personaFit,
       notes: `Email ${emailWords}w · DM ${dmWords}w · Memo ${draft.wordCounts.executiveMemo}w for ${input.targetPersona}.`,
     },
     {
       name: 'Unverified Claim Penalty',
       key: 'unverifiedClaimPenalty',
-      score: claimScore,
-      maxScore: 20,
+      score: weightedClaim,
+      maxScore: weights.unverifiedClaimPenalty,
       notes:
         ungroundedClaims.length === 0
           ? `All ${verifiedClaimCount}/${totalAuditedClaims} audited claims verified against Scout/ROI registry.`
@@ -670,8 +747,8 @@ export function evaluateDraftWithCritic(
     {
       name: 'CTA Clarity',
       key: 'ctaClarity',
-      score: ctaScore,
-      maxScore: 15,
+      score: weightedCta,
+      maxScore: weights.ctaClarity,
       notes:
         hasConcreteCta && !hasVagueCta
           ? 'Single time-boxed, low-friction executive CTA.'
@@ -703,6 +780,8 @@ export function evaluateDraftWithCritic(
     totalScore,
     threshold,
     passed,
+    appliedWeights: weights,
+    activeBuzzwordCount: activeBuzzwords.length,
     dimensions,
     bannedBuzzwordsFound,
     invalidCitations,
