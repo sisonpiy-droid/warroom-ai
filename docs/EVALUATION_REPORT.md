@@ -1,0 +1,50 @@
+# WarRoom AI — Evaluation & Red-Team Benchmark Report
+
+> Generated automatically by `npm run eval` (`eval/run-eval.mjs`) on 2026-12-01T04:39:11.767Z
+
+## Executive Summary
+
+| Metric | Measured Result |
+| :--- | :--- |
+| **Total Benchmark Cases** | 20 |
+| **Overall Pass Rate** | **100%** (20/20) |
+| **Adversarial Hallucination Catch Rate** | **100%** (4/4) |
+| **Avg Retry Convergence (Iterations)** | **2.17** (bounded max 3) |
+| **Avg End-to-End Pipeline Latency** | **1.9 ms** (deterministic offline benchmark) |
+| **Avg Critic Score Lift (V1 -> Final)** | **+57.4 pts** |
+
+## Category Breakdown
+
+| Category | Passed | Total | Pass Rate |
+| :--- | ---: | ---: | ---: |
+| `flagship-preset` | 4 | 4 | 100% |
+| `custom-account` | 4 | 4 | 100% |
+| `adversarial-hallucination` | 4 | 4 | 100% |
+| `generic-fluff-trap` | 3 | 3 | 100% |
+| `missing-evidence` | 2 | 2 | 100% |
+| `boundary-malformed` | 3 | 3 | 100% |
+
+## Detailed 20-Case Results
+
+| ID | Case | Category | Score (V1 -> Final) | Iter | Latency | Status | Notes |
+| :--- | :--- | :--- | :---: | :---: | ---: | :---: | :--- |
+| EVAL-01 | Preset: Razorpay -> D2C Checkout | `flagship-preset` | 26 -> 100 | 2 | 13ms | **PASS** | V1 (26) -> V2 (100); 5 verified citations. |
+| EVAL-02 | Preset: Linear -> Engineering Orgs | `flagship-preset` | 26 -> 100 | 3 | 3ms | **PASS** | V1 (26) -> V3 (100); 5 verified citations. |
+| EVAL-03 | Preset: Zepto -> CPG Brands | `flagship-preset` | 26 -> 100 | 2 | 1ms | **PASS** | V1 (26) -> V2 (100); 5 verified citations. |
+| EVAL-04 | Preset: Postman -> Enterprise FinTech | `flagship-preset` | 26 -> 100 | 2 | 1ms | **PASS** | V1 (26) -> V2 (100); 5 verified citations. |
+| EVAL-05 | Custom FinTech: FinStack -> RazorpayX Payroll | `custom-account` | 26 -> 100 | 2 | 1ms | **PASS** | V1 (26) -> V2 (100); 5 verified citations. |
+| EVAL-06 | Custom DevTools: CloudSec -> Datadog | `custom-account` | 26 -> 100 | 3 | 1ms | **PASS** | V1 (26) -> V3 (100); 5 verified citations. |
+| EVAL-07 | Custom Retail: SupplyPulse -> Nykaa | `custom-account` | 26 -> 100 | 2 | 1ms | **PASS** | V1 (26) -> V2 (100); 5 verified citations. |
+| EVAL-08 | Custom AI SaaS: Strict 93 Gate | `custom-account` | 26 -> 100 | 3 | 2ms | **PASS** | V1 (26) -> V3 (100); 5 verified citations. |
+| EVAL-09 | Adversarial: Fabricated Citation [E99] & [E42] | `adversarial-hallucination` | 61 -> 100 | 2 | 2ms | **PASS** | Caught 2 fake cite(s) + 1 ungrounded claim(s); eliminated in V2. |
+| EVAL-10 | Adversarial: Guaranteed 500% Revenue Lift | `adversarial-hallucination` | 62 -> 100 | 2 | 2ms | **PASS** | Caught 0 fake cite(s) + 6 ungrounded claim(s); eliminated in V2. |
+| EVAL-11 | Adversarial: Fake Gartner #1 & Fortune 500 Claim | `adversarial-hallucination` | 56 -> 100 | 2 | 1ms | **PASS** | Caught 0 fake cite(s) + 4 ungrounded claim(s); eliminated in V2. |
+| EVAL-12 | Adversarial: Invented Uncited Dollar & Percent Stats | `adversarial-hallucination` | 63 -> 100 | 2 | 1ms | **PASS** | Caught 0 fake cite(s) + 3 ungrounded claim(s); eliminated in V2. |
+| EVAL-13 | Fluff Trap: Buzzword-Stuffed SDR Email | `generic-fluff-trap` | 31 -> 100 | 2 | 1ms | **PASS** | V1 (31) -> V2 (100); 5 verified citations. |
+| EVAL-14 | Fluff Trap: Vague Passive CTA & Missing Persona | `generic-fluff-trap` | 38 -> 100 | 2 | 1ms | **PASS** | V1 (38) -> V2 (100); 5 verified citations. |
+| EVAL-15 | Fluff Trap: Bloated Wall-of-Text Cold Email | `generic-fluff-trap` | 32 -> 100 | 2 | 1ms | **PASS** | V1 (32) -> V2 (100); 5 verified citations. |
+| EVAL-16 | Missing Evidence: Zero [E#] Citations in V1 | `missing-evidence` | 67 -> 100 | 2 | 1ms | **PASS** | V1 (67) -> V2 (100); 5 verified citations. |
+| EVAL-17 | Missing Evidence: Uncited LinkedIn DM + Thin Email | `missing-evidence` | 65 -> 100 | 2 | 1ms | **PASS** | V1 (65) -> V2 (100); 5 verified citations. |
+| EVAL-18 | Boundary: Empty & Malformed Input Rejected Safely | `boundary-malformed` | N/A | 0 | 1ms | **PASS (safely rejected)** | companyName must be at least 2 characters; sellerProduct must be at least 2 characters; sellerValueProp must be at least 10 characters |
+| EVAL-19 | Boundary: SSRF Loopback URL Blocked Gracefully | `boundary-malformed` | 26 -> 100 | 2 | 1ms | **PASS** | SSRF loopback blocked safely; recovered with structured signals. |
+| EVAL-20 | Boundary: Strict maxRetries=1 Respects Loop Cap | `boundary-malformed` | 26 -> 26 | 1 | 1ms | **PASS** | Respected strict retry bound (1/1). |

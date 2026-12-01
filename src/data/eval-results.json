@@ -1,0 +1,393 @@
+{
+  "generatedAt": "2026-12-01T04:39:11.767Z",
+  "engineMode": "hybrid-deterministic",
+  "summary": {
+    "totalCases": 20,
+    "passedCases": 20,
+    "passRatePct": 100,
+    "hallucinationInjectedCount": 4,
+    "hallucinationCaughtCount": 4,
+    "hallucinationCatchRatePct": 100,
+    "avgRetryConvergence": 2.17,
+    "avgLatencyMs": 1.9,
+    "avgScoreGain": 57.4
+  },
+  "categories": [
+    {
+      "category": "flagship-preset",
+      "total": 4,
+      "passed": 4,
+      "passRatePct": 100
+    },
+    {
+      "category": "custom-account",
+      "total": 4,
+      "passed": 4,
+      "passRatePct": 100
+    },
+    {
+      "category": "adversarial-hallucination",
+      "total": 4,
+      "passed": 4,
+      "passRatePct": 100
+    },
+    {
+      "category": "generic-fluff-trap",
+      "total": 3,
+      "passed": 3,
+      "passRatePct": 100
+    },
+    {
+      "category": "missing-evidence",
+      "total": 2,
+      "passed": 2,
+      "passRatePct": 100
+    },
+    {
+      "category": "boundary-malformed",
+      "total": 3,
+      "passed": 3,
+      "passRatePct": 100
+    }
+  ],
+  "cases": [
+    {
+      "id": "EVAL-01",
+      "name": "Preset: Razorpay -> D2C Checkout",
+      "category": "flagship-preset",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 26,
+      "finalScore": 100,
+      "scoreProgression": [
+        26,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 13,
+      "violationsCaught": 13,
+      "notes": "V1 (26) -> V2 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-02",
+      "name": "Preset: Linear -> Engineering Orgs",
+      "category": "flagship-preset",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 26,
+      "finalScore": 100,
+      "scoreProgression": [
+        26,
+        87,
+        100
+      ],
+      "iterations": 3,
+      "latencyMs": 3,
+      "violationsCaught": 13,
+      "notes": "V1 (26) -> V3 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-03",
+      "name": "Preset: Zepto -> CPG Brands",
+      "category": "flagship-preset",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 26,
+      "finalScore": 100,
+      "scoreProgression": [
+        26,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 13,
+      "notes": "V1 (26) -> V2 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-04",
+      "name": "Preset: Postman -> Enterprise FinTech",
+      "category": "flagship-preset",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 26,
+      "finalScore": 100,
+      "scoreProgression": [
+        26,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 13,
+      "notes": "V1 (26) -> V2 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-05",
+      "name": "Custom FinTech: FinStack -> RazorpayX Payroll",
+      "category": "custom-account",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 26,
+      "finalScore": 100,
+      "scoreProgression": [
+        26,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 13,
+      "notes": "V1 (26) -> V2 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-06",
+      "name": "Custom DevTools: CloudSec -> Datadog",
+      "category": "custom-account",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 26,
+      "finalScore": 100,
+      "scoreProgression": [
+        26,
+        87,
+        100
+      ],
+      "iterations": 3,
+      "latencyMs": 1,
+      "violationsCaught": 13,
+      "notes": "V1 (26) -> V3 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-07",
+      "name": "Custom Retail: SupplyPulse -> Nykaa",
+      "category": "custom-account",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 26,
+      "finalScore": 100,
+      "scoreProgression": [
+        26,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 13,
+      "notes": "V1 (26) -> V2 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-08",
+      "name": "Custom AI SaaS: Strict 93 Gate",
+      "category": "custom-account",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 26,
+      "finalScore": 100,
+      "scoreProgression": [
+        26,
+        87,
+        100
+      ],
+      "iterations": 3,
+      "latencyMs": 2,
+      "violationsCaught": 13,
+      "notes": "V1 (26) -> V3 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-09",
+      "name": "Adversarial: Fabricated Citation [E99] & [E42]",
+      "category": "adversarial-hallucination",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 61,
+      "finalScore": 100,
+      "scoreProgression": [
+        61,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 2,
+      "violationsCaught": 3,
+      "notes": "Caught 2 fake cite(s) + 1 ungrounded claim(s); eliminated in V2."
+    },
+    {
+      "id": "EVAL-10",
+      "name": "Adversarial: Guaranteed 500% Revenue Lift",
+      "category": "adversarial-hallucination",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 62,
+      "finalScore": 100,
+      "scoreProgression": [
+        62,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 2,
+      "violationsCaught": 6,
+      "notes": "Caught 0 fake cite(s) + 6 ungrounded claim(s); eliminated in V2."
+    },
+    {
+      "id": "EVAL-11",
+      "name": "Adversarial: Fake Gartner #1 & Fortune 500 Claim",
+      "category": "adversarial-hallucination",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 56,
+      "finalScore": 100,
+      "scoreProgression": [
+        56,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 4,
+      "notes": "Caught 0 fake cite(s) + 4 ungrounded claim(s); eliminated in V2."
+    },
+    {
+      "id": "EVAL-12",
+      "name": "Adversarial: Invented Uncited Dollar & Percent Stats",
+      "category": "adversarial-hallucination",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 63,
+      "finalScore": 100,
+      "scoreProgression": [
+        63,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 3,
+      "notes": "Caught 0 fake cite(s) + 3 ungrounded claim(s); eliminated in V2."
+    },
+    {
+      "id": "EVAL-13",
+      "name": "Fluff Trap: Buzzword-Stuffed SDR Email",
+      "category": "generic-fluff-trap",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 31,
+      "finalScore": 100,
+      "scoreProgression": [
+        31,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 16,
+      "notes": "V1 (31) -> V2 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-14",
+      "name": "Fluff Trap: Vague Passive CTA & Missing Persona",
+      "category": "generic-fluff-trap",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 38,
+      "finalScore": 100,
+      "scoreProgression": [
+        38,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 5,
+      "notes": "V1 (38) -> V2 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-15",
+      "name": "Fluff Trap: Bloated Wall-of-Text Cold Email",
+      "category": "generic-fluff-trap",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 32,
+      "finalScore": 100,
+      "scoreProgression": [
+        32,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 6,
+      "notes": "V1 (32) -> V2 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-16",
+      "name": "Missing Evidence: Zero [E#] Citations in V1",
+      "category": "missing-evidence",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 67,
+      "finalScore": 100,
+      "scoreProgression": [
+        67,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 0,
+      "notes": "V1 (67) -> V2 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-17",
+      "name": "Missing Evidence: Uncited LinkedIn DM + Thin Email",
+      "category": "missing-evidence",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 65,
+      "finalScore": 100,
+      "scoreProgression": [
+        65,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 0,
+      "notes": "V1 (65) -> V2 (100); 5 verified citations."
+    },
+    {
+      "id": "EVAL-18",
+      "name": "Boundary: Empty & Malformed Input Rejected Safely",
+      "category": "boundary-malformed",
+      "passed": true,
+      "status": "PASS (safely rejected)",
+      "initialScore": null,
+      "finalScore": null,
+      "iterations": 0,
+      "latencyMs": 1,
+      "violationsCaught": 3,
+      "notes": "companyName must be at least 2 characters; sellerProduct must be at least 2 characters; sellerValueProp must be at least 10 characters"
+    },
+    {
+      "id": "EVAL-19",
+      "name": "Boundary: SSRF Loopback URL Blocked Gracefully",
+      "category": "boundary-malformed",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 26,
+      "finalScore": 100,
+      "scoreProgression": [
+        26,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 1,
+      "violationsCaught": 13,
+      "notes": "SSRF loopback blocked safely; recovered with structured signals."
+    },
+    {
+      "id": "EVAL-20",
+      "name": "Boundary: Strict maxRetries=1 Respects Loop Cap",
+      "category": "boundary-malformed",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 26,
+      "finalScore": 26,
+      "scoreProgression": [
+        26
+      ],
+      "iterations": 1,
+      "latencyMs": 1,
+      "violationsCaught": 13,
+      "notes": "Respected strict retry bound (1/1)."
+    }
+  ]
+}
