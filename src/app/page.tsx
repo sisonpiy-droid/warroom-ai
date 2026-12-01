@@ -8,6 +8,7 @@ import {
   STARTER_TARGETS,
   type QuickResearchTarget,
 } from '@/components/CommandPalette';
+import { HowToUseView } from '@/components/HowToUseView';
 import { IntegrationsView } from '@/components/IntegrationsView';
 import { PoliciesPromptsView } from '@/components/PoliciesPromptsView';
 import { ResearchEvalsView } from '@/components/ResearchEvalsView';
@@ -26,6 +27,7 @@ import type {
   CriticPolicyConfig,
   LlmConfig,
   LlmProvider,
+  OutreachTone,
   PromptOverrides,
   RunResult,
   SellerProfile,
@@ -33,6 +35,7 @@ import type {
   WebhookDeliveryLog,
 } from '@/lib/agent/types';
 import {
+  buildWorkspaceConfigBundle,
   DEFAULT_CRITIC_POLICY,
   DEFAULT_SELLER_PROFILE,
   DEFAULT_WEBHOOK_CONFIG,
@@ -43,6 +46,7 @@ import {
   loadSessionLlmConfig,
   loadWebhookConfig,
   loadWebhookLogs,
+  parseWorkspaceConfigBundle,
   saveCriticPolicy,
   saveDossiers,
   savePromptOverrides,
@@ -105,9 +109,10 @@ const DEFAULT_BATCH_ROWS: BatchAccountRow[] = [
 export default function WarRoomV3App() {
   const [activeView, setActiveView] = useState<AppView>('workspace');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [settingsInitialSection, setSettingsInitialSection] = useState<'models' | 'seller'>(
-    'models'
+    'seller'
   );
 
   const [sellerProfile, setSellerProfile] = useState<SellerProfile>(DEFAULT_SELLER_PROFILE);
@@ -180,8 +185,10 @@ export default function WarRoomV3App() {
       const payload: Record<string, unknown> = {
         companyName: targetForm.companyName,
         companyUrl: targetForm.companyUrl,
+        sellerCompanyName: seller.companyName,
         sellerProduct: seller.sellerProduct,
         sellerValueProp: seller.sellerValueProp,
+        outreachTone: seller.outreachTone,
         targetPersona: targetForm.targetPersona,
         dealSizeAcvUsd: targetForm.dealSizeAcvUsd,
         criticThreshold: targetForm.criticThreshold,
@@ -417,6 +424,97 @@ export default function WarRoomV3App() {
     setActiveView('settings');
   };
 
+  const handleOpenSellerSetup = () => {
+    setSettingsInitialSection('seller');
+    setActiveView('settings');
+  };
+
+  const handleGuideNavigate = (
+    view: AppView,
+    opts?: { settingsSection?: 'models' | 'seller' }
+  ) => {
+    if (opts?.settingsSection) {
+      setSettingsInitialSection(opts.settingsSection);
+    }
+    setActiveView(view);
+  };
+
+  const handleQuickToneChange = (tone: OutreachTone) => {
+    const nextSeller: SellerProfile = { ...sellerProfile, outreachTone: tone };
+    setSellerProfile(nextSeller);
+    saveSellerProfile(nextSeller);
+  };
+
+  const handleExportWorkspaceConfig = () => {
+    const bundle = buildWorkspaceConfigBundle({
+      sellerProfile,
+      criticPolicy,
+      promptOverrides,
+      webhookConfig,
+    });
+    const slug = (sellerProfile.workspaceName || 'warroom')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    downloadFile(
+      `${slug || 'warroom'}-workspace-config.json`,
+      JSON.stringify(bundle, null, 2),
+      'application/json;charset=utf-8'
+    );
+  };
+
+  const handleImportWorkspaceConfig = (rawJson: string): { ok: boolean; message: string } => {
+    try {
+      const imported = parseWorkspaceConfigBundle(rawJson);
+      if (imported.sellerProfile) {
+        setSellerProfile(imported.sellerProfile);
+        saveSellerProfile(imported.sellerProfile);
+        setForm((f) => ({
+          ...f,
+          criticThreshold: imported.sellerProfile!.defaultCriticThreshold,
+          maxRetries: imported.sellerProfile!.defaultMaxRetries,
+        }));
+      }
+      if (imported.criticPolicy) {
+        setCriticPolicy(imported.criticPolicy);
+        saveCriticPolicy(imported.criticPolicy);
+      }
+      if (imported.promptOverrides) {
+        setPromptOverrides(imported.promptOverrides);
+        savePromptOverrides(imported.promptOverrides);
+      }
+      if (imported.webhookConfig) {
+        setWebhookConfig(imported.webhookConfig);
+        saveWebhookConfig(imported.webhookConfig);
+      }
+      return {
+        ok: true,
+        message: 'Workspace configuration imported and persisted successfully.',
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        message: err instanceof Error ? err.message : 'Unable to parse workspace config JSON.',
+      };
+    }
+  };
+
+  const handleResetDefaults = () => {
+    setSellerProfile(DEFAULT_SELLER_PROFILE);
+    saveSellerProfile(DEFAULT_SELLER_PROFILE);
+    setCriticPolicy(DEFAULT_CRITIC_POLICY);
+    saveCriticPolicy(DEFAULT_CRITIC_POLICY);
+    setPromptOverrides({});
+    savePromptOverrides({});
+    setWebhookConfig(DEFAULT_WEBHOOK_CONFIG);
+    saveWebhookConfig(DEFAULT_WEBHOOK_CONFIG);
+    setForm((f) => ({
+      ...f,
+      criticThreshold: DEFAULT_SELLER_PROFILE.defaultCriticThreshold,
+      maxRetries: DEFAULT_SELLER_PROFILE.defaultMaxRetries,
+    }));
+  };
+
   return (
     <div className="flex min-h-screen bg-[#08090a] text-[#f7f8f8]">
       <AppSidebar
@@ -424,6 +522,10 @@ export default function WarRoomV3App() {
         onSelectView={setActiveView}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
+        workspaceName={sellerProfile.workspaceName}
+        companyName={sellerProfile.companyName}
         savedDossierCount={savedDossiers.length}
         batchCount={batchRows.length}
         activeProvider={activeProvider}
@@ -436,12 +538,24 @@ export default function WarRoomV3App() {
           activeView={activeView}
           activeResult={activeResult}
           activeProvider={activeProvider}
+          workspaceName={sellerProfile.workspaceName}
+          onOpenMobileNav={() => setMobileNavOpen(true)}
           onOpenPalette={() => setPaletteOpen(true)}
           onQuickExportMarkdown={activeResult ? handleExportMarkdown : undefined}
           onOpenModels={handleOpenModelSettings}
+          onOpenGuide={() => setActiveView('guide')}
         />
 
-        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-5 sm:px-6">
+        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6">
+          {activeView === 'guide' && (
+            <HowToUseView
+              sellerProfile={sellerProfile}
+              activeProvider={activeProvider}
+              savedDossierCount={savedDossiers.length}
+              onNavigate={handleGuideNavigate}
+            />
+          )}
+
           {activeView === 'workspace' && (
             <WorkspaceView
               form={form}
@@ -454,7 +568,9 @@ export default function WarRoomV3App() {
               activeSubView={subView}
               onSubViewChange={setSubView}
               onSendWebhook={handleSendToIntegrations}
-              sellerProduct={sellerProfile.sellerProduct}
+              sellerProfile={sellerProfile}
+              onChangeOutreachTone={handleQuickToneChange}
+              onCustomizeBusiness={handleOpenSellerSetup}
             />
           )}
 
@@ -543,6 +659,9 @@ export default function WarRoomV3App() {
                   maxRetries: next.defaultMaxRetries,
                 }));
               }}
+              onExportWorkspaceConfig={handleExportWorkspaceConfig}
+              onImportWorkspaceConfig={handleImportWorkspaceConfig}
+              onResetDefaults={handleResetDefaults}
             />
           )}
         </main>
@@ -560,6 +679,7 @@ export default function WarRoomV3App() {
         onExportHubSpot={handleExportHubSpot}
         onExportMarkdown={handleExportMarkdown}
         onOpenModels={handleOpenModelSettings}
+        onOpenSellerSetup={handleOpenSellerSetup}
       />
     </div>
   );

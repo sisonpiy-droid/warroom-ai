@@ -456,8 +456,10 @@ export async function generateWriterWithLlm(
     version,
     targetAccount: input.companyName,
     targetPersona: input.targetPersona,
+    sellerCompanyName: input.sellerCompanyName,
     sellerProduct: input.sellerProduct,
     sellerValueProp: input.sellerValueProp,
+    outreachTone: input.outreachTone,
     scoutEvidence: scout.evidence,
     strategist,
     priorCriticFeedback: previousCritique

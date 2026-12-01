@@ -528,3 +528,43 @@ test('Reproducible ablation modes demonstrate strictly improving quality from si
   assert.equal(boundedDag.finalCritique.ungroundedClaims.length, 0);
   assert.equal(boundedDag.finalCritique.invalidCitations.length, 0);
 });
+
+test('Self-serve outreachTone & sellerCompanyName genuinely adapt Email, DM & Executive Memo while passing Critic', async () => {
+  const base = {
+    companyName: 'Stripe',
+    companyUrl: 'https://stripe.com',
+    sellerCompanyName: 'Northstar Ops',
+    sellerProduct: 'Northstar Schema Guard',
+    sellerValueProp: 'Automated API contract linting reducing partner onboarding lag by 45%.',
+    targetPersona: 'VP of Platform Engineering',
+    criticThreshold: 85,
+    maxRetries: 3,
+    skipWebFetch: true,
+  };
+
+  const execRun = await runWarRoomPipeline({ ...base, outreachTone: 'executive' });
+  const techRun = await runWarRoomPipeline({ ...base, outreachTone: 'technical' });
+  const consRun = await runWarRoomPipeline({ ...base, outreachTone: 'consultative' });
+
+  for (const run of [execRun, techRun, consRun]) {
+    assert.equal(run.converged, true);
+    assert.ok(run.finalCritique.totalScore >= 85);
+    assert.equal(run.finalCritique.quarantinedClaims.length, 0);
+    assert.ok(run.finalDraft.coldEmail.body.includes('Northstar Ops'));
+    assert.ok(run.finalDraft.linkedinDm.includes('Northstar Ops'));
+    assert.ok(run.finalDraft.executiveMemo.body.includes('Northstar Ops'));
+  }
+
+  assert.equal(execRun.input.outreachTone, 'executive');
+  assert.equal(techRun.input.outreachTone, 'technical');
+  assert.equal(consRun.input.outreachTone, 'consultative');
+
+  // Verify distinct framing across all 3 tones
+  assert.notEqual(execRun.finalDraft.coldEmail.subject, techRun.finalDraft.coldEmail.subject);
+  assert.notEqual(techRun.finalDraft.coldEmail.subject, consRun.finalDraft.coldEmail.subject);
+  assert.ok(techRun.finalDraft.coldEmail.body.toLowerCase().includes('architecture'));
+  assert.ok(consRun.finalDraft.coldEmail.body.toLowerCase().includes('peer benchmark'));
+  assert.ok(execRun.finalDraft.executiveMemo.title.includes('CFO Business Case'));
+  assert.ok(techRun.finalDraft.executiveMemo.title.includes('Architecture & Integration Brief'));
+  assert.ok(consRun.finalDraft.executiveMemo.title.includes('Peer Benchmark'));
+});

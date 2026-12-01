@@ -26,6 +26,7 @@ import type {
   ExecutiveMemo,
   LlmProvider,
   NodeTelemetry,
+  OutreachTone,
   RoiModel,
   RunRequest,
   RunResult,
@@ -92,13 +93,22 @@ export function validateRunRequest(raw: RunRequest): ValidatedRunInput {
   const dealSizeAcvUsd = Number.isFinite(rawAcv)
     ? Math.min(2_000_000, Math.max(15_000, Math.round(rawAcv)))
     : 140_000;
+  const outreachTone: OutreachTone =
+    raw.outreachTone === 'technical' ||
+    raw.outreachTone === 'consultative' ||
+    raw.outreachTone === 'executive'
+      ? raw.outreachTone
+      : 'executive';
+  const sellerCompanyName = (raw.sellerCompanyName || '').trim() || sellerProduct;
 
   return {
     companyName,
     companyUrl,
     domain,
+    sellerCompanyName,
     sellerProduct,
     sellerValueProp,
+    outreachTone,
     targetPersona,
     criticThreshold,
     maxRetries,
@@ -430,16 +440,46 @@ function buildExecutiveMemo(
     };
   }
 
-  const body = [
-    `Executive Context: ${shortCompany}'s commercial footprint (${scout.pricingModel}) [E1] and ${scout.fundingSignals.stage} mandate [E5] make ${scout.recentTriggers[0]} a top-quartile margin lever [E4].`,
-    `Resource Reality: With ${scout.hiringSignals.openRolesCount} active roles (${scout.hiringVelocity}) [E2], building internally diverts scarce staff bandwidth away from core roadmap execution on ${stackLead} [E3].`,
-    `Business Case: Modeling ${input.sellerProduct} at ${formatUsd(roi.dealSizeAcvUsd)} ACV projects ${formatUsd(roi.annualSavingsUsd)}/yr in net value (${roi.roiMultiple}x ROI, ${roi.paybackMonths} months payback) and halts ~${formatUsd(roi.monthlyCostOfInactionUsd)}/mo in ongoing inaction cost [E1][E4].`,
-    `Proposed De-Risked Path: Run a 14-day shadow-mode benchmark on ${stackLead} [E3] with ${strategist.personas[2]?.title || 'Engineering Security'} sign-off criteria before any production commitment — worth a 15-min executive review next week?`,
-  ].join('\n');
+  const signOff =
+    input.sellerCompanyName && input.sellerCompanyName !== input.sellerProduct
+      ? `${input.sellerCompanyName} · ${input.sellerProduct}`
+      : input.sellerProduct;
+
+  const memoTitle =
+    input.outreachTone === 'technical'
+      ? `${shortCompany} x ${input.sellerProduct} — Architecture & Integration Brief (${roi.paybackMonths}-Mo Payback)`
+      : input.outreachTone === 'consultative'
+        ? `${shortCompany} x ${input.sellerProduct} — Peer Benchmark & Roadmap Advisory`
+        : `${shortCompany} x ${input.sellerProduct} — CFO Business Case (${roi.paybackMonths}-Mo Payback)`;
+
+  const body =
+    input.outreachTone === 'technical'
+      ? [
+          `Architecture Context: ${shortCompany} runs ${stackLead} (${scout.techSignals.cloudProvider}, ${scout.techSignals.integrationSurface}) [E3] while navigating ${scout.recentTriggers[0]} [E4].`,
+          `Engineering Capacity: With ${scout.hiringSignals.openRolesCount} open roles (${scout.hiringVelocity}) [E2], in-house tooling pulls senior engineers off core roadmap reliability.`,
+          `Measured Impact: ${input.sellerCompanyName} deploys ${input.sellerProduct} in shadow mode at ${formatUsd(roi.dealSizeAcvUsd)} ACV, projecting ${formatUsd(roi.annualSavingsUsd)}/yr (${roi.roiMultiple}x ROI, ${roi.paybackMonths} months payback) and avoiding ${formatUsd(roi.monthlyCostOfInactionUsd)}/mo in delay cost [E1][E4].`,
+          `Validation Path: Run a 14-day read-only sandbox on ${stackLead} [E3] with ${strategist.personas[2]?.title || 'Engineering Security'} P99 latency sign-off — worth a 15-min architecture walkthrough next week?`,
+          `— ${signOff}`,
+        ].join('\n')
+      : input.outreachTone === 'consultative'
+        ? [
+            `Advisory Summary: Across peers operating ${scout.pricingModel} [E1] under ${scout.fundingSignals.stage} [E5], ${scout.recentTriggers[0]} is the highest-leverage operational bottleneck [E4].`,
+            `Team Capacity Lens: Active hiring (${scout.hiringSignals.openRolesCount} roles; ${scout.hiringVelocity}) [E2] signals scarce internal bandwidth to build custom controls alongside ${stackLead} [E3].`,
+            `Peer Benchmark Model: Partnering with ${input.sellerCompanyName} on ${input.sellerProduct} at ${formatUsd(roi.dealSizeAcvUsd)} ACV models ${formatUsd(roi.annualSavingsUsd)}/yr in net impact (${roi.roiMultiple}x ROI, ${roi.paybackMonths} months payback) vs ${formatUsd(roi.monthlyCostOfInactionUsd)}/mo cost of waiting [E1][E4].`,
+            `Suggested Next Step: Share our anonymized ${shortCompany} peer benchmark and run a scoped 14-day pilot on ${stackLead} [E3] — worth a 15-min review next week?`,
+            `— ${signOff}`,
+          ].join('\n')
+        : [
+            `Executive Context: ${shortCompany}'s commercial footprint (${scout.pricingModel}) [E1] and ${scout.fundingSignals.stage} mandate [E5] make ${scout.recentTriggers[0]} a top-quartile margin lever [E4].`,
+            `Resource Reality: With ${scout.hiringSignals.openRolesCount} active roles (${scout.hiringVelocity}) [E2], building internally diverts scarce staff bandwidth away from core roadmap execution on ${stackLead} [E3].`,
+            `Business Case: Modeling ${input.sellerProduct} from ${input.sellerCompanyName} at ${formatUsd(roi.dealSizeAcvUsd)} ACV projects ${formatUsd(roi.annualSavingsUsd)}/yr in net value (${roi.roiMultiple}x ROI, ${roi.paybackMonths} months payback) and halts ~${formatUsd(roi.monthlyCostOfInactionUsd)}/mo in ongoing inaction cost [E1][E4].`,
+            `Proposed De-Risked Path: Run a 14-day shadow-mode benchmark on ${stackLead} [E3] with ${strategist.personas[2]?.title || 'Engineering Security'} sign-off criteria before any production commitment — worth a 15-min executive review next week?`,
+            `— ${signOff}`,
+          ].join('\n');
 
   return {
     day: 7,
-    title: `${shortCompany} x ${input.sellerProduct} — CFO Business Case (${roi.paybackMonths}-Mo Payback)`,
+    title: memoTitle,
     recipient: econBuyer,
     body,
     keyMetrics: [
@@ -585,18 +625,56 @@ function buildDeterministicDraft(
       ? `Your homepage emphasis on "${liveQuote.slice(0, 72)}" [E6] paired with ${shortCompany}'s commercial profile [E1] models ${formatUsd(roi.annualSavingsUsd)}/yr in net value (${roi.paybackMonths} months payback, saving ${formatUsd(roi.monthlyCostOfInactionUsd)}/mo in delay cost).`
       : `Modeled against ${shortCompany}'s profile [E1] ${liveTag}, teams target ${formatUsd(roi.annualSavingsUsd)}/yr in net value (${roi.paybackMonths} months payback, saving ${formatUsd(roi.monthlyCostOfInactionUsd)}/mo in delay cost).`;
 
-  const subject = `${shortCompany}: ${roi.paybackMonths}-mo payback on ${stackLead}`.slice(0, 62);
-  const body = [
-    `Hi ${input.targetPersona},`,
-    '',
-    `Two signals stood out on ${shortCompany} (${scout.domain}): ${scout.recentTriggers[0]} [E4], while active roles point to ${scout.hiringVelocity} [E2].`,
-    `Because your stack runs on ${stackLead} [E3], ${input.sellerProduct} slots in cleanly: ${input.sellerValueProp}`,
-    liveContextLine,
-    '',
-    `Worth a 12-min teardown next Tuesday where I share our ${shortCompany} benchmark and Technical Blocker checklist?`,
-  ].join('\n');
+  const signOff =
+    input.sellerCompanyName && input.sellerCompanyName !== input.sellerProduct
+      ? `${input.sellerCompanyName} · ${input.sellerProduct}`
+      : input.sellerProduct;
 
-  const linkedinDm = `Noticed ${shortCompany}'s focus on ${scout.recentTriggers[0].slice(0, 62)} [E4] + ${stackLead} [E3]. Mapped a ${roi.paybackMonths}-mo ${input.sellerProduct} ROI brief (${formatUsd(roi.annualSavingsUsd)}/yr) for ${input.targetPersona} — worth a 12-min look?`;
+  let subject: string;
+  let body: string;
+  let linkedinDm: string;
+
+  if (input.outreachTone === 'technical') {
+    subject = `${shortCompany} ${stackLead} architecture + ${input.sellerProduct}`.slice(0, 62);
+    body = [
+      `Hi ${input.targetPersona},`,
+      '',
+      `Reviewing ${shortCompany} (${scout.domain}), two architecture signals stood out: ${scout.recentTriggers[0]} [E4] alongside ${scout.hiringVelocity} [E2].`,
+      `Since your stack runs on ${stackLead} (${scout.techSignals.cloudProvider}, ${scout.techSignals.integrationSurface}) [E3], ${input.sellerProduct} deploys in read-only shadow mode: ${input.sellerValueProp}`,
+      liveContextLine,
+      '',
+      `Worth a 15-min architecture walkthrough next Tuesday to review latency benchmarks and our ${stackLead} sandbox?`,
+      `— ${signOff}`,
+    ].join('\n');
+    linkedinDm = `Saw ${shortCompany} scaling ${stackLead} (${scout.techSignals.cloudProvider}) [E3] amid ${scout.recentTriggers[0].slice(0, 46)} [E4]. Built a shadow-mode ${input.sellerProduct} integration brief from ${input.sellerCompanyName} — worth a 15-min walkthrough?`;
+  } else if (input.outreachTone === 'consultative') {
+    subject = `Peer benchmark for ${shortCompany} (${stackLead})`.slice(0, 62);
+    body = [
+      `Hi ${input.targetPersona},`,
+      '',
+      `Across peers navigating ${scout.recentTriggers[0]} [E4] while scaling ${scout.hiringVelocity} [E2], internal bandwidth at teams like ${shortCompany} (${scout.domain}) is usually the primary constraint.`,
+      `On ${stackLead} environments [E3], ${input.sellerCompanyName} applies ${input.sellerProduct}: ${input.sellerValueProp}`,
+      liveContextLine,
+      '',
+      `Would a 15-min peer benchmark review next Wednesday be useful to compare roadmap tradeoffs with your team?`,
+      `— ${signOff}`,
+    ].join('\n');
+    linkedinDm = `Benchmarking teams navigating ${scout.recentTriggers[0].slice(0, 48)} [E4] on ${stackLead} [E3]. Compiled a ${shortCompany} capacity & ${roi.paybackMonths}-mo payback brief from ${input.sellerCompanyName} — worth a 15-min review?`;
+  } else {
+    subject = `${shortCompany}: ${roi.paybackMonths}-mo payback on ${stackLead}`.slice(0, 62);
+    body = [
+      `Hi ${input.targetPersona},`,
+      '',
+      `Two signals stood out on ${shortCompany} (${scout.domain}): ${scout.recentTriggers[0]} [E4], while active roles point to ${scout.hiringVelocity} [E2].`,
+      `Because your stack runs on ${stackLead} [E3], ${input.sellerProduct} slots in cleanly: ${input.sellerValueProp}`,
+      liveContextLine,
+      '',
+      `Worth a 12-min teardown next Tuesday where I share our ${shortCompany} benchmark and Technical Blocker checklist?`,
+      `— ${signOff}`,
+    ].join('\n');
+    linkedinDm = `Noticed ${shortCompany}'s focus on ${scout.recentTriggers[0].slice(0, 56)} [E4] + ${stackLead} [E3]. Mapped a ${roi.paybackMonths}-mo ${input.sellerProduct} ROI brief (${formatUsd(roi.annualSavingsUsd)}/yr) from ${input.sellerCompanyName} — worth a 12-min look?`;
+  }
+
   const executiveMemo = buildExecutiveMemo(input, scout, strategist, true);
   const battlecard = buildBattlecard(input, scout, strategist, true);
   const fullText = `${subject} ${body} ${linkedinDm} ${executiveMemo.title} ${executiveMemo.body} ${JSON.stringify(battlecard)}`;

@@ -186,8 +186,9 @@ function splitIntoClaimSentences(text: string): string[] {
 
   const sentences: string[] = [];
   for (const line of lines) {
-    // Skip pure greetings
+    // Skip pure greetings and clean sign-off signatures
     if (/^(hi|hello|dear|hey)\b[^.!?]{0,40},?$/i.test(line)) continue;
+    if (/^(—|--)\s*[^.!?]{2,64}$/.test(line) && !/[$₹€%]|\b\d+x\b/i.test(line)) continue;
     const chunks = line
       .split(/(?<=[.!?])\s+(?=[A-Z0-9$₹"\[])/)
       .map((c) => c.trim())

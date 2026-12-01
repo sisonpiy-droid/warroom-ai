@@ -3,6 +3,8 @@
 import {
   Archive,
   ArrowRight,
+  BookOpen,
+  Building2,
   Cpu,
   Download,
   FlaskConical,
@@ -86,6 +88,7 @@ interface CommandPaletteProps {
   onExportHubSpot: () => void;
   onExportMarkdown: () => void;
   onOpenModels: () => void;
+  onOpenSellerSetup: () => void;
 }
 
 export function CommandPalette({
@@ -100,6 +103,7 @@ export function CommandPalette({
   onExportHubSpot,
   onExportMarkdown,
   onOpenModels,
+  onOpenSellerSetup,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -107,6 +111,7 @@ export function CommandPalette({
 
   const items = useMemo<PaletteItem[]>(() => {
     const navItems: PaletteItem[] = [
+      { id: 'nav-guide', group: 'Navigation', label: 'How to Use', meta: '5-step walkthrough & capability guide', icon: BookOpen, onSelect: () => onSelectView('guide') },
       { id: 'nav-workspace', group: 'Navigation', label: 'Workspace', meta: 'Single-account intelligence & DAG', icon: Layers, onSelect: () => onSelectView('workspace') },
       { id: 'nav-batch', group: 'Navigation', label: 'Batch Queue', meta: 'CSV multi-account prospecting queue', icon: ListChecks, onSelect: () => onSelectView('batch') },
       { id: 'nav-dossiers', group: 'Navigation', label: 'Saved Dossiers', meta: `${savedDossiers.length} persisted account brief(s)`, icon: Archive, onSelect: () => onSelectView('dossiers') },
@@ -136,6 +141,14 @@ export function CommandPalette({
     }));
 
     const actionItems: PaletteItem[] = [
+      {
+        id: 'act-seller',
+        group: 'Actions',
+        label: 'Customize for Your Business (Seller Profile)',
+        meta: 'Company, product, outreach tone & starter templates',
+        icon: Building2,
+        onSelect: onOpenSellerSetup,
+      },
       {
         id: 'act-models',
         group: 'Actions',
@@ -182,6 +195,7 @@ export function CommandPalette({
     onLaunchTarget,
     onOpenDossier,
     onOpenModels,
+    onOpenSellerSetup,
     onExportMarkdown,
     onExportCsv,
     onExportHubSpot,

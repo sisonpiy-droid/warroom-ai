@@ -2,7 +2,9 @@
 
 import {
   Activity,
+  ArrowRight,
   Briefcase,
+  Building2,
   Check,
   ChevronDown,
   ChevronUp,
@@ -25,7 +27,7 @@ import { useState } from 'react';
 import { STARTER_TARGETS, type QuickResearchTarget } from '@/components/CommandPalette';
 import { TraceWaterfallDag } from '@/components/TraceWaterfallDag';
 import { formatUsd } from '@/lib/agent/exporter';
-import type { EvidenceItem, RunResult } from '@/lib/agent/types';
+import type { EvidenceItem, OutreachTone, RunResult, SellerProfile } from '@/lib/agent/types';
 
 export type WorkspaceSubView =
   | 'executive'
@@ -56,7 +58,9 @@ interface WorkspaceViewProps {
   activeSubView: WorkspaceSubView;
   onSubViewChange: (sub: WorkspaceSubView) => void;
   onSendWebhook: (run: RunResult) => void;
-  sellerProduct: string;
+  sellerProfile: SellerProfile;
+  onChangeOutreachTone: (tone: OutreachTone) => void;
+  onCustomizeBusiness: () => void;
 }
 
 function CitedText({
@@ -175,7 +179,9 @@ export function WorkspaceView({
   activeSubView,
   onSubViewChange,
   onSendWebhook,
-  sellerProduct,
+  sellerProfile,
+  onChangeOutreachTone,
+  onCustomizeBusiness,
 }: WorkspaceViewProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [channel, setChannel] = useState<'email' | 'linkedin' | 'memo' | 'battlecard'>('email');
@@ -232,6 +238,79 @@ export function WorkspaceView({
 
   return (
     <div className="space-y-5">
+      {/* Subtle Consistent Page Header */}
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[#f7f8f8]">
+            Account Intelligence Workspace
+          </h2>
+          <p className="mt-0.5 text-[12.5px] text-[#8a8f98]">
+            Research any live company URL through the 7-node DAG to generate Critic-verified outreach, buying committee strategy, and ROI math.
+          </p>
+        </div>
+      </div>
+
+      {/* Prominent Self-Serve "Your Business Setup" Banner */}
+      <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#7170ff]/25 bg-[#0f1011] px-4 py-3.5 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#7170ff]/35 bg-[#5e6ad2]/15">
+            <Building2 className="h-4 w-4 text-[#7170ff]" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#7170ff]">
+                Your Business Setup
+              </span>
+              <span className="rounded border border-white/[0.08] bg-[#191a1b] px-1.5 py-0.5 font-mono text-[10px] text-[#d0d6e0]">
+                {sellerProfile.companyName}
+              </span>
+            </div>
+            <div className="mt-0.5 truncate text-[13px] font-medium text-[#f7f8f8]">
+              Pitching: <span className="text-[#d0d6e0]">{sellerProfile.sellerProduct}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 pl-11 lg:pl-0">
+          {/* Quick Inline Outreach Tone Toggle */}
+          <div className="flex items-center gap-1 rounded-md border border-white/[0.07] bg-[#08090a] p-0.5">
+            <span className="px-2 font-mono text-[10px] uppercase text-[#62666d]">Tone</span>
+            {(
+              [
+                { id: 'executive', label: 'Executive' },
+                { id: 'technical', label: 'Technical' },
+                { id: 'consultative', label: 'Consultative' },
+              ] as const
+            ).map((t) => {
+              const active = sellerProfile.outreachTone === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onChangeOutreachTone(t.id)}
+                  className={`rounded px-2.5 py-1 text-[11px] font-medium transition ${
+                    active
+                      ? 'bg-[#5e6ad2] text-white'
+                      : 'text-[#8a8f98] hover:bg-[#191a1b] hover:text-[#d0d6e0]'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={onCustomizeBusiness}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#7170ff]/45 bg-[#5e6ad2]/15 px-3 py-1.5 text-[12px] font-medium text-[#f7f8f8] transition hover:bg-[#5e6ad2] hover:text-white"
+          >
+            <span>Customize for Your Business</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
       {/* Crisp Target Launcher Bar */}
       <div className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4">
         <form
@@ -338,7 +417,7 @@ export function WorkspaceView({
             })}
           </div>
           <span className="font-mono text-[11px] text-[#62666d]">
-            Seller: <span className="text-[#8a8f98]">{sellerProduct}</span>
+            Seller: <span className="text-[#8a8f98]">{sellerProfile.companyName} · {sellerProfile.sellerProduct}</span>
           </span>
         </div>
 

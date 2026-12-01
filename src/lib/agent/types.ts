@@ -33,11 +33,15 @@ export interface PromptOverrides {
 
 export type AblationMode = 'single-shot' | 'single-pass-critic' | 'bounded-dag';
 
+export type OutreachTone = 'executive' | 'technical' | 'consultative';
+
 export interface RunRequest {
   companyName: string;
   companyUrl?: string;
+  sellerCompanyName?: string;
   sellerProduct: string;
   sellerValueProp: string;
+  outreachTone?: OutreachTone;
   targetPersona?: string;
   criticThreshold?: number;
   maxRetries?: number;
@@ -72,8 +76,10 @@ export interface ValidatedRunInput {
   companyName: string;
   companyUrl: string;
   domain: string;
+  sellerCompanyName: string;
   sellerProduct: string;
   sellerValueProp: string;
+  outreachTone: OutreachTone;
   targetPersona: string;
   criticThreshold: number;
   maxRetries: number;
@@ -538,9 +544,11 @@ export interface PresetConfig {
 }
 
 export interface SellerProfile {
+  workspaceName: string;
   companyName: string;
   sellerProduct: string;
   sellerValueProp: string;
+  outreachTone: OutreachTone;
   defaultPersona: string;
   defaultAcvUsd: number;
   defaultCriticThreshold: number;

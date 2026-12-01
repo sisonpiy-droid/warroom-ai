@@ -1,9 +1,24 @@
 'use client';
 
-import { Check, Cpu, Eye, EyeOff, Loader2, Save, ShieldCheck, Wifi } from 'lucide-react';
-import { useState } from 'react';
+import {
+  Building2,
+  Check,
+  Cpu,
+  Download,
+  Eye,
+  EyeOff,
+  Loader2,
+  RotateCcw,
+  Save,
+  ShieldCheck,
+  Sparkles,
+  Upload,
+  Wifi,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_MODELS } from '@/lib/agent/llm';
-import type { LlmConfig, LlmProvider, SellerProfile } from '@/lib/agent/types';
+import type { LlmConfig, LlmProvider, OutreachTone, SellerProfile } from '@/lib/agent/types';
+import { SELLER_TEMPLATES } from '@/lib/storage';
 
 interface SettingsViewProps {
   initialSection?: 'models' | 'seller';
@@ -11,7 +26,36 @@ interface SettingsViewProps {
   onSaveLlmConfig: (next: LlmConfig) => void;
   sellerProfile: SellerProfile;
   onSaveSellerProfile: (next: SellerProfile) => void;
+  onExportWorkspaceConfig: () => void;
+  onImportWorkspaceConfig: (rawJson: string) => { ok: boolean; message: string };
+  onResetDefaults: () => void;
 }
+
+const TONE_OPTIONS: Array<{
+  id: OutreachTone;
+  label: string;
+  badge: string;
+  description: string;
+}> = [
+  {
+    id: 'executive',
+    label: 'Executive',
+    badge: 'CFO / Board Lens',
+    description: 'Concise ROI, payback months, and cost-of-inaction framing built for VP & C-suite buyers.',
+  },
+  {
+    id: 'technical',
+    label: 'Technical',
+    badge: 'Architecture Lens',
+    description: 'Highlights cloud stack, shadow-mode deployment, P99 latency validation, and sandbox walkthroughs.',
+  },
+  {
+    id: 'consultative',
+    label: 'Consultative',
+    badge: 'Peer Benchmark Lens',
+    description: 'Collaborative discovery angle comparing peer roadmap tradeoffs and team bandwidth constraints.',
+  },
+];
 
 const PROVIDER_CARDS: Array<{
   id: LlmProvider;
@@ -46,11 +90,14 @@ const PROVIDER_CARDS: Array<{
 ];
 
 export function SettingsView({
-  initialSection = 'models',
+  initialSection = 'seller',
   llmConfig,
   onSaveLlmConfig,
   sellerProfile,
   onSaveSellerProfile,
+  onExportWorkspaceConfig,
+  onImportWorkspaceConfig,
+  onResetDefaults,
 }: SettingsViewProps) {
   const [section, setSection] = useState<'models' | 'seller'>(initialSection);
   const [draftLlm, setDraftLlm] = useState<LlmConfig>(llmConfig);
@@ -64,6 +111,57 @@ export function SettingsView({
     httpStatus: number;
   } | null>(null);
   const [savedFlag, setSavedFlag] = useState<'models' | 'seller' | null>(null);
+  const [configNotice, setConfigNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setSection(initialSection);
+  }, [initialSection]);
+
+  useEffect(() => {
+    setDraftSeller(sellerProfile);
+  }, [sellerProfile]);
+
+  useEffect(() => {
+    setDraftLlm(llmConfig);
+  }, [llmConfig]);
+
+  const handleApplyTemplate = (templateId: string) => {
+    const found = SELLER_TEMPLATES.find((t) => t.id === templateId);
+    if (!found) return;
+    setDraftSeller({ ...found.profile });
+    onSaveSellerProfile({ ...found.profile });
+    setActiveTemplateId(templateId);
+    setSavedFlag('seller');
+    setConfigNotice({
+      ok: true,
+      text: `Applied "${found.label}" starter template and saved to your workspace.`,
+    });
+    setTimeout(() => setSavedFlag(null), 1600);
+  };
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = typeof reader.result === 'string' ? reader.result : '';
+      const res = onImportWorkspaceConfig(content);
+      setConfigNotice({ ok: res.ok, text: res.message });
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleReset = () => {
+    onResetDefaults();
+    setActiveTemplateId(null);
+    setConfigNotice({
+      ok: true,
+      text: 'Workspace profile, rubric policy, prompts, and webhook config reset to defaults.',
+    });
+  };
 
   const handleSelectProvider = (provider: LlmProvider) => {
     setDraftLlm((prev) => ({
@@ -122,32 +220,34 @@ export function SettingsView({
         <div>
           <h2 className="text-[15px] font-semibold text-[#f7f8f8]">Workspace Settings</h2>
           <p className="mt-0.5 text-[12px] text-[#8a8f98]">
-            Configure inference model providers and persistent seller profile defaults.
+            Customize WarRoom for your own business in 10 seconds, export/import config JSON, or connect BYOK AI models.
           </p>
         </div>
 
         <div className="flex gap-1 rounded-md border border-white/[0.07] bg-[#08090a] p-0.5">
           <button
             type="button"
-            onClick={() => setSection('models')}
-            className={`rounded px-3 py-1 text-[12px] font-medium transition ${
-              section === 'models'
-                ? 'bg-[#222428] text-[#f7f8f8]'
-                : 'text-[#8a8f98] hover:text-[#d0d6e0]'
-            }`}
-          >
-            Models
-          </button>
-          <button
-            type="button"
             onClick={() => setSection('seller')}
-            className={`rounded px-3 py-1 text-[12px] font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded px-3 py-1 text-[12px] font-medium transition ${
               section === 'seller'
                 ? 'bg-[#222428] text-[#f7f8f8]'
                 : 'text-[#8a8f98] hover:text-[#d0d6e0]'
             }`}
           >
-            Seller Profile
+            <Building2 className="h-3.5 w-3.5 text-[#7170ff]" />
+            Your Business / Seller Profile
+          </button>
+          <button
+            type="button"
+            onClick={() => setSection('models')}
+            className={`inline-flex items-center gap-1.5 rounded px-3 py-1 text-[12px] font-medium transition ${
+              section === 'models'
+                ? 'bg-[#222428] text-[#f7f8f8]'
+                : 'text-[#8a8f98] hover:text-[#d0d6e0]'
+            }`}
+          >
+            <Cpu className="h-3.5 w-3.5 text-[#7170ff]" />
+            AI Models (BYOK)
           </button>
         </div>
       </div>
@@ -301,143 +401,316 @@ export function SettingsView({
 
       {/* SELLER PROFILE SECTION */}
       {section === 'seller' && (
-        <form
-          onSubmit={handleSaveSeller}
-          className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4 space-y-4"
-        >
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
-                Your Company Name
-              </label>
-              <input
-                type="text"
-                value={draftSeller.companyName}
-                onChange={(e) =>
-                  setDraftSeller({ ...draftSeller, companyName: e.target.value })
-                }
-                className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 text-[13px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
-              />
+        <div className="space-y-4">
+          {/* 3 Instant Industry Starter Templates */}
+          <div className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5 text-[#7170ff]" />
+                <span className="text-[13px] font-semibold text-[#f7f8f8]">
+                  Instant Industry Starter Templates
+                </span>
+              </div>
+              <span className="font-mono text-[11px] text-[#62666d]">
+                1-click prefill — edit any field below
+              </span>
             </div>
 
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
-                Seller Product / Platform
-              </label>
-              <input
-                type="text"
-                value={draftSeller.sellerProduct}
-                onChange={(e) =>
-                  setDraftSeller({ ...draftSeller, sellerProduct: e.target.value })
-                }
-                className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 text-[13px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
-              />
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              {SELLER_TEMPLATES.map((tpl) => {
+                const isSelected =
+                  activeTemplateId === tpl.id ||
+                  draftSeller.sellerProduct === tpl.profile.sellerProduct;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => handleApplyTemplate(tpl.id)}
+                    className={`rounded-lg border p-3.5 text-left transition ${
+                      isSelected
+                        ? 'border-[#7170ff] bg-[#191a1b]'
+                        : 'border-white/[0.07] bg-[#08090a] hover:border-white/[0.14] hover:bg-[#141517]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[13px] font-semibold text-[#f7f8f8]">{tpl.label}</span>
+                      <span className="rounded border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] text-[#8a8f98]">
+                        {tpl.profile.outreachTone}
+                      </span>
+                    </div>
+                    <div className="mt-1 font-mono text-[10px] text-[#7170ff]">{tpl.industry}</div>
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-[#8a8f98]">
+                      {tpl.tagline}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
-              Verified Seller Value Proposition (Quantified Numbers Permitted in Outreach)
-            </label>
-            <textarea
-              rows={3}
-              value={draftSeller.sellerValueProp}
-              onChange={(e) =>
-                setDraftSeller({ ...draftSeller, sellerValueProp: e.target.value })
-              }
-              className="w-full rounded-md border border-white/[0.08] bg-[#08090a] p-3 text-[13px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
-            />
-          </div>
+          {/* Seller Identity & Pitch Form */}
+          <form
+            onSubmit={handleSaveSeller}
+            className="space-y-4 rounded-lg border border-white/[0.07] bg-[#0f1011] p-4"
+          >
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
+                  Workspace Display Name (Sidebar Header)
+                </label>
+                <input
+                  type="text"
+                  value={draftSeller.workspaceName}
+                  onChange={(e) =>
+                    setDraftSeller({ ...draftSeller, workspaceName: e.target.value })
+                  }
+                  placeholder="e.g. Acme GTM WarRoom"
+                  className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 text-[13px] text-[#f7f8f8] placeholder-[#62666d] focus:border-[#7170ff] focus:outline-none"
+                />
+              </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
-                Default Target Persona
-              </label>
-              <input
-                type="text"
-                value={draftSeller.defaultPersona}
-                onChange={(e) =>
-                  setDraftSeller({ ...draftSeller, defaultPersona: e.target.value })
-                }
-                className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 text-[12px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
-              />
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
+                  Your Company Name (Used in Outreach Sign-Off)
+                </label>
+                <input
+                  type="text"
+                  value={draftSeller.companyName}
+                  onChange={(e) =>
+                    setDraftSeller({ ...draftSeller, companyName: e.target.value })
+                  }
+                  placeholder="e.g. Acme Revenue Cloud"
+                  className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 text-[13px] text-[#f7f8f8] placeholder-[#62666d] focus:border-[#7170ff] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
+                  Your Product / Service Name
+                </label>
+                <input
+                  type="text"
+                  value={draftSeller.sellerProduct}
+                  onChange={(e) =>
+                    setDraftSeller({ ...draftSeller, sellerProduct: e.target.value })
+                  }
+                  placeholder="e.g. Enterprise API Governance"
+                  className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 text-[13px] text-[#f7f8f8] placeholder-[#62666d] focus:border-[#7170ff] focus:outline-none"
+                />
+              </div>
             </div>
 
             <div>
               <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
-                Default Deal ACV (USD)
+                Verified Seller Value Proposition (Quantified Numbers Permitted in Outreach)
               </label>
-              <input
-                type="number"
-                min={15000}
-                max={2000000}
-                step={10000}
-                value={draftSeller.defaultAcvUsd}
+              <textarea
+                rows={3}
+                value={draftSeller.sellerValueProp}
                 onChange={(e) =>
-                  setDraftSeller({
-                    ...draftSeller,
-                    defaultAcvUsd: Number(e.target.value) || 140000,
-                  })
+                  setDraftSeller({ ...draftSeller, sellerValueProp: e.target.value })
                 }
-                className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 font-mono text-[12px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
+                className="w-full rounded-md border border-white/[0.08] bg-[#08090a] p-3 text-[13px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
               />
             </div>
 
+            {/* Outreach Tone Selector */}
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
-                Default Critic Gate
+              <label className="mb-1.5 block text-[11px] font-medium text-[#8a8f98]">
+                Outreach Tone (Adapts Cold Email, LinkedIn DM &amp; Executive Memo)
               </label>
-              <input
-                type="number"
-                min={75}
-                max={95}
-                value={draftSeller.defaultCriticThreshold}
-                onChange={(e) =>
-                  setDraftSeller({
-                    ...draftSeller,
-                    defaultCriticThreshold: Math.min(95, Math.max(75, Number(e.target.value) || 85)),
-                  })
-                }
-                className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 font-mono text-[12px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
-              />
+              <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+                {TONE_OPTIONS.map((tone) => {
+                  const selected = draftSeller.outreachTone === tone.id;
+                  return (
+                    <button
+                      key={tone.id}
+                      type="button"
+                      onClick={() => setDraftSeller({ ...draftSeller, outreachTone: tone.id })}
+                      className={`rounded-md border p-3 text-left transition ${
+                        selected
+                          ? 'border-[#7170ff] bg-[#191a1b]'
+                          : 'border-white/[0.07] bg-[#08090a] hover:border-white/[0.14]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12.5px] font-semibold text-[#f7f8f8]">
+                          {tone.label}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#7170ff]">{tone.badge}</span>
+                      </div>
+                      <p className="mt-1 text-[11.5px] leading-relaxed text-[#8a8f98]">
+                        {tone.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
-                Default Max Retries
-              </label>
-              <select
-                value={draftSeller.defaultMaxRetries}
-                onChange={(e) =>
-                  setDraftSeller({
-                    ...draftSeller,
-                    defaultMaxRetries: Number(e.target.value),
-                  })
-                }
-                className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 font-mono text-[12px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
+                  Default Target Persona
+                </label>
+                <input
+                  type="text"
+                  value={draftSeller.defaultPersona}
+                  onChange={(e) =>
+                    setDraftSeller({ ...draftSeller, defaultPersona: e.target.value })
+                  }
+                  className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 text-[12px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
+                  Default Deal ACV (USD)
+                </label>
+                <input
+                  type="number"
+                  min={15000}
+                  max={2000000}
+                  step={10000}
+                  value={draftSeller.defaultAcvUsd}
+                  onChange={(e) =>
+                    setDraftSeller({
+                      ...draftSeller,
+                      defaultAcvUsd: Number(e.target.value) || 140000,
+                    })
+                  }
+                  className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 font-mono text-[12px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
+                  Default Critic Gate
+                </label>
+                <input
+                  type="number"
+                  min={75}
+                  max={95}
+                  value={draftSeller.defaultCriticThreshold}
+                  onChange={(e) =>
+                    setDraftSeller({
+                      ...draftSeller,
+                      defaultCriticThreshold: Math.min(
+                        95,
+                        Math.max(75, Number(e.target.value) || 85)
+                      ),
+                    })
+                  }
+                  className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 font-mono text-[12px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
+                  Default Max Retries
+                </label>
+                <select
+                  value={draftSeller.defaultMaxRetries}
+                  onChange={(e) =>
+                    setDraftSeller({
+                      ...draftSeller,
+                      defaultMaxRetries: Number(e.target.value),
+                    })
+                  }
+                  className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 font-mono text-[12px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
+                >
+                  <option value={1}>1 (Single-Shot)</option>
+                  <option value={2}>2 (Single-Pass Critic)</option>
+                  <option value={3}>3 (Bounded Critic DAG)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.05] pt-3">
+              <span className="text-[11.5px] text-[#62666d]">
+                Saved automatically in browser localStorage and applied to all Workspace &amp; Batch runs.
+              </span>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#5e6ad2] px-4 py-2 text-[12px] font-medium text-white transition hover:bg-[#7170ff]"
               >
-                <option value={1}>1 (Single-Shot)</option>
-                <option value={2}>2 (Single-Pass Critic)</option>
-                <option value={3}>3 (Bounded Critic DAG)</option>
-              </select>
+                {savedFlag === 'seller' ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <Save className="h-3.5 w-3.5" />
+                )}
+                {savedFlag === 'seller' ? 'Saved to Workspace' : 'Save Business Profile'}
+              </button>
             </div>
-          </div>
+          </form>
 
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#5e6ad2] px-4 py-2 text-[12px] font-medium text-white hover:bg-[#7170ff]"
-            >
-              {savedFlag === 'seller' ? (
-                <Check className="h-3.5 w-3.5" />
-              ) : (
-                <Save className="h-3.5 w-3.5" />
-              )}
-              {savedFlag === 'seller' ? 'Saved to Workspace' : 'Save Seller Profile'}
-            </button>
+          {/* Workspace Config Portability (Export / Import / Reset) */}
+          <div className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h3 className="text-[13px] font-semibold text-[#f7f8f8]">
+                  Workspace Configuration Portability
+                </h3>
+                <p className="mt-0.5 text-[12px] text-[#8a8f98]">
+                  Share or back up your Seller Profile, Critic rubric weights, prompt overrides, and webhook settings as JSON (excludes API keys).
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onExportWorkspaceConfig}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#191a1b] px-3 py-1.5 text-[12px] font-medium text-[#f7f8f8] transition hover:bg-[#222428]"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#7170ff]" />
+                  Export Config JSON
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#191a1b] px-3 py-1.5 text-[12px] font-medium text-[#f7f8f8] transition hover:bg-[#222428]"
+                >
+                  <Upload className="h-3.5 w-3.5 text-[#7170ff]" />
+                  Import Config JSON
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={handleImportFile}
+                  className="hidden"
+                />
+
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-[12px] font-medium text-[#8a8f98] transition hover:border-[#ef4444]/40 hover:bg-[#ef4444]/10 hover:text-[#f7f8f8]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reset Defaults
+                </button>
+              </div>
+            </div>
+
+            {configNotice && (
+              <div
+                className={`mt-3 flex items-center gap-2 rounded-md border px-3 py-2 text-[12px] ${
+                  configNotice.ok
+                    ? 'border-[#10b981]/30 bg-[#10b981]/10 text-[#d0d6e0]'
+                    : 'border-[#ef4444]/30 bg-[#ef4444]/10 text-[#f7f8f8]'
+                }`}
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    configNotice.ok ? 'bg-[#10b981]' : 'bg-[#ef4444]'
+                  }`}
+                />
+                <span>{configNotice.text}</span>
+              </div>
+            )}
           </div>
-        </form>
+        </div>
       )}
     </div>
   );

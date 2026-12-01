@@ -20,15 +20,165 @@ const KEYS = {
 };
 
 export const DEFAULT_SELLER_PROFILE: SellerProfile = {
+  workspaceName: 'WarRoom',
   companyName: 'Acme Revenue Cloud',
   sellerProduct: 'Postman Enterprise API Governance',
   sellerValueProp:
     'Automated OpenAPI spec linting, private API catalog governance, and pre-release contract testing that prevents breaking schema changes and cuts partner integration time by 45%.',
+  outreachTone: 'executive',
   defaultPersona: 'VP of Platform Engineering & Developer Experience',
   defaultAcvUsd: 240000,
   defaultCriticThreshold: 85,
   defaultMaxRetries: 3,
 };
+
+export interface SellerStarterTemplate {
+  id: string;
+  label: string;
+  industry: string;
+  tagline: string;
+  profile: SellerProfile;
+}
+
+export const SELLER_TEMPLATES: SellerStarterTemplate[] = [
+  {
+    id: 'saas-devtools',
+    label: 'B2B SaaS / DevTools',
+    industry: 'Developer Infrastructure',
+    tagline: 'Technical API governance, CI/CD & engineering velocity platforms.',
+    profile: {
+      workspaceName: 'DevStack WarRoom',
+      companyName: 'DevStack Systems',
+      sellerProduct: 'DevStack Contract Guard',
+      sellerValueProp:
+        'Automated OpenAPI spec linting, private API catalog governance, and pre-release contract testing that prevents breaking schema changes and cuts partner integration time by 45%.',
+      outreachTone: 'technical',
+      defaultPersona: 'VP of Platform Engineering & Developer Experience',
+      defaultAcvUsd: 240000,
+      defaultCriticThreshold: 85,
+      defaultMaxRetries: 3,
+    },
+  },
+  {
+    id: 'ai-agency',
+    label: 'AI Agency / Consulting',
+    industry: 'AI Systems & Advisory',
+    tagline: 'Bespoke agentic workflows, RAG pipelines & enterprise GTM automation.',
+    profile: {
+      workspaceName: 'SignalCraft Studio',
+      companyName: 'SignalCraft AI Advisors',
+      sellerProduct: 'Enterprise AI Workflow Sprint',
+      sellerValueProp:
+        'Production-hardened AI agent workflows with deterministic QA guardrails that cut manual analyst research time by 60% and deploy inside your VPC in 4 weeks.',
+      outreachTone: 'consultative',
+      defaultPersona: 'VP of Operations & Digital Transformation',
+      defaultAcvUsd: 160000,
+      defaultCriticThreshold: 85,
+      defaultMaxRetries: 3,
+    },
+  },
+  {
+    id: 'fintech-payments',
+    label: 'FinTech / Payments',
+    industry: 'Financial Infrastructure',
+    tagline: 'Treasury, reconciliation, risk controls & payment orchestration.',
+    profile: {
+      workspaceName: 'LedgerPulse GTM',
+      companyName: 'LedgerPulse Financial',
+      sellerProduct: 'LedgerPulse Automated Reconciliation',
+      sellerValueProp:
+        'Real-time multi-rail ledger reconciliation and automated exception triage that cuts month-end close cycles by 40% and reduces payment settlement leakage by 25%.',
+      outreachTone: 'executive',
+      defaultPersona: 'VP of Finance & Payments Operations',
+      defaultAcvUsd: 220000,
+      defaultCriticThreshold: 88,
+      defaultMaxRetries: 3,
+    },
+  },
+];
+
+export interface WorkspaceConfigBundle {
+  schemaVersion: 'warroom-workspace-v1';
+  exportedAt: string;
+  sellerProfile: SellerProfile;
+  criticPolicy: CriticPolicyConfig;
+  promptOverrides: PromptOverrides;
+  webhookConfig: WebhookConfig;
+}
+
+export function buildWorkspaceConfigBundle(data: {
+  sellerProfile: SellerProfile;
+  criticPolicy: CriticPolicyConfig;
+  promptOverrides: PromptOverrides;
+  webhookConfig: WebhookConfig;
+}): WorkspaceConfigBundle {
+  return {
+    schemaVersion: 'warroom-workspace-v1',
+    exportedAt: new Date().toISOString(),
+    sellerProfile: data.sellerProfile,
+    criticPolicy: data.criticPolicy,
+    promptOverrides: data.promptOverrides,
+    webhookConfig: data.webhookConfig,
+  };
+}
+
+export function parseWorkspaceConfigBundle(rawJson: string): Partial<{
+  sellerProfile: SellerProfile;
+  criticPolicy: CriticPolicyConfig;
+  promptOverrides: PromptOverrides;
+  webhookConfig: WebhookConfig;
+}> {
+  const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Config file must be a valid JSON object.');
+  }
+  const out: Partial<{
+    sellerProfile: SellerProfile;
+    criticPolicy: CriticPolicyConfig;
+    promptOverrides: PromptOverrides;
+    webhookConfig: WebhookConfig;
+  }> = {};
+
+  if (parsed.sellerProfile && typeof parsed.sellerProfile === 'object') {
+    const sp = parsed.sellerProfile as Partial<SellerProfile>;
+    const validTone =
+      sp.outreachTone === 'executive' ||
+      sp.outreachTone === 'technical' ||
+      sp.outreachTone === 'consultative'
+        ? sp.outreachTone
+        : DEFAULT_SELLER_PROFILE.outreachTone;
+    out.sellerProfile = {
+      ...DEFAULT_SELLER_PROFILE,
+      ...sp,
+      outreachTone: validTone,
+    };
+  }
+  if (parsed.criticPolicy && typeof parsed.criticPolicy === 'object') {
+    const cp = parsed.criticPolicy as CriticPolicyConfig;
+    out.criticPolicy = {
+      weights: { ...DEFAULT_CRITIC_WEIGHTS, ...(cp.weights || {}) },
+      customBannedBuzzwords: Array.isArray(cp.customBannedBuzzwords)
+        ? cp.customBannedBuzzwords
+        : [],
+      disabledDefaultBuzzwords: Array.isArray(cp.disabledDefaultBuzzwords)
+        ? cp.disabledDefaultBuzzwords
+        : [],
+    };
+  }
+  if (parsed.promptOverrides && typeof parsed.promptOverrides === 'object') {
+    out.promptOverrides = parsed.promptOverrides as PromptOverrides;
+  }
+  if (parsed.webhookConfig && typeof parsed.webhookConfig === 'object') {
+    out.webhookConfig = {
+      ...DEFAULT_WEBHOOK_CONFIG,
+      ...(parsed.webhookConfig as Partial<WebhookConfig>),
+    };
+  }
+  if (!out.sellerProfile && !out.criticPolicy && !out.promptOverrides && !out.webhookConfig) {
+    throw new Error('No recognizable WarRoom workspace settings found in JSON.');
+  }
+  return out;
+}
 
 export const DEFAULT_CRITIC_POLICY: CriticPolicyConfig = {
   weights: { ...DEFAULT_CRITIC_WEIGHTS },
