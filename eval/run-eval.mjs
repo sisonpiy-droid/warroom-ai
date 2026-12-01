@@ -379,6 +379,96 @@ const EVAL_CASES = [
       skipWebFetch: true,
     },
   },
+
+  // 21-24: V2 Multi-Agent Capabilities (Parallel Tools, ROI Math, Multi-Channel Grounding, Claim Quarantine)
+  {
+    id: 'EVAL-21',
+    name: 'V2 Parallel Scout: 4-Tool Fan-Out & Cost Telemetry',
+    category: 'v2-multi-agent',
+    expectValid: true,
+    expectHallucinationInjected: false,
+    expectConvergence: true,
+    expectParallelTools: true,
+    request: {
+      companyName: 'Razorpay',
+      companyUrl: 'https://razorpay.com',
+      sellerProduct: 'CloudPulse FinOps',
+      sellerValueProp: 'Automated Kubernetes right-sizing cutting payment cluster cloud waste by 31% in 6 weeks.',
+      targetPersona: 'VP of Infrastructure',
+      dealSizeAcvUsd: 200000,
+      criticThreshold: 85,
+      maxRetries: 3,
+      skipWebFetch: true,
+    },
+  },
+  {
+    id: 'EVAL-22',
+    name: 'V2 ROI Quantifier: ACV Scaling, Payback & Inaction Math',
+    category: 'v2-multi-agent',
+    expectValid: true,
+    expectHallucinationInjected: false,
+    expectConvergence: true,
+    expectRoiAccuracy: true,
+    request: {
+      companyName: 'Vercel',
+      companyUrl: 'https://vercel.com',
+      sellerProduct: 'Linear Enterprise',
+      sellerValueProp: 'Sub-50ms issue tracking reclaiming 6 hours per engineer per week across distributed pods.',
+      targetPersona: 'VP of Engineering',
+      dealSizeAcvUsd: 250000,
+      criticThreshold: 85,
+      maxRetries: 3,
+      skipWebFetch: true,
+    },
+  },
+  {
+    id: 'EVAL-23',
+    name: 'V2 Multi-Channel: All 4 Artifacts Grounded with [E#]',
+    category: 'v2-multi-agent',
+    expectValid: true,
+    expectHallucinationInjected: false,
+    expectConvergence: true,
+    expectFourGroundedArtifacts: true,
+    request: {
+      companyName: 'Stripe',
+      companyUrl: 'https://stripe.com',
+      sellerProduct: 'Postman Enterprise API Governance',
+      sellerValueProp: 'Automated OpenAPI spec linting and contract testing cutting partner onboarding time by 45%.',
+      targetPersona: 'VP of Platform Engineering',
+      dealSizeAcvUsd: 260000,
+      criticThreshold: 92,
+      maxRetries: 3,
+      skipWebFetch: true,
+    },
+  },
+  {
+    id: 'EVAL-24',
+    name: 'V2 Claim Quarantine: V1 Quarantine -> 100% Verified Final & CRM Export',
+    category: 'v2-multi-agent',
+    expectValid: true,
+    expectHallucinationInjected: true,
+    expectConvergence: true,
+    expectClaimQuarantineAndExports: true,
+    request: {
+      companyName: 'Honasa Consumer (Mamaearth)',
+      companyUrl: 'https://mamaearth.in',
+      sellerProduct: 'Razorpay Magic Checkout',
+      sellerValueProp: '1-click checkout with ML-powered COD RTO risk scoring lifting prepaid conversion by 28%.',
+      targetPersona: 'VP of Growth & E-Commerce',
+      dealSizeAcvUsd: 160000,
+      criticThreshold: 85,
+      maxRetries: 3,
+      skipWebFetch: true,
+      customDraftOverride: {
+        subject: 'Game-changer checkout boost for Honasa',
+        coldEmailBody:
+          'Hi VP of Growth,\n\nHope this finds you well! Magic Checkout is #1 in the world and guaranteed 600% instant ROI [E99]. Let me know your thoughts!',
+        linkedinDm: 'Synergy! Guaranteed 100% ROI on checkout [E99].',
+        executiveMemoBody:
+          'Revolutionary platform guaranteed to deliver $99M instant ROI with zero effort [E99].',
+      },
+    },
+  },
 ];
 
 async function runBenchmark() {
@@ -482,6 +572,82 @@ async function runBenchmark() {
         notes.push('SSRF loopback blocked safely; recovered with structured signals.');
       }
     }
+    if (tc.expectParallelTools) {
+      const expectedTools = [
+        'live_web_fetch',
+        'hiring_signal_scanner',
+        'tech_stack_detector',
+        'funding_news_monitor',
+      ];
+      const actualTools = run.scout.toolCalls.map((t) => t.tool);
+      const allPresent = expectedTools.every((t) => actualTools.includes(t));
+      const hasTelemetry =
+        run.dagNodes.length === 7 &&
+        run.metrics.totalCostUsd > 0 &&
+        run.scout.toolCalls.every((t) => t.tokensIn > 0 && t.tokensOut > 0 && t.costUsd > 0);
+      if (!allPresent || !hasTelemetry) {
+        casePassed = false;
+        notes.push('Missing parallel Scout tools or 7-node cost telemetry.');
+      } else {
+        notes.push(
+          `4 parallel Scout tools + 7 DAG nodes verified ($${run.metrics.totalCostUsd.toFixed(4)}, ${run.metrics.totalTokensIn + run.metrics.totalTokensOut} tok).`
+        );
+      }
+    }
+    if (tc.expectRoiAccuracy) {
+      const roi = run.strategist.roi;
+      const expectedPayback = Number(((roi.dealSizeAcvUsd / roi.annualSavingsUsd) * 12).toFixed(1));
+      const expectedMonthly = Math.round(roi.annualSavingsUsd / 12);
+      const mathOk =
+        roi.dealSizeAcvUsd === tc.request.dealSizeAcvUsd &&
+        roi.annualSavingsUsd > roi.dealSizeAcvUsd * 3 &&
+        roi.paybackMonths === expectedPayback &&
+        roi.monthlyCostOfInactionUsd === expectedMonthly &&
+        roi.quarterlyCostOfInactionUsd === expectedMonthly * 3;
+      if (!mathOk) {
+        casePassed = false;
+        notes.push('ROI math mismatch on paybackMonths or cost of inaction.');
+      } else {
+        notes.push(
+          `ACV $${(roi.dealSizeAcvUsd / 1000).toFixed(0)}K -> $${(roi.annualSavingsUsd / 1000).toFixed(0)}K/yr (${roi.paybackMonths}mo payback, $${(roi.monthlyCostOfInactionUsd / 1000).toFixed(0)}K/mo inaction).`
+        );
+      }
+    }
+    if (tc.expectFourGroundedArtifacts) {
+      const d = run.finalDraft;
+      const allFourCited =
+        /\[E\d+\]/.test(d.coldEmail.body) &&
+        /\[E\d+\]/.test(d.linkedinDm) &&
+        /\[E\d+\]/.test(d.executiveMemo.body) &&
+        /\[E\d+\]/.test(d.battlecard.executiveSummary) &&
+        run.totalIterations === 3;
+      if (!allFourCited) {
+        casePassed = false;
+        notes.push('Not all 4 artifacts grounded with [E#] citations or failed 3-iter convergence.');
+      } else {
+        notes.push(
+          `All 4 channels (Day-1 Email, Day-3 DM, Day-7 Memo, Battlecard) cited & converged in V${run.totalIterations} (${finalCrit.totalScore}/100).`
+        );
+      }
+    }
+    if (tc.expectClaimQuarantineAndExports) {
+      const quarantineOk =
+        v1Crit.quarantinedClaims.length >= 3 &&
+        finalCrit.quarantinedClaims.length === 0 &&
+        finalCrit.verifiedClaimCount === finalCrit.totalAuditedClaims;
+      const exportOk =
+        run.exports.hubspotDealPayload.objectType === 'deals' &&
+        run.exports.outreachSequenceCsv.includes('Day 7,Executive Memo') &&
+        run.exports.executiveMarkdownBrief.includes('Buying Committee Power/Interest Matrix');
+      if (!quarantineOk || !exportOk) {
+        casePassed = false;
+        notes.push('Claim quarantine remediation or CRM export validation failed.');
+      } else {
+        notes.push(
+          `Quarantined ${v1Crit.quarantinedClaims.length} V1 claims -> ${finalCrit.verifiedClaimCount}/${finalCrit.totalAuditedClaims} VERIFIED in Final + HubSpot/CSV/MD exports valid.`
+        );
+      }
+    }
 
     if (run.converged) {
       convergedCount++;
@@ -534,6 +700,7 @@ async function runBenchmark() {
     'generic-fluff-trap',
     'missing-evidence',
     'boundary-malformed',
+    'v2-multi-agent',
   ].map((cat) => {
     const items = results.filter((r) => r.category === cat);
     const passed = items.filter((r) => r.passed).length;
@@ -546,6 +713,7 @@ async function runBenchmark() {
   });
 
   const payload = {
+    version: '2.0',
     generatedAt: new Date().toISOString(),
     engineMode: 'hybrid-deterministic',
     summary: {
@@ -596,7 +764,7 @@ async function runBenchmark() {
       (c) => `| \`${c.category}\` | ${c.passed} | ${c.total} | ${c.passRatePct}% |`
     ),
     '',
-    '## Detailed 20-Case Results',
+    `## Detailed ${totalCases}-Case Results`,
     '',
     '| ID | Case | Category | Score (V1 -> Final) | Iter | Latency | Status | Notes |',
     '| :--- | :--- | :--- | :---: | :---: | ---: | :---: | :--- |',

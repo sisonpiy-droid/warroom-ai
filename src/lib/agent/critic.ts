@@ -1,10 +1,13 @@
 import type {
+  ClaimAuditRow,
+  ClaimChannel,
   CriticDiagnostic,
   CriticDimensionScore,
   CriticEvaluation,
   DiffLine,
   DraftArtifacts,
   DraftDiff,
+  QuarantinedClaim,
   ScoutOutput,
   StrategistOutput,
   ValidatedRunInput,
@@ -110,6 +113,187 @@ function buildAllowedNumberSet(
   return allowed;
 }
 
+function splitIntoClaimSentences(text: string): string[] {
+  const lines = text
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter((l) => l.length >= 16);
+
+  const sentences: string[] = [];
+  for (const line of lines) {
+    // Skip pure greetings
+    if (/^(hi|hello|dear|hey)\b[^.!?]{0,40},?$/i.test(line)) continue;
+    const chunks = line
+      .split(/(?<=[.!?])\s+(?=[A-Z0-9$₹"\[])/)
+      .map((c) => c.trim())
+      .filter((c) => c.length >= 16);
+    if (chunks.length === 0) {
+      sentences.push(line);
+    } else {
+      sentences.push(...chunks);
+    }
+  }
+  return sentences;
+}
+
+function buildSentenceClaimAudit(
+  draft: DraftArtifacts,
+  validEvidenceIds: Set<string>,
+  allowedNumbers: Set<string>
+): { claimAudit: ClaimAuditRow[]; quarantinedClaims: QuarantinedClaim[] } {
+  const sources: Array<{ channel: ClaimChannel; text: string }> = [
+    { channel: 'Day-1 Cold Email', text: draft.coldEmail.body },
+    { channel: 'Day-3 LinkedIn DM', text: draft.linkedinDm },
+    { channel: 'Day-7 Executive Memo', text: draft.executiveMemo.body },
+    {
+      channel: 'Battlecard',
+      text: `${draft.battlecard.executiveSummary}\n${draft.battlecard.whyNow}\n${draft.battlecard.roiProof}`,
+    },
+  ];
+
+  const claimAudit: ClaimAuditRow[] = [];
+  const quarantinedClaims: QuarantinedClaim[] = [];
+  let claimIdx = 1;
+
+  for (const src of sources) {
+    const sentences = splitIntoClaimSentences(src.text);
+    for (const sentence of sentences) {
+      const id = `C${claimIdx++}`;
+      const cites = extractCitationIds(sentence);
+      const validCites = cites.filter((c) => validEvidenceIds.has(c));
+      const invalidCites = cites.filter((c) => !validEvidenceIds.has(c));
+
+      const matchedBuzzwords = BANNED_BUZZWORDS.filter((bw) =>
+        new RegExp(`\\b${escapeRegex(bw)}\\b`, 'i').test(sentence)
+      );
+
+      const matchedSuperlative = UNGROUNDED_SUPERLATIVE_PATTERNS.find((rule) =>
+        rule.pattern.test(sentence)
+      );
+
+      const stats =
+        sentence.match(
+          /(?:[$₹€]|INR\s*)\d+(?:\.\d+)?(?:\s*(?:Cr|M|K|B))?|\b\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?x\b/gi
+        ) || [];
+      const uncitedStat = stats.find((raw) => {
+        const norm = raw.trim().toLowerCase();
+        const digits = norm.replace(/[^0-9.]/g, '');
+        return !allowedNumbers.has(norm) && !allowedNumbers.has(digits);
+      });
+
+      if (invalidCites.length > 0) {
+        const reason = `Fabricated citation(s) ${invalidCites.map((c) => `[${c}]`).join(', ')} not in Scout registry`;
+        claimAudit.push({
+          id,
+          channel: src.channel,
+          claimText: sentence,
+          citedEvidenceIds: cites,
+          verdict: 'UNGROUNDED',
+          reason,
+          quarantined: true,
+        });
+        quarantinedClaims.push({
+          id,
+          version: draft.version,
+          channel: src.channel,
+          claimText: sentence,
+          violationType: 'INVALID_CITATION',
+          reason,
+          disposition: 'QUARANTINED',
+        });
+      } else if (matchedSuperlative || uncitedStat) {
+        const reason = matchedSuperlative
+          ? matchedSuperlative.label
+          : `Uncited quantitative claim "${uncitedStat?.trim()}" absent from Scout/ROI registry`;
+        claimAudit.push({
+          id,
+          channel: src.channel,
+          claimText: sentence,
+          citedEvidenceIds: validCites,
+          verdict: 'UNGROUNDED',
+          reason,
+          quarantined: true,
+        });
+        quarantinedClaims.push({
+          id,
+          version: draft.version,
+          channel: src.channel,
+          claimText: sentence,
+          violationType: 'UNGROUNDED',
+          reason,
+          disposition: 'QUARANTINED',
+        });
+      } else if (matchedBuzzwords.length > 0) {
+        const reason = `Generic fluff / banned buzzword(s): "${matchedBuzzwords.slice(0, 3).join('", "')}"`;
+        claimAudit.push({
+          id,
+          channel: src.channel,
+          claimText: sentence,
+          citedEvidenceIds: validCites,
+          verdict: 'BUZZWORD',
+          reason,
+          quarantined: true,
+        });
+        quarantinedClaims.push({
+          id,
+          version: draft.version,
+          channel: src.channel,
+          claimText: sentence,
+          violationType: 'BUZZWORD',
+          reason,
+          disposition: 'QUARANTINED',
+        });
+      } else if (validCites.length > 0) {
+        claimAudit.push({
+          id,
+          channel: src.channel,
+          claimText: sentence,
+          citedEvidenceIds: validCites,
+          verdict: 'VERIFIED',
+          reason: `Grounded in verified Scout evidence ${validCites.map((c) => `[${c}]`).join(', ')}`,
+          quarantined: false,
+        });
+      } else if (
+        CONCRETE_CTA_PATTERNS.some((p) => p.test(sentence)) &&
+        !VAGUE_CTA_PATTERNS.some((p) => p.test(sentence)) &&
+        sentence.includes('?')
+      ) {
+        claimAudit.push({
+          id,
+          channel: src.channel,
+          claimText: sentence,
+          citedEvidenceIds: [],
+          verdict: 'VERIFIED',
+          reason: 'Clean time-boxed executive CTA question (no unverified factual claims)',
+          quarantined: false,
+        });
+      } else {
+        const reason = 'Statement lacks a verified [E#] Scout citation anchor';
+        claimAudit.push({
+          id,
+          channel: src.channel,
+          claimText: sentence,
+          citedEvidenceIds: [],
+          verdict: 'UNGROUNDED',
+          reason,
+          quarantined: true,
+        });
+        quarantinedClaims.push({
+          id,
+          version: draft.version,
+          channel: src.channel,
+          claimText: sentence,
+          violationType: 'UNGROUNDED',
+          reason,
+          disposition: 'QUARANTINED',
+        });
+      }
+    }
+  }
+
+  return { claimAudit, quarantinedClaims };
+}
+
 export function evaluateDraftWithCritic(
   draft: DraftArtifacts,
   input: ValidatedRunInput,
@@ -119,7 +303,7 @@ export function evaluateDraftWithCritic(
   const threshold = input.criticThreshold;
   const validEvidenceIds = new Set(scout.evidence.map((e) => e.id));
 
-  const outreachText = `${draft.coldEmail.subject}\n${draft.coldEmail.body}\n${draft.linkedinDm}`;
+  const outreachText = `${draft.coldEmail.subject}\n${draft.coldEmail.body}\n${draft.linkedinDm}\n${draft.executiveMemo.title}\n${draft.executiveMemo.body}`;
   const battlecardText = [
     draft.battlecard.executiveSummary,
     draft.battlecard.whyNow,
@@ -180,9 +364,9 @@ export function evaluateDraftWithCritic(
       severity: 'critical',
       category: 'Evidence Grounding',
       message: `Outreach contains only ${validOutreachCitations.length} verified citation(s); minimum 3 required for high-trust personalization.`,
-      requiredFix: 'Cite at least 3 verified Scout evidence signals ([E1], [E2], [E3]/[E4]) directly in the cold email and LinkedIn DM.',
+      requiredFix: 'Cite at least 3 verified Scout evidence signals ([E1], [E2], [E3]/[E4]) directly across cold email, LinkedIn DM, and Day-7 memo.',
     });
-    requiredFixes.push('Anchor cold email and LinkedIn DM with at least 3 verified [E#] Scout citations.');
+    requiredFixes.push('Anchor cold email, LinkedIn DM, and Day-7 executive memo with at least 3 verified [E#] Scout citations.');
   }
 
   if (!extractCitationIds(draft.linkedinDm).some((id) => validEvidenceIds.has(id))) {
@@ -191,10 +375,22 @@ export function evaluateDraftWithCritic(
       code: 'UNCITED_LINKEDIN_DM',
       severity: 'warning',
       category: 'Evidence Grounding',
-      message: 'LinkedIn DM lacks a verified [E#] evidence anchor.',
-      requiredFix: 'Include at least one verified [E#] Scout signal in the LinkedIn DM.',
+      message: 'Day-3 LinkedIn DM lacks a verified [E#] evidence anchor.',
+      requiredFix: 'Include at least one verified [E#] Scout signal in the Day-3 LinkedIn DM.',
     });
-    requiredFixes.push('Add a verified [E#] trigger citation to the LinkedIn DM.');
+    requiredFixes.push('Add a verified [E#] trigger citation to the Day-3 LinkedIn DM.');
+  }
+
+  if (!extractCitationIds(draft.executiveMemo.body).some((id) => validEvidenceIds.has(id))) {
+    evidenceScore = Math.max(0, evidenceScore - 3);
+    diagnostics.push({
+      code: 'UNCITED_EXEC_MEMO',
+      severity: 'warning',
+      category: 'Evidence Grounding',
+      message: 'Day-7 Executive Memo lacks verified [E#] evidence citations.',
+      requiredFix: 'Anchor Day-7 Executive Memo ROI and trigger statements with verified [E#] citations.',
+    });
+    requiredFixes.push('Cite verified [E#] Scout evidence inside the Day-7 Executive Memo.');
   }
 
   evidenceScore = Math.min(25, Math.max(0, evidenceScore));
@@ -222,7 +418,6 @@ export function evaluateDraftWithCritic(
     requiredFixes.push(`Strip banned buzzwords: ${bannedBuzzwordsFound.join(', ')}.`);
   }
 
-  // Must mention company name and seller product specifically
   const companyToken = input.companyName.split(/[\s(]+/)[0].toLowerCase();
   if (!lowerOutreach.includes(companyToken)) {
     specificityScore -= 5;
@@ -236,7 +431,6 @@ export function evaluateDraftWithCritic(
     requiredFixes.push(`Reference ${input.companyName} explicitly in subject and opening line.`);
   }
 
-  // Check tech stack or pricing specificity
   const mentionsTechOrSignal =
     scout.techStack.some((t) => fullText.toLowerCase().includes(t.toLowerCase())) ||
     fullText.toLowerCase().includes(scout.domain.toLowerCase());
@@ -295,7 +489,6 @@ export function evaluateDraftWithCritic(
     requiredFixes.push('Trim LinkedIn DM to under 55 words.');
   }
 
-  // Check persona / buying committee role alignment
   const personaKeywords = input.targetPersona
     .toLowerCase()
     .split(/[^a-z0-9]+/)
@@ -330,7 +523,7 @@ export function evaluateDraftWithCritic(
   personaScore = Math.min(20, Math.max(0, personaScore));
 
   // =========================================================================
-  // 4. Unverified Claim Penalty (0 - 20 points; starts at 20, subtracts on violations)
+  // 4. Unverified Claim Penalty (0 - 20 points)
   // =========================================================================
   let claimScore = 20;
   const ungroundedClaims: string[] = [];
@@ -343,20 +536,26 @@ export function evaluateDraftWithCritic(
     }
   }
 
-  // Check numeric claims (percentages, currency, multipliers) in outreach against allowed evidence/ROI/pitch set
   const allowedNumbers = buildAllowedNumberSet(input, scout, strategist);
-  const outreachStats = outreachText.match(/(?:[$₹€]|INR\s*)\d+(?:\.\d+)?(?:\s*(?:Cr|M|K|B))?|\b\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?x\b/gi) || [];
+  const outreachStats =
+    outreachText.match(
+      /(?:[$₹€]|INR\s*)\d+(?:\.\d+)?(?:\s*(?:Cr|M|K|B))?|\b\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?x\b/gi
+    ) || [];
   for (const rawStat of Array.from(new Set(outreachStats))) {
     const normalized = rawStat.trim().toLowerCase();
     const digitsOnly = normalized.replace(/[^0-9.]/g, '');
     if (!allowedNumbers.has(normalized) && !allowedNumbers.has(digitsOnly)) {
-      ungroundedClaims.push(`Uncited quantitative claim "${rawStat.trim()}" not found in Scout evidence or ROI model`);
+      ungroundedClaims.push(
+        `Uncited quantitative claim "${rawStat.trim()}" not found in Scout evidence or ROI model`
+      );
       claimScore -= 6;
     }
   }
 
   if (invalidCitations.length > 0) {
-    ungroundedClaims.push(`Fabricated citation tag(s): ${invalidCitations.map((c) => `[${c}]`).join(', ')}`);
+    ungroundedClaims.push(
+      `Fabricated citation tag(s): ${invalidCitations.map((c) => `[${c}]`).join(', ')}`
+    );
     claimScore -= 6;
   }
 
@@ -370,7 +569,9 @@ export function evaluateDraftWithCritic(
       requiredFix:
         'Remove all unsupported statistics, guarantees, and unverified analyst rankings; cite only ROI math or verified [E#] evidence.',
     });
-    requiredFixes.push('Eliminate all unverified statistics/guarantees and restrict numbers strictly to verified ROI/evidence.');
+    requiredFixes.push(
+      'Eliminate all unverified statistics/guarantees and restrict numbers strictly to verified ROI/evidence.'
+    );
   }
 
   claimScore = Math.min(20, Math.max(0, claimScore));
@@ -420,6 +621,17 @@ export function evaluateDraftWithCritic(
 
   ctaScore = Math.min(15, Math.max(0, ctaScore));
 
+  // =========================================================================
+  // Sentence-Level Claim-to-Evidence Audit Matrix & Quarantine Log
+  // =========================================================================
+  const { claimAudit, quarantinedClaims } = buildSentenceClaimAudit(
+    draft,
+    validEvidenceIds,
+    allowedNumbers
+  );
+  const verifiedClaimCount = claimAudit.filter((c) => c.verdict === 'VERIFIED').length;
+  const totalAuditedClaims = claimAudit.length;
+
   const dimensions: CriticDimensionScore[] = [
     {
       name: 'Evidence Grounding',
@@ -443,7 +655,7 @@ export function evaluateDraftWithCritic(
       key: 'personaFit',
       score: personaScore,
       maxScore: 20,
-      notes: `Cold email ${emailWords}w, LinkedIn DM ${dmWords}w, targeted at ${input.targetPersona}.`,
+      notes: `Email ${emailWords}w · DM ${dmWords}w · Memo ${draft.wordCounts.executiveMemo}w for ${input.targetPersona}.`,
     },
     {
       name: 'Unverified Claim Penalty',
@@ -452,8 +664,8 @@ export function evaluateDraftWithCritic(
       maxScore: 20,
       notes:
         ungroundedClaims.length === 0
-          ? 'All quantitative figures and claims verified against Scout/ROI registry.'
-          : `${ungroundedClaims.length} ungrounded/hallucinated claim(s) flagged.`,
+          ? `All ${verifiedClaimCount}/${totalAuditedClaims} audited claims verified against Scout/ROI registry.`
+          : `${ungroundedClaims.length} ungrounded/hallucinated claim(s) quarantined.`,
     },
     {
       name: 'CTA Clarity',
@@ -468,9 +680,9 @@ export function evaluateDraftWithCritic(
   ];
 
   const totalScore = dimensions.reduce((sum, d) => sum + d.score, 0);
-  const passed = totalScore >= threshold && invalidCitations.length === 0 && ungroundedClaims.length === 0;
+  const passed =
+    totalScore >= threshold && invalidCitations.length === 0 && ungroundedClaims.length === 0;
 
-  // If threshold met numerically but critical hallucination present, enforce hard guardrail fail
   if (totalScore >= threshold && (invalidCitations.length > 0 || ungroundedClaims.length > 0)) {
     diagnostics.push({
       code: 'HARD_HALLUCINATION_GATE',
@@ -483,8 +695,8 @@ export function evaluateDraftWithCritic(
 
   const uniqueFixes = Array.from(new Set(requiredFixes));
   const summary = passed
-    ? `PASSED (${totalScore}/100 >= ${threshold}): Grounded in ${validAllCitations.length} verified Scout citations with 0 banned buzzwords and 0 unverified claims.`
-    : `REJECTED (${totalScore}/100, target >= ${threshold}): Found ${bannedBuzzwordsFound.length} buzzword(s), ${invalidCitations.length} invalid citation(s), and ${ungroundedClaims.length} unverified claim(s). Triggering Writer revision.`;
+    ? `PASSED (${totalScore}/100 >= ${threshold}): ${verifiedClaimCount}/${totalAuditedClaims} claims VERIFIED across 4 artifacts; 0 buzzwords & 0 hallucinations.`
+    : `REJECTED (${totalScore}/100, target >= ${threshold}): Quarantined ${quarantinedClaims.length} claim(s) (${bannedBuzzwordsFound.length} buzzwords, ${invalidCitations.length} invalid cites, ${ungroundedClaims.length} unverified). Triggering Writer revision.`;
 
   return {
     version: draft.version,
@@ -495,6 +707,10 @@ export function evaluateDraftWithCritic(
     bannedBuzzwordsFound,
     invalidCitations,
     ungroundedClaims,
+    claimAudit,
+    quarantinedClaims,
+    verifiedClaimCount,
+    totalAuditedClaims,
     diagnostics,
     requiredFixes: uniqueFixes,
     summary,
@@ -534,8 +750,9 @@ export function computeDraftDiff(
   const subject = diffTextLines(prev.coldEmail.subject, next.coldEmail.subject);
   const coldEmailBody = diffTextLines(prev.coldEmail.body, next.coldEmail.body);
   const linkedinDm = diffTextLines(prev.linkedinDm, next.linkedinDm);
+  const executiveMemoBody = diffTextLines(prev.executiveMemo.body, next.executiveMemo.body);
 
-  const allLines = [...subject, ...coldEmailBody, ...linkedinDm];
+  const allLines = [...subject, ...coldEmailBody, ...linkedinDm, ...executiveMemoBody];
   const linesAdded = allLines.filter((l) => l.type === 'added').length;
   const linesRemoved = allLines.filter((l) => l.type === 'removed').length;
   const buzzwordsRemoved = Math.max(
@@ -546,16 +763,22 @@ export function computeDraftDiff(
     0,
     next.citedEvidenceIds.length - prev.citedEvidenceIds.length
   );
+  const claimsRemediated = Math.max(
+    0,
+    prevCritique.quarantinedClaims.length - nextCritique.quarantinedClaims.length
+  );
 
   return {
     subject,
     coldEmailBody,
     linkedinDm,
+    executiveMemoBody,
     summary: {
       linesAdded,
       linesRemoved,
       buzzwordsRemoved,
       citationsAdded,
+      claimsRemediated,
     },
   };
 }

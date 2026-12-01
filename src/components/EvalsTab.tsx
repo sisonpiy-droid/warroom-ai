@@ -27,13 +27,14 @@ interface EvalCaseRow {
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
-  all: 'All Cases (20)',
+  all: `All Cases (${evalData.summary.totalCases})`,
   'flagship-preset': 'Flagship Presets',
   'custom-account': 'Custom Accounts',
   'adversarial-hallucination': 'Adversarial Hallucinations',
   'generic-fluff-trap': 'Generic Fluff Traps',
   'missing-evidence': 'Missing Evidence',
   'boundary-malformed': 'Boundary / Malformed',
+  'v2-multi-agent': 'V2 Multi-Agent',
 };
 
 export function EvalsTab() {
@@ -173,7 +174,7 @@ export function EvalsTab() {
       <div className="rounded-xl border border-slate-800 bg-[#0F172A] p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-300">
-            20-Case Benchmark Matrix
+            {evalData.summary.totalCases}-Case Benchmark Matrix (V2 Suite)
           </h3>
           <div className="flex flex-wrap gap-1">
             {Object.entries(CATEGORY_LABELS).map(([key, label]) => (

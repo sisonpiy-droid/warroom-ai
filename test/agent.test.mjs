@@ -6,6 +6,7 @@ import {
   extractCitationIds,
 } from '../src/lib/agent/critic.ts';
 import {
+  clearAccountMemoryForTests,
   InputValidationError,
   runWarRoomPipeline,
   validateRunRequest,
@@ -177,4 +178,180 @@ test('Diff and citation extraction helpers return deterministic deltas', async (
   const recheck = evaluateDraftWithCritic(res.finalDraft, res.input, res.scout, res.strategist);
   assert.equal(recheck.totalScore, res.finalCritique.totalScore);
   assert.equal(recheck.passed, true);
+});
+
+test('Parallel 4-tool Scout fan-out runs all 4 tools with latency, tokens & cost telemetry', async () => {
+  const validated = validateRunRequest({
+    companyName: 'Stripe',
+    companyUrl: 'https://stripe.com',
+    sellerProduct: 'Postman Enterprise API Governance',
+    sellerValueProp: 'Automated OpenAPI spec linting and pre-release contract testing cutting partner onboarding by 45%.',
+    skipWebFetch: true,
+  });
+  const scout = await runScoutAgent(validated);
+  const toolNames = scout.toolCalls.map((t) => t.tool);
+  assert.deepEqual(toolNames, [
+    'live_web_fetch',
+    'hiring_signal_scanner',
+    'tech_stack_detector',
+    'funding_news_monitor',
+  ]);
+  for (const tc of scout.toolCalls) {
+    assert.ok(tc.latencyMs >= 1);
+    assert.ok(tc.tokensIn > 0);
+    assert.ok(tc.tokensOut > 0);
+    assert.ok(tc.costUsd > 0);
+    assert.ok(tc.payload && typeof tc.payload === 'object');
+  }
+  assert.ok(scout.hiringSignals.openRolesCount > 0);
+  assert.ok(scout.techSignals.stack.length >= 3);
+  assert.ok(scout.fundingSignals.stage.length > 5);
+});
+
+test('7-Node DAG includes parallel Strategist + Quantifier branches & accurate ACV-scaled ROI math', async () => {
+  const lowAcvRun = await runWarRoomPipeline({
+    companyName: 'Vercel',
+    companyUrl: 'https://vercel.com',
+    sellerProduct: 'Linear Enterprise',
+    sellerValueProp: 'Sub-50ms issue tracking reclaiming 6 hours per engineer per week.',
+    dealSizeAcvUsd: 100000,
+    skipWebFetch: true,
+  });
+  const highAcvRun = await runWarRoomPipeline({
+    companyName: 'Vercel',
+    companyUrl: 'https://vercel.com',
+    sellerProduct: 'Linear Enterprise',
+    sellerValueProp: 'Sub-50ms issue tracking reclaiming 6 hours per engineer per week.',
+    dealSizeAcvUsd: 300000,
+    skipWebFetch: true,
+  });
+
+  assert.equal(lowAcvRun.dagNodes.length, 7);
+  assert.deepEqual(
+    lowAcvRun.dagNodes.map((n) => n.nodeId),
+    ['orchestrator', 'scout', 'strategist', 'quantifier', 'writer', 'critic', 'exporter']
+  );
+
+  // Verify ROI scales cleanly with ACV and payback/inaction math is exact
+  assert.ok(highAcvRun.strategist.roi.annualSavingsUsd > lowAcvRun.strategist.roi.annualSavingsUsd * 2.5);
+  assert.equal(
+    lowAcvRun.strategist.roi.monthlyCostOfInactionUsd,
+    Math.round(lowAcvRun.strategist.roi.annualSavingsUsd / 12)
+  );
+  assert.equal(
+    lowAcvRun.strategist.roi.quarterlyCostOfInactionUsd,
+    lowAcvRun.strategist.roi.monthlyCostOfInactionUsd * 3
+  );
+  const expectedPayback = Number(
+    ((lowAcvRun.strategist.roi.dealSizeAcvUsd / lowAcvRun.strategist.roi.annualSavingsUsd) * 12).toFixed(1)
+  );
+  assert.equal(lowAcvRun.strategist.roi.paybackMonths, expectedPayback);
+
+  // Verify Buying Committee Power/Interest coords and Objection Trees
+  for (const persona of lowAcvRun.strategist.personas) {
+    assert.ok(persona.powerScore >= 1 && persona.powerScore <= 100);
+    assert.ok(persona.interestScore >= 1 && persona.interestScore <= 100);
+    assert.ok(persona.objectionTree.length >= 2);
+  }
+});
+
+test('Writer generates 4 grounded artifacts & Critic sentence-level audit quarantines V1 and verifies Final', async () => {
+  const preset = STARTUP_PRESETS[2];
+  const result = await runWarRoomPipeline({
+    companyName: preset.companyName,
+    companyUrl: preset.companyUrl,
+    sellerProduct: preset.sellerProduct,
+    sellerValueProp: preset.sellerValueProp,
+    targetPersona: preset.targetPersona,
+    dealSizeAcvUsd: preset.dealSizeAcvUsd,
+    criticThreshold: 85,
+    maxRetries: 3,
+    skipWebFetch: true,
+  });
+
+  // 4 coordinated artifacts exist and have citations
+  assert.ok(result.finalDraft.coldEmail.body.includes('[E'));
+  assert.ok(result.finalDraft.linkedinDm.includes('[E'));
+  assert.ok(result.finalDraft.executiveMemo.body.includes('[E'));
+  assert.equal(result.finalDraft.executiveMemo.day, 7);
+  assert.ok(result.finalDraft.battlecard.executiveSummary.includes('[E'));
+
+  // V1 had quarantined claims; Final has 0 quarantined claims & 100% VERIFIED
+  assert.ok(result.iterations[0].critique.quarantinedClaims.length >= 3);
+  assert.equal(result.finalCritique.quarantinedClaims.length, 0);
+  assert.equal(result.finalCritique.verifiedClaimCount, result.finalCritique.totalAuditedClaims);
+  assert.ok(result.finalCritique.totalAuditedClaims >= 6);
+  // V1 quarantined claims should be marked REMEDIATED once Final passes cleanly
+  assert.ok(result.iterations[0].critique.quarantinedClaims.every((q) => q.disposition === 'REMEDIATED'));
+});
+
+test('CRM & Sequence Exporter produces valid HubSpot JSON, 3-step CSV, and Executive Markdown Brief', async () => {
+  const preset = STARTUP_PRESETS[3];
+  const result = await runWarRoomPipeline({
+    companyName: preset.companyName,
+    companyUrl: preset.companyUrl,
+    sellerProduct: preset.sellerProduct,
+    sellerValueProp: preset.sellerValueProp,
+    targetPersona: preset.targetPersona,
+    dealSizeAcvUsd: preset.dealSizeAcvUsd,
+    skipWebFetch: true,
+  });
+
+  const { hubspotDealPayload, outreachSequenceCsv, executiveMarkdownBrief } = result.exports;
+  assert.equal(hubspotDealPayload.objectType, 'deals');
+  assert.equal(hubspotDealPayload.properties.amount, preset.dealSizeAcvUsd);
+  assert.equal(hubspotDealPayload.engagementNotes.length, 3);
+  assert.equal(hubspotDealPayload.associations.length, 3);
+
+  assert.ok(outreachSequenceCsv.startsWith('Step,Day,Channel,Target_Account,Target_Persona,Subject_Or_Title,Message_Body,Verified_Citations,Critic_Score'));
+  assert.ok(outreachSequenceCsv.includes('Day 1,Cold Email'));
+  assert.ok(outreachSequenceCsv.includes('Day 3,LinkedIn DM'));
+  assert.ok(outreachSequenceCsv.includes('Day 7,Executive Memo'));
+
+  assert.ok(executiveMarkdownBrief.includes('# WarRoom AI Account Brief'));
+  assert.ok(executiveMarkdownBrief.includes('Buying Committee Power/Interest Matrix'));
+  assert.ok(executiveMarkdownBrief.includes('Verified Scout Evidence Appendix'));
+});
+
+test('Account Memory recalls prior runs on the same normalized domain', async () => {
+  clearAccountMemoryForTests();
+  const first = await runWarRoomPipeline({
+    companyName: 'MemoryTest Corp',
+    companyUrl: 'https://memorytest.example',
+    sellerProduct: 'SignalOps',
+    sellerValueProp: 'Automated account intelligence cutting prep time by 50%.',
+    skipWebFetch: true,
+  });
+  assert.equal(first.accountMemory.recalled, false);
+  assert.equal(first.accountMemory.priorRunCount, 0);
+
+  const second = await runWarRoomPipeline({
+    companyName: 'MemoryTest Corp',
+    companyUrl: 'https://www.memorytest.example',
+    sellerProduct: 'SignalOps',
+    sellerValueProp: 'Automated account intelligence cutting prep time by 50%.',
+    skipWebFetch: true,
+  });
+  assert.equal(second.accountMemory.recalled, true);
+  assert.equal(second.accountMemory.priorRunCount, 1);
+  assert.equal(second.accountMemory.lastScore, first.finalCritique.totalScore);
+});
+
+test('Node token and cost telemetry aggregates accurately across all 7 DAG nodes', async () => {
+  const result = await runWarRoomPipeline({
+    companyName: 'Stripe',
+    companyUrl: 'https://stripe.com',
+    sellerProduct: 'Postman Enterprise',
+    sellerValueProp: 'OpenAPI governance reducing partner integration cycles by 45%.',
+    skipWebFetch: true,
+  });
+
+  const sumIn = result.dagNodes.reduce((s, n) => s + n.tokensIn, 0);
+  const sumOut = result.dagNodes.reduce((s, n) => s + n.tokensOut, 0);
+  const sumCost = Number(result.dagNodes.reduce((s, n) => s + n.costUsd, 0).toFixed(6));
+
+  assert.equal(result.metrics.totalTokensIn, sumIn);
+  assert.equal(result.metrics.totalTokensOut, sumOut);
+  assert.equal(result.metrics.totalCostUsd, sumCost);
+  assert.ok(result.metrics.totalCostUsd > 0 && result.metrics.totalCostUsd < 0.05);
 });

@@ -3,9 +3,11 @@
 import {
   AlertTriangle,
   ArrowRight,
+  Calculator,
   CheckCircle2,
   Clock,
   Cpu,
+  FileOutput,
   FileText,
   RefreshCw,
   Search,
@@ -38,15 +40,25 @@ const AGENT_STYLES: Record<
     dot: 'bg-violet-400',
     icon: Target,
   },
-  Writer: {
+  Quantifier: {
     badge: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
     dot: 'bg-emerald-400',
+    icon: Calculator,
+  },
+  Writer: {
+    badge: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
+    dot: 'bg-sky-400',
     icon: FileText,
   },
   Critic: {
     badge: 'border-rose-500/40 bg-rose-500/10 text-rose-300',
     dot: 'bg-rose-400',
     icon: ShieldAlert,
+  },
+  Exporter: {
+    badge: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
+    dot: 'bg-amber-400',
+    icon: FileOutput,
   },
 };
 
@@ -273,9 +285,9 @@ export function ExecutionTimeline({ result }: ExecutionTimelineProps) {
                     {statusBadge(ev)}
                   </div>
 
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] text-slate-400">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-slate-400">
                     <Clock className="h-2.5 w-2.5" />
-                    {ev.latencyMs}ms
+                    {ev.latencyMs}ms · ${ev.costUsd.toFixed(5)}
                   </span>
                 </div>
 

@@ -195,7 +195,45 @@ export async function generateStrategistWithLlm(
   if (!parsed || !Array.isArray(parsed.personas) || parsed.personas.length < 3 || !parsed.roi) {
     throw new Error('Malformed strategist JSON from LLM.');
   }
-  return parsed;
+  // Ensure V2 fields exist on LLM-generated personas & ROI
+  const normalizedPersonas = parsed.personas.map((p, idx) => ({
+    ...p,
+    powerScore: typeof p.powerScore === 'number' ? p.powerScore : idx === 1 ? 94 : idx === 2 ? 78 : 74,
+    interestScore: typeof p.interestScore === 'number' ? p.interestScore : idx === 0 ? 92 : idx === 1 ? 76 : 64,
+    stance: p.stance || (idx === 0 ? 'Advocate' : idx === 1 ? 'Neutral' : 'Skeptical'),
+    objectionTree: Array.isArray(p.objectionTree) && p.objectionTree.length > 0
+      ? p.objectionTree
+      : [
+          {
+            trigger: 'Initial Discovery',
+            objection: p.likelyObjection,
+            rootCause: 'Implementation bandwidth & risk aversion',
+            rebuttal: p.winTheme,
+            proofEvidenceIds: p.citedEvidenceIds?.length ? p.citedEvidenceIds : ['E3', 'E4'],
+          },
+        ],
+  }));
+  const dealAcv = input.dealSizeAcvUsd;
+  const annualSavingsUsd = typeof parsed.roi.annualSavingsUsd === 'number' ? parsed.roi.annualSavingsUsd : Math.round(dealAcv * 4.5);
+  const paybackMonths = typeof parsed.roi.paybackMonths === 'number' ? parsed.roi.paybackMonths : Number(((dealAcv / annualSavingsUsd) * 12).toFixed(1));
+  const monthlyCostOfInactionUsd = typeof parsed.roi.monthlyCostOfInactionUsd === 'number' ? parsed.roi.monthlyCostOfInactionUsd : Math.round(annualSavingsUsd / 12);
+
+  return {
+    ...parsed,
+    personas: normalizedPersonas,
+    roi: {
+      ...parsed.roi,
+      dealSizeAcvUsd: dealAcv,
+      annualSavingsUsd,
+      threeYearNpvUsd: typeof parsed.roi.threeYearNpvUsd === 'number' ? parsed.roi.threeYearNpvUsd : Math.round(annualSavingsUsd * 3 - dealAcv * 3),
+      roiMultiple: typeof parsed.roi.roiMultiple === 'number' ? parsed.roi.roiMultiple : Number((annualSavingsUsd / dealAcv).toFixed(1)),
+      paybackMonths,
+      monthlyCostOfInactionUsd,
+      quarterlyCostOfInactionUsd: monthlyCostOfInactionUsd * 3,
+      confidenceBand: parsed.roi.confidenceBand || 'Base',
+      assumptions: Array.isArray(parsed.roi.assumptions) ? parsed.roi.assumptions : [],
+    },
+  };
 }
 
 export async function generateWriterWithLlm(
@@ -251,6 +289,7 @@ Rules:
   const parsed = await callStructuredJsonLlm<{
     coldEmail: { subject: string; body: string };
     linkedinDm: string;
+    executiveMemo?: { title: string; recipient: string; body: string; keyMetrics?: string[] };
     battlecard: DraftArtifacts['battlecard'];
   }>(runtime, systemPrompt, userPrompt);
 
@@ -258,20 +297,49 @@ Rules:
     throw new Error('Malformed writer JSON from LLM.');
   }
 
-  const allText = `${parsed.coldEmail.subject} ${parsed.coldEmail.body} ${parsed.linkedinDm} ${JSON.stringify(
+  const executiveMemo = {
+    day: 7,
+    title:
+      parsed.executiveMemo?.title ||
+      `${input.companyName} Executive Business Case: ${input.sellerProduct}`,
+    recipient:
+      parsed.executiveMemo?.recipient ||
+      strategist.personas.find((p) => p.role === 'Economic Buyer')?.title ||
+      'CFO / Executive Sponsor',
+    body:
+      parsed.executiveMemo?.body ||
+      `Executive Brief for ${input.companyName}: Addressing ${scout.recentTriggers[0]} [E4] across ${scout.techStack[0] || scout.domain} [E3] yields ${strategist.roi.headlineMetric} with payback in ${strategist.roi.paybackPeriod} [E1].`,
+    keyMetrics:
+      parsed.executiveMemo?.keyMetrics && parsed.executiveMemo.keyMetrics.length > 0
+        ? parsed.executiveMemo.keyMetrics
+        : [
+            `Projected Annual Savings: $${Math.round(strategist.roi.annualSavingsUsd / 1000)}K`,
+            `Payback: ${strategist.roi.paybackMonths} months`,
+            `Cost of Inaction: $${Math.round(strategist.roi.monthlyCostOfInactionUsd / 1000)}K/mo`,
+          ],
+  };
+
+  const allText = `${parsed.coldEmail.subject} ${parsed.coldEmail.body} ${parsed.linkedinDm} ${executiveMemo.title} ${executiveMemo.body} ${JSON.stringify(
     parsed.battlecard
   )}`;
   const citedEvidenceIds = Array.from(new Set([...allText.matchAll(/\[(E\d+)\]/g)].map((m) => m[1])));
 
   return {
     version,
-    coldEmail: parsed.coldEmail,
+    coldEmail: {
+      day: 1,
+      subject: parsed.coldEmail.subject,
+      body: parsed.coldEmail.body,
+    },
     linkedinDm: parsed.linkedinDm,
+    linkedinDay: 3,
+    executiveMemo,
     battlecard: parsed.battlecard,
     citedEvidenceIds,
     wordCounts: {
       coldEmail: parsed.coldEmail.body.trim().split(/\s+/).filter(Boolean).length,
       linkedinDm: parsed.linkedinDm.trim().split(/\s+/).filter(Boolean).length,
+      executiveMemo: executiveMemo.body.trim().split(/\s+/).filter(Boolean).length,
     },
   };
 }

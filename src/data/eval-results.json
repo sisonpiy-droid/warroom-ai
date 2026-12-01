@@ -1,16 +1,17 @@
 {
-  "generatedAt": "2026-12-01T04:39:11.767Z",
+  "version": "2.0",
+  "generatedAt": "2026-12-01T05:21:39.678Z",
   "engineMode": "hybrid-deterministic",
   "summary": {
-    "totalCases": 20,
-    "passedCases": 20,
+    "totalCases": 24,
+    "passedCases": 24,
     "passRatePct": 100,
-    "hallucinationInjectedCount": 4,
-    "hallucinationCaughtCount": 4,
+    "hallucinationInjectedCount": 5,
+    "hallucinationCaughtCount": 5,
     "hallucinationCatchRatePct": 100,
-    "avgRetryConvergence": 2.17,
-    "avgLatencyMs": 1.9,
-    "avgScoreGain": 57.4
+    "avgRetryConvergence": 2.18,
+    "avgLatencyMs": 5.1,
+    "avgScoreGain": 73.7
   },
   "categories": [
     {
@@ -48,6 +49,12 @@
       "total": 3,
       "passed": 3,
       "passRatePct": 100
+    },
+    {
+      "category": "v2-multi-agent",
+      "total": 4,
+      "passed": 4,
+      "passRatePct": 100
     }
   ],
   "cases": [
@@ -57,16 +64,16 @@
       "category": "flagship-preset",
       "passed": true,
       "status": "PASS",
-      "initialScore": 26,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        26,
+        23,
         100
       ],
       "iterations": 2,
-      "latencyMs": 13,
-      "violationsCaught": 13,
-      "notes": "V1 (26) -> V2 (100); 5 verified citations."
+      "latencyMs": 40,
+      "violationsCaught": 15,
+      "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
     {
       "id": "EVAL-02",
@@ -74,17 +81,17 @@
       "category": "flagship-preset",
       "passed": true,
       "status": "PASS",
-      "initialScore": 26,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        26,
+        23,
         87,
         100
       ],
       "iterations": 3,
-      "latencyMs": 3,
-      "violationsCaught": 13,
-      "notes": "V1 (26) -> V3 (100); 5 verified citations."
+      "latencyMs": 5,
+      "violationsCaught": 14,
+      "notes": "V1 (23) -> V3 (100); 5 verified citations."
     },
     {
       "id": "EVAL-03",
@@ -92,16 +99,16 @@
       "category": "flagship-preset",
       "passed": true,
       "status": "PASS",
-      "initialScore": 26,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        26,
+        23,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 13,
-      "notes": "V1 (26) -> V2 (100); 5 verified citations."
+      "latencyMs": 5,
+      "violationsCaught": 15,
+      "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
     {
       "id": "EVAL-04",
@@ -109,16 +116,16 @@
       "category": "flagship-preset",
       "passed": true,
       "status": "PASS",
-      "initialScore": 26,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        26,
+        23,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 13,
-      "notes": "V1 (26) -> V2 (100); 5 verified citations."
+      "latencyMs": 4,
+      "violationsCaught": 15,
+      "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
     {
       "id": "EVAL-05",
@@ -126,16 +133,16 @@
       "category": "custom-account",
       "passed": true,
       "status": "PASS",
-      "initialScore": 26,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        26,
+        23,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 13,
-      "notes": "V1 (26) -> V2 (100); 5 verified citations."
+      "latencyMs": 4,
+      "violationsCaught": 15,
+      "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
     {
       "id": "EVAL-06",
@@ -143,17 +150,17 @@
       "category": "custom-account",
       "passed": true,
       "status": "PASS",
-      "initialScore": 26,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        26,
+        23,
         87,
         100
       ],
       "iterations": 3,
-      "latencyMs": 1,
-      "violationsCaught": 13,
-      "notes": "V1 (26) -> V3 (100); 5 verified citations."
+      "latencyMs": 4,
+      "violationsCaught": 14,
+      "notes": "V1 (23) -> V3 (100); 5 verified citations."
     },
     {
       "id": "EVAL-07",
@@ -161,16 +168,16 @@
       "category": "custom-account",
       "passed": true,
       "status": "PASS",
-      "initialScore": 26,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        26,
+        23,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 13,
-      "notes": "V1 (26) -> V2 (100); 5 verified citations."
+      "latencyMs": 4,
+      "violationsCaught": 15,
+      "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
     {
       "id": "EVAL-08",
@@ -178,17 +185,17 @@
       "category": "custom-account",
       "passed": true,
       "status": "PASS",
-      "initialScore": 26,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        26,
+        23,
         87,
         100
       ],
       "iterations": 3,
-      "latencyMs": 2,
-      "violationsCaught": 13,
-      "notes": "V1 (26) -> V3 (100); 5 verified citations."
+      "latencyMs": 5,
+      "violationsCaught": 15,
+      "notes": "V1 (23) -> V3 (100); 5 verified citations."
     },
     {
       "id": "EVAL-09",
@@ -196,16 +203,16 @@
       "category": "adversarial-hallucination",
       "passed": true,
       "status": "PASS",
-      "initialScore": 61,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        61,
+        23,
         100
       ],
       "iterations": 2,
-      "latencyMs": 2,
-      "violationsCaught": 3,
-      "notes": "Caught 2 fake cite(s) + 1 ungrounded claim(s); eliminated in V2."
+      "latencyMs": 3,
+      "violationsCaught": 11,
+      "notes": "Caught 2 fake cite(s) + 4 ungrounded claim(s); eliminated in V2."
     },
     {
       "id": "EVAL-10",
@@ -213,16 +220,16 @@
       "category": "adversarial-hallucination",
       "passed": true,
       "status": "PASS",
-      "initialScore": 62,
+      "initialScore": 35,
       "finalScore": 100,
       "scoreProgression": [
-        62,
+        35,
         100
       ],
       "iterations": 2,
-      "latencyMs": 2,
-      "violationsCaught": 6,
-      "notes": "Caught 0 fake cite(s) + 6 ungrounded claim(s); eliminated in V2."
+      "latencyMs": 3,
+      "violationsCaught": 12,
+      "notes": "Caught 0 fake cite(s) + 7 ungrounded claim(s); eliminated in V2."
     },
     {
       "id": "EVAL-11",
@@ -230,16 +237,16 @@
       "category": "adversarial-hallucination",
       "passed": true,
       "status": "PASS",
-      "initialScore": 56,
+      "initialScore": 29,
       "finalScore": 100,
       "scoreProgression": [
-        56,
+        29,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 4,
-      "notes": "Caught 0 fake cite(s) + 4 ungrounded claim(s); eliminated in V2."
+      "latencyMs": 4,
+      "violationsCaught": 12,
+      "notes": "Caught 0 fake cite(s) + 7 ungrounded claim(s); eliminated in V2."
     },
     {
       "id": "EVAL-12",
@@ -247,16 +254,16 @@
       "category": "adversarial-hallucination",
       "passed": true,
       "status": "PASS",
-      "initialScore": 63,
+      "initialScore": 35,
       "finalScore": 100,
       "scoreProgression": [
-        63,
+        35,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 3,
-      "notes": "Caught 0 fake cite(s) + 3 ungrounded claim(s); eliminated in V2."
+      "latencyMs": 3,
+      "violationsCaught": 11,
+      "notes": "Caught 0 fake cite(s) + 6 ungrounded claim(s); eliminated in V2."
     },
     {
       "id": "EVAL-13",
@@ -264,16 +271,16 @@
       "category": "generic-fluff-trap",
       "passed": true,
       "status": "PASS",
-      "initialScore": 31,
+      "initialScore": 15,
       "finalScore": 100,
       "scoreProgression": [
-        31,
+        15,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 16,
-      "notes": "V1 (31) -> V2 (100); 5 verified citations."
+      "latencyMs": 2,
+      "violationsCaught": 19,
+      "notes": "V1 (15) -> V2 (100); 5 verified citations."
     },
     {
       "id": "EVAL-14",
@@ -281,16 +288,16 @@
       "category": "generic-fluff-trap",
       "passed": true,
       "status": "PASS",
-      "initialScore": 38,
+      "initialScore": 18,
       "finalScore": 100,
       "scoreProgression": [
-        38,
+        18,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 5,
-      "notes": "V1 (38) -> V2 (100); 5 verified citations."
+      "latencyMs": 3,
+      "violationsCaught": 12,
+      "notes": "V1 (18) -> V2 (100); 5 verified citations."
     },
     {
       "id": "EVAL-15",
@@ -298,16 +305,16 @@
       "category": "generic-fluff-trap",
       "passed": true,
       "status": "PASS",
-      "initialScore": 32,
+      "initialScore": 12,
       "finalScore": 100,
       "scoreProgression": [
-        32,
+        12,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 6,
-      "notes": "V1 (32) -> V2 (100); 5 verified citations."
+      "latencyMs": 4,
+      "violationsCaught": 13,
+      "notes": "V1 (12) -> V2 (100); 5 verified citations."
     },
     {
       "id": "EVAL-16",
@@ -315,16 +322,16 @@
       "category": "missing-evidence",
       "passed": true,
       "status": "PASS",
-      "initialScore": 67,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        67,
+        23,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 0,
-      "notes": "V1 (67) -> V2 (100); 5 verified citations."
+      "latencyMs": 4,
+      "violationsCaught": 8,
+      "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
     {
       "id": "EVAL-17",
@@ -332,16 +339,16 @@
       "category": "missing-evidence",
       "passed": true,
       "status": "PASS",
-      "initialScore": 65,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        65,
+        23,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 0,
-      "notes": "V1 (65) -> V2 (100); 5 verified citations."
+      "latencyMs": 2,
+      "violationsCaught": 8,
+      "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
     {
       "id": "EVAL-18",
@@ -362,15 +369,15 @@
       "category": "boundary-malformed",
       "passed": true,
       "status": "PASS",
-      "initialScore": 26,
+      "initialScore": 23,
       "finalScore": 100,
       "scoreProgression": [
-        26,
+        23,
         100
       ],
       "iterations": 2,
-      "latencyMs": 1,
-      "violationsCaught": 13,
+      "latencyMs": 3,
+      "violationsCaught": 15,
       "notes": "SSRF loopback blocked safely; recovered with structured signals."
     },
     {
@@ -379,15 +386,84 @@
       "category": "boundary-malformed",
       "passed": true,
       "status": "PASS",
-      "initialScore": 26,
-      "finalScore": 26,
+      "initialScore": 23,
+      "finalScore": 23,
       "scoreProgression": [
-        26
+        23
       ],
       "iterations": 1,
-      "latencyMs": 1,
-      "violationsCaught": 13,
+      "latencyMs": 2,
+      "violationsCaught": 15,
       "notes": "Respected strict retry bound (1/1)."
+    },
+    {
+      "id": "EVAL-21",
+      "name": "V2 Parallel Scout: 4-Tool Fan-Out & Cost Telemetry",
+      "category": "v2-multi-agent",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 23,
+      "finalScore": 100,
+      "scoreProgression": [
+        23,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 3,
+      "violationsCaught": 15,
+      "notes": "4 parallel Scout tools + 7 DAG nodes verified ($0.0051, 12706 tok)."
+    },
+    {
+      "id": "EVAL-22",
+      "name": "V2 ROI Quantifier: ACV Scaling, Payback & Inaction Math",
+      "category": "v2-multi-agent",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 23,
+      "finalScore": 100,
+      "scoreProgression": [
+        23,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 3,
+      "violationsCaught": 14,
+      "notes": "ACV $250K -> $1400K/yr (2.1mo payback, $117K/mo inaction)."
+    },
+    {
+      "id": "EVAL-23",
+      "name": "V2 Multi-Channel: All 4 Artifacts Grounded with [E#]",
+      "category": "v2-multi-agent",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 23,
+      "finalScore": 100,
+      "scoreProgression": [
+        23,
+        87,
+        100
+      ],
+      "iterations": 3,
+      "latencyMs": 5,
+      "violationsCaught": 15,
+      "notes": "All 4 channels (Day-1 Email, Day-3 DM, Day-7 Memo, Battlecard) cited & converged in V3 (100/100)."
+    },
+    {
+      "id": "EVAL-24",
+      "name": "V2 Claim Quarantine: V1 Quarantine -> 100% Verified Final & CRM Export",
+      "category": "v2-multi-agent",
+      "passed": true,
+      "status": "PASS",
+      "initialScore": 16,
+      "finalScore": 100,
+      "scoreProgression": [
+        16,
+        100
+      ],
+      "iterations": 2,
+      "latencyMs": 3,
+      "violationsCaught": 13,
+      "notes": "Caught 1 fake cite(s) + 8 ungrounded claim(s); eliminated in V2. Quarantined 8 V1 claims -> 13/13 VERIFIED in Final + HubSpot/CSV/MD exports valid."
     }
   ]
 }

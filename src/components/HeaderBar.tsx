@@ -21,6 +21,7 @@ interface HeaderBarProps {
   onOpenByok: () => void;
   evalPassRate: number;
   evalTotal: number;
+  sessionRunCount?: number;
 }
 
 export function HeaderBar({
@@ -32,6 +33,7 @@ export function HeaderBar({
   onOpenByok,
   evalPassRate,
   evalTotal,
+  sessionRunCount = 0,
 }: HeaderBarProps) {
   const modeMeta =
     activeMode === 'live-llm'
@@ -66,12 +68,17 @@ export function HeaderBar({
               <h1 className="text-base font-bold tracking-tight text-white">
                 WarRoom AI
               </h1>
-              <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                v1.0
+              <span className="rounded border border-cyan-500/40 bg-cyan-950/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
+                v2.0
               </span>
+              {sessionRunCount > 0 && (
+                <span className="hidden rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 sm:inline">
+                  {sessionRunCount} session run{sessionRunCount > 1 ? 's' : ''}
+                </span>
+              )}
             </div>
             <p className="text-xs text-slate-400">
-              Self-Critiquing B2B Revenue &amp; Account-Research Agentic Loop
+              7-Node Parallel Multi-Agent B2B Revenue &amp; Red-Team Critic Engine
             </p>
           </div>
         </div>
