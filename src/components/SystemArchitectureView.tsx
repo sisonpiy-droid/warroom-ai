@@ -3,17 +3,17 @@
 export function SystemArchitectureView() {
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4 sm:p-5">
+      <div className="rounded-lg border border-[#E5E3DC] bg-white p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[15px] font-semibold text-[#f7f8f8]">
+            <h2 className="text-[15px] font-semibold text-[#111318]">
               WarRoom V3 — Enterprise Multi-Agent Revenue Intelligence Architecture
             </h2>
-            <p className="mt-0.5 text-[12px] text-[#8a8f98]">
+            <p className="mt-0.5 text-[12px] text-[#4B5563]">
               Live HTML Signal Extraction → 7-Node Parallel + Branching DAG → Custom Weighted Red-Team Critic → OpenTelemetry Tracing → SSRF-Guarded Webhooks.
             </p>
           </div>
-          <span className="rounded border border-white/[0.07] bg-[#08090a] px-2.5 py-1 font-mono text-[11px] text-[#8a8f98]">
+          <span className="rounded border border-[#E5E3DC] bg-[#F7F6F2] px-2.5 py-1 font-mono text-[11px] text-[#4B5563]">
             docs/architecture.html
           </span>
         </div>
@@ -185,27 +185,27 @@ export function SystemArchitectureView() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4">
-          <div className="text-[12px] font-medium text-[#f7f8f8]">
+        <div className="rounded-lg border border-[#E5E3DC] bg-white p-4">
+          <div className="text-[12px] font-medium text-[#111318]">
             Live Website Intelligence &amp; SSRF Defense
           </div>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-[#8a8f98]">
+          <p className="mt-1.5 text-[12px] leading-relaxed text-[#4B5563]">
             Parses real HTML titles, meta descriptions, H1/H2 quotes, pricing/enterprise/security signals, and JS/CDN tech fingerprints within a strict 4-second SSRF-safe envelope.
           </p>
         </div>
-        <div className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4">
-          <div className="text-[12px] font-medium text-[#f7f8f8]">
+        <div className="rounded-lg border border-[#E5E3DC] bg-white p-4">
+          <div className="text-[12px] font-medium text-[#111318]">
             Configurable Policy &amp; Claim Quarantine
           </div>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-[#8a8f98]">
+          <p className="mt-1.5 text-[12px] leading-relaxed text-[#4B5563]">
             Enforces custom 5-dimension Critic weights and custom banned buzzword lists live on every request, blocking fabricated citations and uncited ROI claims before export.
           </p>
         </div>
-        <div className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4">
-          <div className="text-[12px] font-medium text-[#f7f8f8]">
+        <div className="rounded-lg border border-[#E5E3DC] bg-white p-4">
+          <div className="text-[12px] font-medium text-[#111318]">
             OpenTelemetry Traces &amp; Outbound Delivery
           </div>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-[#8a8f98]">
+          <p className="mt-1.5 text-[12px] leading-relaxed text-[#4B5563]">
             Emits structured trc_/spn_ hierarchies with latency/token/cost Pareto telemetry and delivers verified dossiers via Slack Block Kit, HubSpot Bulk JSON, or Zapier webhooks.
           </p>
         </div>

@@ -2,17 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --font-instrument-serif: 'Instrument Serif', Georgia, Cambria, serif;
+}
+
 @layer base {
   html {
-    background-color: #08090a;
-    color: #f7f8f8;
-    color-scheme: dark;
+    background-color: #F7F6F2;
+    color: #111318;
+    color-scheme: light;
     font-feature-settings: 'cv01', 'ss03';
   }
 
   body {
-    background-color: #08090a;
-    color: #f7f8f8;
+    background-color: #F7F6F2;
+    color: #111318;
     font-feature-settings: 'cv01', 'ss03';
   }
 }
@@ -21,27 +25,42 @@
   font-variant-numeric: tabular-nums;
 }
 
-.hairline {
-  border-color: rgba(255, 255, 255, 0.07);
+.exec-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E3DC;
+  box-shadow: 0 1px 2px rgba(17, 19, 24, 0.04), 0 8px 24px -12px rgba(17, 19, 24, 0.06);
 }
 
-.hairline-subtle {
-  border-color: rgba(255, 255, 255, 0.05);
+.exec-card-hover {
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 
-/* Slim Linear-style dark scrollbars */
+.exec-card-hover:hover {
+  border-color: #D5D2C8;
+  box-shadow: 0 2px 6px rgba(17, 19, 24, 0.06), 0 14px 32px -12px rgba(17, 19, 24, 0.09);
+}
+
+/* Warm-ivory light scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #08090a;
+  background: #F7F6F2;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
+  background: #D5D2C8;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
+  background: #B8B4A8;
+}
+
+/* Dark contrast scrollbars for code/JSON inspector blocks */
+.code-surface::-webkit-scrollbar-track {
+  background: #111827;
+}
+.code-surface::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.18);
 }
 
@@ -57,5 +76,5 @@
 }
 
 .animate-step {
-  animation: fadeSlideIn 0.18s ease-out forwards;
+  animation: fadeSlideIn 0.2s ease-out forwards;
 }

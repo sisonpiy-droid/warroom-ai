@@ -81,11 +81,11 @@ export function IntegrationsView({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4">
-        <h2 className="text-[15px] font-semibold text-[#f7f8f8]">
+      <div className="rounded-lg border border-[#E5E3DC] bg-white p-4">
+        <h2 className="text-[15px] font-semibold text-[#111318]">
           Outbound Webhook Integrations
         </h2>
-        <p className="mt-0.5 text-[12px] text-[#8a8f98]">
+        <p className="mt-0.5 text-[12px] text-[#4B5563]">
           Dispatch verified account dossiers to Slack Block Kit, HubSpot CRM, or Zapier webhooks with strict SSRF protection blocking private, loopback, and metadata IPs.
         </p>
       </div>
@@ -93,9 +93,9 @@ export function IntegrationsView({
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Left: Configuration (6 cols) */}
         <div className="space-y-4 xl:col-span-6">
-          <div className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4 space-y-4">
+          <div className="rounded-lg border border-[#E5E3DC] bg-white p-4 space-y-4">
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium text-[#8a8f98]">
+              <label className="mb-1.5 block text-[11px] font-medium text-[#4B5563]">
                 Payload Format
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -112,8 +112,8 @@ export function IntegrationsView({
                     onClick={() => onChangeConfig({ ...config, format: fmt.id })}
                     className={`rounded-md border px-3 py-2 text-[12px] font-medium transition ${
                       config.format === fmt.id
-                        ? 'border-[#7170ff] bg-[#5e6ad2]/15 text-[#f7f8f8]'
-                        : 'border-white/[0.07] bg-[#08090a] text-[#8a8f98] hover:text-[#d0d6e0]'
+                        ? 'border-[#7170ff] bg-[#2563EB]/15 text-white'
+                        : 'border-[#E5E3DC] bg-[#F7F6F2] text-[#4B5563] hover:text-[#374151]'
                     }`}
                   >
                     {fmt.label}
@@ -123,20 +123,20 @@ export function IntegrationsView({
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#8a8f98]">
+              <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
                 Destination Label
               </label>
               <input
                 type="text"
                 value={config.label}
                 onChange={(e) => onChangeConfig({ ...config, label: e.target.value })}
-                className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 text-[13px] text-[#f7f8f8] focus:border-[#7170ff] focus:outline-none"
+                className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 text-[13px] text-[#111318] focus:border-[#7170ff] focus:outline-none"
               />
             </div>
 
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <label className="text-[11px] font-medium text-[#8a8f98]">
+                <label className="text-[11px] font-medium text-[#4B5563]">
                   HTTPS Webhook Endpoint URL
                 </label>
                 <span className="inline-flex items-center gap-1.5 font-mono text-[10px]">
@@ -145,7 +145,7 @@ export function IntegrationsView({
                       ssrfCheck.safe ? 'bg-[#10b981]' : 'bg-[#ef4444]'
                     }`}
                   />
-                  <span className={ssrfCheck.safe ? 'text-[#8a8f98]' : 'text-[#ef4444]'}>
+                  <span className={ssrfCheck.safe ? 'text-[#4B5563]' : 'text-[#ef4444]'}>
                     {ssrfCheck.safe ? `SSRF Safe (${ssrfCheck.hostname})` : 'Blocked by SSRF Guard'}
                   </span>
                 </span>
@@ -155,7 +155,7 @@ export function IntegrationsView({
                 value={config.url}
                 onChange={(e) => onChangeConfig({ ...config, url: e.target.value })}
                 placeholder="https://hooks.slack.com/services/..."
-                className="w-full rounded-md border border-white/[0.08] bg-[#08090a] px-3 py-2 font-mono text-[12px] text-[#f7f8f8] placeholder-[#62666d] focus:border-[#7170ff] focus:outline-none"
+                className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 font-mono text-[12px] text-[#111318] placeholder-[#62666d] focus:border-[#7170ff] focus:outline-none"
               />
               {!ssrfCheck.safe && (
                 <p className="mt-1.5 text-[11px] text-[#ef4444]">{ssrfCheck.reason}</p>
@@ -167,12 +167,12 @@ export function IntegrationsView({
                 type="button"
                 disabled={dispatching !== null}
                 onClick={() => executeDispatch(true)}
-                className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-3.5 py-2 text-[12px] font-medium text-[#f7f8f8] hover:bg-[#222428] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E3DC] bg-[#F3F1EA] px-3.5 py-2 text-[12px] font-medium text-[#111318] hover:bg-[#EFECE4] disabled:opacity-50"
               >
                 {dispatching === 'dry' ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <TestTube2 className="h-3.5 w-3.5 text-[#7170ff]" />
+                  <TestTube2 className="h-3.5 w-3.5 text-[#2563EB]" />
                 )}
                 Dry-Run Test
               </button>
@@ -181,7 +181,7 @@ export function IntegrationsView({
                 type="button"
                 disabled={dispatching !== null}
                 onClick={() => executeDispatch(false)}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#5e6ad2] px-4 py-2 text-[12px] font-medium text-white hover:bg-[#7170ff] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#2563EB] px-4 py-2 text-[12px] font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-50"
               >
                 {dispatching === 'live' ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -193,7 +193,7 @@ export function IntegrationsView({
             </div>
 
             {lastBanner && (
-              <div className="flex items-center gap-2 rounded-md border border-white/[0.07] bg-[#08090a] px-3 py-2 text-[12px] text-[#d0d6e0]">
+              <div className="flex items-center gap-2 rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 text-[12px] text-[#374151]">
                 <span
                   className={`h-2 w-2 shrink-0 rounded-full ${
                     lastBanner.ok ? 'bg-[#10b981]' : 'bg-[#ef4444]'
@@ -203,7 +203,7 @@ export function IntegrationsView({
               </div>
             )}
 
-            <div className="flex items-start gap-2 rounded-md border border-white/[0.05] bg-[#08090a] p-3 text-[11px] text-[#8a8f98]">
+            <div className="flex items-start gap-2 rounded-md border border-[#ECEAE3] bg-[#F7F6F2] p-3 text-[11px] text-[#4B5563]">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#10b981]" />
               <span>
                 Security policy: Enforces TLS-only HTTPS, rejects private RFC-1918, loopback, IPv6 ULA, cloud metadata (`169.254.169.254`), numeric IP obfuscation, and HTTP redirects.
@@ -213,41 +213,41 @@ export function IntegrationsView({
         </div>
 
         {/* Right: Live Payload Preview (6 cols) */}
-        <div className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4 xl:col-span-6">
+        <div className="rounded-lg border border-[#E5E3DC] bg-white p-4 xl:col-span-6">
           <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-[13px] font-medium text-[#f7f8f8]">
+            <span className="text-[13px] font-medium text-[#111318]">
               Compiled {config.format.toUpperCase()} Payload Preview
             </span>
-            <span className="font-mono text-[10px] text-[#62666d]">
+            <span className="font-mono text-[10px] text-[#6B7280]">
               {activeResult ? activeResult.input.companyName : 'No active dossier'}
             </span>
           </div>
-          <pre className="max-h-[360px] overflow-auto rounded-md border border-white/[0.06] bg-[#08090a] p-3.5 font-mono text-[11px] leading-relaxed text-[#d0d6e0]">
+          <pre className="!bg-[#111827] !text-[#E5E7EB] !border-[#1F2937] max-h-[360px] overflow-auto rounded-md border border-[#ECEAE3] bg-[#F7F6F2] p-3.5 font-mono text-[11px] leading-relaxed text-[#374151]">
             {JSON.stringify(previewPayload, null, 2)}
           </pre>
         </div>
       </div>
 
       {/* HTTP Delivery Log */}
-      <div className="rounded-lg border border-white/[0.07] bg-[#0f1011] p-4">
+      <div className="rounded-lg border border-[#E5E3DC] bg-white p-4">
         <div className="mb-3 flex items-center justify-between">
-          <span className="text-[13px] font-medium text-[#f7f8f8]">
+          <span className="text-[13px] font-medium text-[#111318]">
             Webhook Delivery Log
           </span>
-          <span className="font-mono text-[11px] text-[#62666d] tabular-nums">
+          <span className="font-mono text-[11px] text-[#6B7280] tabular-nums">
             {logs.length} event(s)
           </span>
         </div>
 
         {logs.length === 0 ? (
-          <div className="py-6 text-center text-[12px] text-[#62666d]">
+          <div className="py-6 text-center text-[12px] text-[#6B7280]">
             No dispatches recorded yet. Run a Dry-Run Test or Live Dispatch above.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] border-collapse text-left text-[12px]">
               <thead>
-                <tr className="border-b border-white/[0.07] font-mono text-[10px] uppercase text-[#62666d]">
+                <tr className="border-b border-[#E5E3DC] font-mono text-[10px] uppercase text-[#6B7280]">
                   <th className="py-2 pr-3">Time</th>
                   <th className="py-2 pr-3">Account</th>
                   <th className="py-2 pr-3">Format</th>
@@ -259,19 +259,19 @@ export function IntegrationsView({
               </thead>
               <tbody className="divide-y divide-white/[0.05]">
                 {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-white/[0.02]">
-                    <td className="py-2 pr-3 font-mono text-[11px] text-[#62666d] tabular-nums">
+                  <tr key={log.id} className="hover:bg-[#FAF9F6]">
+                    <td className="py-2 pr-3 font-mono text-[11px] text-[#6B7280] tabular-nums">
                       {new Date(log.timestamp).toLocaleTimeString()}
                     </td>
-                    <td className="py-2 pr-3 font-medium text-[#f7f8f8]">{log.accountName}</td>
-                    <td className="py-2 pr-3 font-mono text-[11px] uppercase text-[#8a8f98]">
+                    <td className="py-2 pr-3 font-medium text-[#111318]">{log.accountName}</td>
+                    <td className="py-2 pr-3 font-mono text-[11px] uppercase text-[#4B5563]">
                       {log.format}
                     </td>
-                    <td className="py-2 pr-3 font-mono text-[11px] text-[#8a8f98]">
+                    <td className="py-2 pr-3 font-mono text-[11px] text-[#4B5563]">
                       {log.dryRun ? 'dry-run' : 'live'}
                     </td>
                     <td className="py-2 pr-3 font-mono text-[11px] tabular-nums">
-                      <span className="inline-flex items-center gap-1.5 text-[#d0d6e0]">
+                      <span className="inline-flex items-center gap-1.5 text-[#374151]">
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
                             log.ok ? 'bg-[#10b981]' : 'bg-[#ef4444]'
@@ -280,10 +280,10 @@ export function IntegrationsView({
                         {log.httpStatus}
                       </span>
                     </td>
-                    <td className="py-2 pr-3 font-mono text-[11px] text-[#8a8f98] tabular-nums">
+                    <td className="py-2 pr-3 font-mono text-[11px] text-[#4B5563] tabular-nums">
                       {log.latencyMs}ms
                     </td>
-                    <td className="py-2 text-[11px] text-[#8a8f98]">
+                    <td className="py-2 text-[11px] text-[#4B5563]">
                       <span className="inline-flex items-center gap-1">
                         {log.ok && <CheckCircle2 className="h-3 w-3 text-[#10b981]" />}
                         {log.message}

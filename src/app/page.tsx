@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppSidebar, type AppView } from '@/components/AppSidebar';
+import type { AppView } from '@/components/AppSidebar';
 import { BatchQueueView } from '@/components/BatchQueueView';
 import {
   CommandPalette,
@@ -40,6 +40,7 @@ import {
   DEFAULT_SELLER_PROFILE,
   DEFAULT_WEBHOOK_CONFIG,
   loadCriticPolicy,
+  loadHasWorked,
   loadPromptOverrides,
   loadSavedDossiers,
   loadSellerProfile,
@@ -49,6 +50,7 @@ import {
   parseWorkspaceConfigBundle,
   saveCriticPolicy,
   saveDossiers,
+  saveHasWorked,
   savePromptOverrides,
   saveSellerProfile,
   saveSessionLlmConfig,
@@ -107,8 +109,7 @@ const DEFAULT_BATCH_ROWS: BatchAccountRow[] = [
 ];
 
 export default function WarRoomV3App() {
-  const [activeView, setActiveView] = useState<AppView>('workspace');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activeView, setActiveView] = useState<AppView>('guide');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [settingsInitialSection, setSettingsInitialSection] = useState<'models' | 'seller'>(
@@ -241,9 +242,14 @@ export default function WarRoomV3App() {
     []
   );
 
+  const markWorkspaceActivated = useCallback(() => {
+    saveHasWorked(true);
+  }, []);
+
   const handleWorkspaceRun = useCallback(
     async (customForm?: WorkspaceRunForm) => {
       const target = customForm ?? form;
+      markWorkspaceActivated();
       setIsRunning(true);
       setError(null);
       try {
@@ -255,7 +261,7 @@ export default function WarRoomV3App() {
         setIsRunning(false);
       }
     },
-    [executePipelineRequest, form]
+    [executePipelineRequest, form, markWorkspaceActivated]
   );
 
   const handleQuickTarget = useCallback(
@@ -267,15 +273,51 @@ export default function WarRoomV3App() {
         targetPersona: target.targetPersona,
         dealSizeAcvUsd: target.dealSizeAcvUsd,
       };
+      markWorkspaceActivated();
       setForm(nextForm);
       setActiveView('workspace');
       void handleWorkspaceRun(nextForm);
     },
-    [form, handleWorkspaceRun]
+    [form, handleWorkspaceRun, markWorkspaceActivated]
+  );
+
+  const handleQuickDomainLaunch = useCallback(
+    (rawInput: string) => {
+      const trimmed = rawInput.trim();
+      if (!trimmed) return;
+      const looksLikeUrl = trimmed.includes('.') || /^https?:\/\//i.test(trimmed);
+      let companyUrl = '';
+      let companyName = '';
+      if (looksLikeUrl) {
+        const cleaned = trimmed.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+        const host = cleaned.split('/')[0];
+        companyUrl = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${host}`;
+        const root = host.split('.')[0] || 'Target';
+        companyName = root.charAt(0).toUpperCase() + root.slice(1);
+      } else {
+        companyName = trimmed;
+        const slug = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24) || 'target';
+        companyUrl = `https://${slug}.com`;
+      }
+
+      const nextForm: WorkspaceRunForm = {
+        ...form,
+        companyName,
+        companyUrl,
+        targetPersona: sellerRef.current.defaultPersona || form.targetPersona,
+        dealSizeAcvUsd: sellerRef.current.defaultAcvUsd || form.dealSizeAcvUsd,
+      };
+      markWorkspaceActivated();
+      setForm(nextForm);
+      setActiveView('workspace');
+      void handleWorkspaceRun(nextForm);
+    },
+    [form, handleWorkspaceRun, markWorkspaceActivated]
   );
 
   const handleRunBatchRow = useCallback(
     async (row: BatchAccountRow): Promise<RunResult> => {
+      markWorkspaceActivated();
       return executePipelineRequest({
         companyName: row.companyName,
         companyUrl: row.companyUrl,
@@ -287,7 +329,7 @@ export default function WarRoomV3App() {
         injectAdversarialV1: false,
       });
     },
-    [executePipelineRequest]
+    [executePipelineRequest, markWorkspaceActivated]
   );
 
   useEffect(() => {
@@ -298,6 +340,7 @@ export default function WarRoomV3App() {
     const loadedLogs = loadWebhookLogs();
     const loadedLlm = loadSessionLlmConfig();
     const loadedDossiers = loadSavedDossiers();
+    const hasWorked = loadHasWorked();
 
     setSellerProfile(loadedSeller);
     setCriticPolicy(loadedPolicy);
@@ -328,29 +371,25 @@ export default function WarRoomV3App() {
         injectAdversarialV1: false,
       });
     } else {
-      const initialForm: WorkspaceRunForm = {
+      setForm({
         companyName: STARTER_TARGETS[0].companyName,
         companyUrl: STARTER_TARGETS[0].companyUrl,
-        targetPersona: STARTER_TARGETS[0].targetPersona,
-        dealSizeAcvUsd: STARTER_TARGETS[0].dealSizeAcvUsd,
+        targetPersona: loadedSeller.defaultPersona || STARTER_TARGETS[0].targetPersona,
+        dealSizeAcvUsd: loadedSeller.defaultAcvUsd || STARTER_TARGETS[0].dealSizeAcvUsd,
         criticThreshold: loadedSeller.defaultCriticThreshold,
         maxRetries: loadedSeller.defaultMaxRetries,
         skipWebFetch: false,
         injectAdversarialV1: false,
-      };
-      setForm(initialForm);
-      setIsRunning(true);
-      executePipelineRequest(initialForm, {
-        seller: loadedSeller,
-        policy: loadedPolicy,
-        prompts: loadedPrompts,
-        llm: loadedLlm,
-      })
-        .then((res) => setActiveResult(res))
-        .catch((err) => setError(err instanceof Error ? err.message : 'Initial run failed.'))
-        .finally(() => setIsRunning(false));
+      });
     }
-  }, [executePipelineRequest]);
+
+    // Default to Home / Guide until user activates workspace; returning activated users open to Workspace
+    if (hasWorked) {
+      setActiveView('workspace');
+    } else {
+      setActiveView('guide');
+    }
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -515,157 +554,155 @@ export default function WarRoomV3App() {
     }));
   };
 
+  const handleResetOnboarding = () => {
+    saveHasWorked(false);
+    setActiveView('guide');
+  };
+
   return (
-    <div className="flex min-h-screen bg-[#08090a] text-[#f7f8f8]">
-      <AppSidebar
+    <div className="flex min-h-screen flex-col bg-[#F7F6F2] text-[#111318]">
+      <TopCommandBar
         activeView={activeView}
         onSelectView={setActiveView}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-        mobileOpen={mobileNavOpen}
-        onCloseMobile={() => setMobileNavOpen(false)}
+        activeResult={activeResult}
+        activeProvider={activeProvider}
+        activeModel={activeModel}
         workspaceName={sellerProfile.workspaceName}
         companyName={sellerProfile.companyName}
         savedDossierCount={savedDossiers.length}
         batchCount={batchRows.length}
-        activeProvider={activeProvider}
-        activeModel={activeModel}
-        onOpenModelSettings={handleOpenModelSettings}
+        mobileNavOpen={mobileNavOpen}
+        onOpenMobileNav={() => setMobileNavOpen(true)}
+        onCloseMobileNav={() => setMobileNavOpen(false)}
+        onOpenPalette={() => setPaletteOpen(true)}
+        onQuickExportMarkdown={activeResult ? handleExportMarkdown : undefined}
+        onOpenModels={handleOpenModelSettings}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopCommandBar
-          activeView={activeView}
-          activeResult={activeResult}
-          activeProvider={activeProvider}
-          workspaceName={sellerProfile.workspaceName}
-          onOpenMobileNav={() => setMobileNavOpen(true)}
-          onOpenPalette={() => setPaletteOpen(true)}
-          onQuickExportMarkdown={activeResult ? handleExportMarkdown : undefined}
-          onOpenModels={handleOpenModelSettings}
-          onOpenGuide={() => setActiveView('guide')}
-        />
+      <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 sm:px-6 lg:py-8">
+        {activeView === 'guide' && (
+          <HowToUseView
+            sellerProfile={sellerProfile}
+            activeProvider={activeProvider}
+            savedDossierCount={savedDossiers.length}
+            latestResult={activeResult}
+            onNavigate={handleGuideNavigate}
+            onQuickLaunchDomain={handleQuickDomainLaunch}
+            onQuickLaunchTarget={handleQuickTarget}
+          />
+        )}
 
-        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6">
-          {activeView === 'guide' && (
-            <HowToUseView
-              sellerProfile={sellerProfile}
-              activeProvider={activeProvider}
-              savedDossierCount={savedDossiers.length}
-              onNavigate={handleGuideNavigate}
-            />
-          )}
+        {activeView === 'workspace' && (
+          <WorkspaceView
+            form={form}
+            onChangeForm={setForm}
+            onRun={() => void handleWorkspaceRun()}
+            onQuickTarget={handleQuickTarget}
+            isRunning={isRunning}
+            error={error}
+            result={activeResult}
+            activeSubView={subView}
+            onSubViewChange={setSubView}
+            onSendWebhook={handleSendToIntegrations}
+            sellerProfile={sellerProfile}
+            onChangeOutreachTone={handleQuickToneChange}
+            onCustomizeBusiness={handleOpenSellerSetup}
+          />
+        )}
 
-          {activeView === 'workspace' && (
-            <WorkspaceView
-              form={form}
-              onChangeForm={setForm}
-              onRun={() => void handleWorkspaceRun()}
-              onQuickTarget={handleQuickTarget}
-              isRunning={isRunning}
-              error={error}
-              result={activeResult}
-              activeSubView={subView}
-              onSubViewChange={setSubView}
-              onSendWebhook={handleSendToIntegrations}
-              sellerProfile={sellerProfile}
-              onChangeOutreachTone={handleQuickToneChange}
-              onCustomizeBusiness={handleOpenSellerSetup}
-            />
-          )}
+        {activeView === 'batch' && (
+          <BatchQueueView
+            rows={batchRows}
+            onChangeRows={setBatchRows}
+            onRunSingleRow={handleRunBatchRow}
+            onOpenDossier={handleOpenDossier}
+            onBatchActivity={markWorkspaceActivated}
+            defaultPersona={sellerProfile.defaultPersona}
+            defaultAcvUsd={sellerProfile.defaultAcvUsd}
+          />
+        )}
 
-          {activeView === 'batch' && (
-            <BatchQueueView
-              rows={batchRows}
-              onChangeRows={setBatchRows}
-              onRunSingleRow={handleRunBatchRow}
-              onOpenDossier={handleOpenDossier}
-              defaultPersona={sellerProfile.defaultPersona}
-              defaultAcvUsd={sellerProfile.defaultAcvUsd}
-            />
-          )}
+        {activeView === 'dossiers' && (
+          <SavedDossiersView
+            dossiers={savedDossiers}
+            onOpenDossier={handleOpenDossier}
+            onDeleteDossier={(runId) => {
+              setSavedDossiers((prev) => {
+                const next = prev.filter((d) => d.runId !== runId);
+                saveDossiers(next);
+                return next;
+              });
+            }}
+            onClearAll={() => {
+              setSavedDossiers([]);
+              saveDossiers([]);
+            }}
+          />
+        )}
 
-          {activeView === 'dossiers' && (
-            <SavedDossiersView
-              dossiers={savedDossiers}
-              onOpenDossier={handleOpenDossier}
-              onDeleteDossier={(runId) => {
-                setSavedDossiers((prev) => {
-                  const next = prev.filter((d) => d.runId !== runId);
-                  saveDossiers(next);
-                  return next;
-                });
-              }}
-              onClearAll={() => {
-                setSavedDossiers([]);
-                saveDossiers([]);
-              }}
-            />
-          )}
+        {activeView === 'policies' && (
+          <PoliciesPromptsView
+            policy={criticPolicy}
+            onChangePolicy={(next) => {
+              setCriticPolicy(next);
+              saveCriticPolicy(next);
+            }}
+            promptOverrides={promptOverrides}
+            onChangePromptOverrides={(next) => {
+              setPromptOverrides(next);
+              savePromptOverrides(next);
+            }}
+          />
+        )}
 
-          {activeView === 'policies' && (
-            <PoliciesPromptsView
-              policy={criticPolicy}
-              onChangePolicy={(next) => {
-                setCriticPolicy(next);
-                saveCriticPolicy(next);
-              }}
-              promptOverrides={promptOverrides}
-              onChangePromptOverrides={(next) => {
-                setPromptOverrides(next);
-                savePromptOverrides(next);
-              }}
-            />
-          )}
+        {activeView === 'integrations' && (
+          <IntegrationsView
+            config={webhookConfig}
+            onChangeConfig={(next) => {
+              setWebhookConfig(next);
+              saveWebhookConfig(next);
+            }}
+            logs={webhookLogs}
+            onAppendLog={(log) => {
+              setWebhookLogs((prev) => {
+                const next = [log, ...prev].slice(0, 30);
+                saveWebhookLogs(next);
+                return next;
+              });
+            }}
+            activeResult={activeResult}
+          />
+        )}
 
-          {activeView === 'integrations' && (
-            <IntegrationsView
-              config={webhookConfig}
-              onChangeConfig={(next) => {
-                setWebhookConfig(next);
-                saveWebhookConfig(next);
-              }}
-              logs={webhookLogs}
-              onAppendLog={(log) => {
-                setWebhookLogs((prev) => {
-                  const next = [log, ...prev].slice(0, 30);
-                  saveWebhookLogs(next);
-                  return next;
-                });
-              }}
-              activeResult={activeResult}
-            />
-          )}
+        {activeView === 'evals' && <ResearchEvalsView />}
 
-          {activeView === 'evals' && <ResearchEvalsView />}
+        {activeView === 'architecture' && <SystemArchitectureView />}
 
-          {activeView === 'architecture' && <SystemArchitectureView />}
-
-          {activeView === 'settings' && (
-            <SettingsView
-              initialSection={settingsInitialSection}
-              llmConfig={llmConfig}
-              onSaveLlmConfig={(next) => {
-                setLlmConfig(next);
-                saveSessionLlmConfig(next);
-              }}
-              sellerProfile={sellerProfile}
-              onSaveSellerProfile={(next) => {
-                setSellerProfile(next);
-                saveSellerProfile(next);
-                setForm((f) => ({
-                  ...f,
-                  criticThreshold: next.defaultCriticThreshold,
-                  maxRetries: next.defaultMaxRetries,
-                }));
-              }}
-              onExportWorkspaceConfig={handleExportWorkspaceConfig}
-              onImportWorkspaceConfig={handleImportWorkspaceConfig}
-              onResetDefaults={handleResetDefaults}
-            />
-          )}
-        </main>
-      </div>
+        {activeView === 'settings' && (
+          <SettingsView
+            initialSection={settingsInitialSection}
+            llmConfig={llmConfig}
+            onSaveLlmConfig={(next) => {
+              setLlmConfig(next);
+              saveSessionLlmConfig(next);
+            }}
+            sellerProfile={sellerProfile}
+            onSaveSellerProfile={(next) => {
+              setSellerProfile(next);
+              saveSellerProfile(next);
+              setForm((f) => ({
+                ...f,
+                criticThreshold: next.defaultCriticThreshold,
+                maxRetries: next.defaultMaxRetries,
+              }));
+            }}
+            onExportWorkspaceConfig={handleExportWorkspaceConfig}
+            onImportWorkspaceConfig={handleImportWorkspaceConfig}
+            onResetDefaults={handleResetDefaults}
+            onResetOnboarding={handleResetOnboarding}
+          />
+        )}
+      </main>
 
       <CommandPalette
         open={paletteOpen}

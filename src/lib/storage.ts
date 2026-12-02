@@ -17,6 +17,7 @@ const KEYS = {
   webhookConfig: 'warroom_v3_webhook_config',
   webhookLogs: 'warroom_v3_webhook_logs',
   llmSession: 'warroom_v3_llm_session',
+  hasWorked: 'warroom_v3_has_worked',
 };
 
 export const DEFAULT_SELLER_PROFILE: SellerProfile = {
@@ -315,5 +316,27 @@ export function saveSessionLlmConfig(config: LlmConfig): void {
     window.sessionStorage.removeItem(KEYS.llmSession);
   } else {
     safeWriteJson(window.sessionStorage, KEYS.llmSession, config);
+  }
+}
+
+export function loadHasWorked(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(KEYS.hasWorked) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveHasWorked(worked: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (worked) {
+      window.localStorage.setItem(KEYS.hasWorked, 'true');
+    } else {
+      window.localStorage.removeItem(KEYS.hasWorked);
+    }
+  } catch {
+    // Ignore storage quota/privacy errors
   }
 }
