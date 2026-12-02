@@ -20,6 +20,18 @@ export const metadata: Metadata = {
   title: 'WarRoom AI — Executive Revenue Intelligence Studio',
   description:
     'Enterprise multi-agent account intelligence, live website signal extraction, buying committee modeling, and bounded red-team claim verification.',
+  openGraph: {
+    title: 'WarRoom AI — Executive Revenue Intelligence Studio',
+    description:
+      '7-node parallel account research & bounded Red-Team Critic loop with 99.7% claim grounding, live HTML intelligence, and CRM exports.',
+    type: 'website',
+    siteName: 'WarRoom AI',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'WarRoom AI — Executive Revenue Intelligence Studio',
+    description: 'Bounded Red-Team Critic GTM agentic loop built for enterprise revenue teams.',
+  },
 };
 
 export default function RootLayout({

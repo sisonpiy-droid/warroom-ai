@@ -43,7 +43,7 @@ const NAV_ITEMS: Array<{
   shortLabel: string;
   icon: typeof Layers;
 }> = [
-  { id: 'guide', label: 'Home', shortLabel: 'Home', icon: BookOpen },
+  { id: 'guide', label: 'How to Use', shortLabel: 'How to Use', icon: BookOpen },
   { id: 'workspace', label: 'Workspace', shortLabel: 'Workspace', icon: Layers },
   { id: 'batch', label: 'Batch Queue', shortLabel: 'Batch', icon: ListChecks },
   { id: 'dossiers', label: 'Dossiers', shortLabel: 'Dossiers', icon: Archive },

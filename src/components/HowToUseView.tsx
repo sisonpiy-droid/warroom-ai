@@ -1,5 +1,6 @@
 'use client';
 
+import { BusinessImpactCard } from '@/components/BusinessImpactCard';
 import {
   ArrowRight,
   Building2,
@@ -662,6 +663,8 @@ export function HowToUseView({
           </p>
         </div>
       </section>
+
+      <BusinessImpactCard />
     </div>
   );
 }
