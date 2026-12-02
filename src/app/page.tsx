@@ -604,7 +604,7 @@ export default function WarRoomV3App() {
         onOpenModels={handleOpenModelSettings}
       />
 
-      <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 pb-24 sm:px-6 lg:py-8 lg:pb-24">
+      <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 pt-6 pb-24 sm:px-6 lg:pt-8 lg:pb-24">
         {activeView === 'guide' && (
           <HowToUseView
             sellerProfile={sellerProfile}
@@ -771,7 +771,7 @@ export default function WarRoomV3App() {
           activeView === 'accounts' && activeAccountCtx.summary
             ? activeAccountCtx.summary
             : activeResult
-              ? `${activeResult.input.companyName} (${activeResult.scout.domain}) · Critic ${activeResult.finalCritique.totalScore}/100 · Target ACV $${activeResult.input.dealSizeAcvUsd.toLocaleString()}`
+              ? `${activeResult.input.companyName} (${activeResult.scout.domain}) · Critic ${activeResult.finalCritique.totalScore}/100 · Target ACV $${activeResult.input.dealSizeAcvUsd.toLocaleString('en-US')}`
               : undefined
         }
         uxLayer={uxLayer}

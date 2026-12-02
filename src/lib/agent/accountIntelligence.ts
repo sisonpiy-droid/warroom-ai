@@ -736,7 +736,7 @@ export function buildMeetingPrepBrief(
     ? `Refresh ${account.companyName}'s stale intelligence (${staleness.ageDays}d old) and validate the top ${Math.min(3, openHypothesesToValidate.length)} open hypotheses on the next call.`
     : dealRisk.flags[0]
       ? `Address top deal risk (${dealRisk.flags[0].title}): ${dealRisk.flags[0].mitigation}`
-      : `Co-author final CFO business case with verified measured inputs (Base 3Y NPV: $${businessCase.scenarios.base.threeYearNpvUsd.toLocaleString()}).`;
+      : `Co-author final CFO business case with verified measured inputs (Base 3Y NPV: $${businessCase.scenarios.base.threeYearNpvUsd.toLocaleString('en-US')}).`;
 
   return {
     headline: `${account.companyName} (${account.stage}) — Risk ${dealRisk.score}/100 (${dealRisk.band.toUpperCase()}) · ${verifiedFacts.length} verified fact(s), ${openHypothesesToValidate.length} hypothesis(es) to validate`,
@@ -1500,7 +1500,7 @@ export async function recordAccountDealOutcome(
       title: `Deal Outcome [${input.status.toUpperCase()}]: ${account.companyName}`,
       content: `Expected: ${outcomeRecord.expectedOutcome} | Actual: ${outcomeRecord.actualOutcome}${
         outcomeRecord.userCorrection ? ` | Win/Loss Lesson: ${outcomeRecord.userCorrection}` : ''
-      }${typeof input.actualAcvUsd === 'number' ? ` | Actual ACV: $${Math.round(input.actualAcvUsd).toLocaleString()}` : ''}`,
+      }${typeof input.actualAcvUsd === 'number' ? ` | Actual ACV: $${Math.round(input.actualAcvUsd).toLocaleString('en-US')}` : ''}`,
       tags: ['deal-outcome', input.status, account.canonicalKey, 'loop-e-learning'],
       sourceRef: `outcome:${outcomeRecord.id}`,
       immutableOriginal: true,

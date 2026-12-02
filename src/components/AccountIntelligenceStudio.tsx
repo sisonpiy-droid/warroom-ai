@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Building2,
@@ -18,10 +18,12 @@ import {
   Sparkles,
   Swords,
   Target,
+  TrendingUp,
   Trophy,
   UserCheck,
   Users,
 } from 'lucide-react';
+import { openEvidenceInspector } from '@/components/platform/AscensionPlatformDock';
 import {
   calculateDeterministicBusinessCase,
   DEFAULT_BUSINESS_CASE_INPUTS,
@@ -31,6 +33,8 @@ import {
   type BusinessCaseFieldKey,
   type BusinessCaseInputBasis,
   type BusinessCaseInputs,
+  type BusinessCaseOutput,
+  type BusinessCaseScenarioResult,
   type DealOutcomeStatus,
   type StakeholderRole,
   type StakeholderStance,
@@ -122,8 +126,497 @@ function formatUsd(amount: number): string {
   const sign = amount < 0 ? '-' : '';
   const abs = Math.abs(amount);
   if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
-  if (abs >= 1_000) return `${sign}$${Math.round(abs).toLocaleString()}`;
+  if (abs >= 1_000) return `${sign}$${Math.round(abs).toLocaleString('en-US')}`;
   return `${sign}$${abs.toFixed(2)}`;
+}
+
+function formatAxisUsd(amount: number): string {
+  if (Math.abs(amount) < 1) return '$0';
+  const sign = amount < 0 ? '-' : '';
+  const abs = Math.abs(amount);
+  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(1)}M`;
+  if (abs >= 1_000) return `${sign}$${Math.round(abs / 1_000).toLocaleString('en-US')}K`;
+  return `${sign}$${Math.round(abs).toLocaleString('en-US')}`;
+}
+
+function EvidenceBadgeButton({
+  evId,
+  tone = 'cobalt',
+  className = '',
+}: {
+  evId: string;
+  tone?: 'cobalt' | 'emerald';
+  className?: string;
+}) {
+  const palette =
+    tone === 'emerald'
+      ? 'border-[#059669]/25 bg-[#ECFDF5] text-[#059669] hover:border-[#059669] hover:bg-[#059669] hover:text-white'
+      : 'border-[#2563EB]/25 bg-[#EFF6FF] text-[#2563EB] hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white';
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        openEvidenceInspector(evId);
+      }}
+      title={`Open Evidence Provenance Inspector for ${evId}`}
+      className={`inline-flex cursor-pointer items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold transition ${palette} ${className}`}
+    >
+      [{evId}]
+    </button>
+  );
+}
+
+function buildMonthlyCumulativeCashflows(sc: BusinessCaseScenarioResult): number[] {
+  const points: number[] = [-sc.effectiveImplementationCostUsd];
+  const monthlySteady = sc.steadyStateAnnualBenefitUsd / 12;
+  let cumulative = -sc.effectiveImplementationCostUsd;
+  for (let month = 1; month <= 36; month += 1) {
+    const rampWeight =
+      sc.effectiveRampMonths > 0 && month <= sc.effectiveRampMonths
+        ? (month - 0.5) / sc.effectiveRampMonths
+        : 1;
+    cumulative += monthlySteady * rampWeight;
+    points.push(Math.round(cumulative));
+  }
+  return points;
+}
+
+function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }) {
+  const gradId = useId().replace(/:/g, '');
+  const [hoveredMonth, setHoveredMonth] = useState<number | null>(null);
+
+  const series = useMemo(() => {
+    const conservative = buildMonthlyCumulativeCashflows(model.scenarios.conservative);
+    const base = buildMonthlyCumulativeCashflows(model.scenarios.base);
+    const upside = buildMonthlyCumulativeCashflows(model.scenarios.upside);
+    return { conservative, base, upside };
+  }, [model]);
+
+  const w = 640;
+  const h = 268;
+  const padL = 66;
+  const padR = 26;
+  const padT = 26;
+  const padB = 34;
+  const innerW = w - padL - padR;
+  const innerH = h - padT - padB;
+
+  const allValues = [...series.conservative, ...series.base, ...series.upside, 0];
+  const rawMin = Math.min(...allValues);
+  const rawMax = Math.max(...allValues);
+  const span = rawMax - rawMin;
+  const yMin = span < 1 ? -10000 : rawMin - span * 0.14;
+  const yMax = span < 1 ? 10000 : rawMax + span * 0.16;
+
+  const xForMonth = (m: number) => padL + (Math.max(0, Math.min(36, m)) / 36) * innerW;
+  const yForValue = (val: number) => padT + ((yMax - val) / (yMax - yMin)) * innerH;
+  const yZero = yForValue(0);
+
+  const toPath = (values: number[]) =>
+    values
+      .map((v, m) => `${m === 0 ? 'M' : 'L'} ${xForMonth(m).toFixed(1)} ${yForValue(v).toFixed(1)}`)
+      .join(' ');
+
+  const conservativePath = toPath(series.conservative);
+  const basePath = toPath(series.base);
+  const upsidePath = toPath(series.upside);
+
+  const baseAreaPath = `${basePath} L ${xForMonth(36).toFixed(1)} ${yZero.toFixed(1)} L ${xForMonth(0).toFixed(1)} ${yZero.toFixed(1)} Z`;
+
+  // 4 evenly spaced Y-axis ticks (always clean around 0)
+  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((frac) => yMin + frac * (yMax - yMin));
+  const xTicks = [0, 6, 12, 18, 24, 30, 36];
+
+  // Payback crossover markers along the $0 line with collision-aware pill placement
+  const rawMarkers = [
+    {
+      key: 'upside' as const,
+      short: 'Upside',
+      color: '#059669',
+      bg: '#ECFDF5',
+      month: model.scenarios.upside.paybackMonths,
+    },
+    {
+      key: 'base' as const,
+      short: 'Base',
+      color: '#2563EB',
+      bg: '#EFF6FF',
+      month: model.scenarios.base.paybackMonths,
+    },
+    {
+      key: 'conservative' as const,
+      short: 'Cons.',
+      color: '#64748B',
+      bg: '#F1F5F9',
+      month: model.scenarios.conservative.paybackMonths,
+    },
+  ]
+    .filter((m): m is typeof m & { month: number } => m.month !== null && m.month >= 0 && m.month <= 36)
+    .sort((a, b) => a.month - b.month);
+
+  const pillW = 72;
+  const pillH = 18;
+  const positionedMarkers = rawMarkers.map((marker, idx) => {
+    const cx = xForMonth(marker.month);
+    const placeAbove = idx % 2 === 0;
+    const baseOffsetY = placeAbove ? yZero - pillH - 12 : yZero + 12;
+    const sameSidePrev = idx >= 2 ? rawMarkers[idx - 2] : null;
+    const needsExtraLift =
+      sameSidePrev !== null && Math.abs(cx - xForMonth(sameSidePrev.month)) < pillW + 8;
+    const rawPillY = needsExtraLift
+      ? placeAbove
+        ? baseOffsetY - (pillH + 4)
+        : baseOffsetY + (pillH + 4)
+      : baseOffsetY;
+    const pillY = Math.max(padT + 2, Math.min(h - padB - pillH - 2, rawPillY));
+    const pillX = Math.max(padL + 2, Math.min(w - padR - pillW - 2, cx - pillW / 2));
+    return {
+      ...marker,
+      cx,
+      pillX,
+      pillY,
+      pillW,
+      pillH,
+      label: `${marker.short} ${marker.month.toFixed(1)}m`,
+    };
+  });
+
+  // Place $0 Break-Even tag near Month 36 without clashing with curves
+  const terminalMin = Math.min(
+    series.conservative[36],
+    series.base[36],
+    series.upside[36]
+  );
+  const breakEvenTagAbove = terminalMin < 0 && yZero > padT + 24;
+  const breakEvenTagY = Math.max(
+    padT + 2,
+    Math.min(h - padB - 16, breakEvenTagAbove ? yZero - 18 : yZero + 5)
+  );
+
+  const activeMonth = hoveredMonth;
+
+  return (
+    <div className="exec-card rounded-2xl p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-[#2563EB]" />
+            <h3 className="font-serif text-[20px] leading-tight text-[#111318]">
+              36-Month Cumulative Net Cashflow &amp; Payback Curve
+            </h3>
+            <span className="rounded-full border border-[#2563EB]/20 bg-[#EFF6FF] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2563EB]">
+              Live Model
+            </span>
+          </div>
+          <p className="mt-0.5 text-[11.5px] text-[#6B7280]">
+            Real-time cumulative net cashflow across Months 0–36 with linear deployment ramp &amp; exact $0 break-even crossovers. Hover chart to inspect any month.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 py-0.5 text-[#475569] tabular-nums">
+            <span className="h-2 w-2 rounded-full bg-[#64748B]" />
+            Cons:{' '}
+            <strong>
+              {model.scenarios.conservative.paybackMonths !== null
+                ? `${model.scenarios.conservative.paybackMonths}m`
+                : '>60m'}
+            </strong>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/25 bg-[#EFF6FF] px-2.5 py-0.5 text-[#2563EB] tabular-nums">
+            <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
+            Base:{' '}
+            <strong>
+              {model.scenarios.base.paybackMonths !== null
+                ? `${model.scenarios.base.paybackMonths}m`
+                : '>60m'}
+            </strong>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#059669]/25 bg-[#ECFDF5] px-2.5 py-0.5 text-[#059669] tabular-nums">
+            <span className="h-2 w-2 rounded-full bg-[#059669]" />
+            Upside:{' '}
+            <strong>
+              {model.scenarios.upside.paybackMonths !== null
+                ? `${model.scenarios.upside.paybackMonths}m`
+                : '>60m'}
+            </strong>
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-3 overflow-x-auto rounded-xl border border-[#ECEAE3] bg-[#FAF9F6]/75 p-2">
+        <svg
+          viewBox={`0 0 ${w} ${h}`}
+          className="block w-full min-w-[480px] select-none"
+          role="img"
+          aria-label="36-Month Cumulative Net Cashflow and Payback Curve"
+          onMouseLeave={() => setHoveredMonth(null)}
+        >
+          <defs>
+            <linearGradient id={`cf-base-area-${gradId}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2563EB" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#2563EB" stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+
+          {/* Horizontal Gridlines & Y-Axis Labels */}
+          {yTicks.map((val, idx) => {
+            const y = yForValue(val);
+            return (
+              <g key={idx}>
+                <line
+                  x1={padL}
+                  y1={y}
+                  x2={w - padR}
+                  y2={y}
+                  stroke="#E5E3DC"
+                  strokeDasharray="2,3"
+                  strokeWidth="1"
+                />
+                <text
+                  x={padL - 8}
+                  y={y + 3.5}
+                  fill="#6B7280"
+                  fontSize="9.5"
+                  fontFamily="var(--font-jetbrains-mono), monospace"
+                  textAnchor="end"
+                >
+                  {formatAxisUsd(val)}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Vertical Month / Year Gridlines & X-Axis Labels */}
+          {xTicks.map((m) => {
+            const x = xForMonth(m);
+            const isYear = m === 12 || m === 24 || m === 36;
+            return (
+              <g key={m}>
+                <line
+                  x1={x}
+                  y1={padT}
+                  x2={x}
+                  y2={h - padB}
+                  stroke={isYear ? '#DDDAD0' : '#ECEAE3'}
+                  strokeDasharray={isYear ? undefined : '2,3'}
+                  strokeWidth="1"
+                />
+                <text
+                  x={x}
+                  y={h - 14}
+                  fill={isYear ? '#111318' : '#6B7280'}
+                  fontSize="9.5"
+                  fontWeight={isYear ? '600' : '400'}
+                  fontFamily="var(--font-jetbrains-mono), monospace"
+                  textAnchor="middle"
+                >
+                  {m === 0 ? 'M0' : isYear ? `M${m} (Y${m / 12})` : `M${m}`}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Soft Base Scenario Area Fill */}
+          <path d={baseAreaPath} fill={`url(#cf-base-area-${gradId})`} />
+
+          {/* Dashed $0 Break-Even Line */}
+          <line
+            x1={padL}
+            y1={yZero}
+            x2={w - padR}
+            y2={yZero}
+            stroke="#EA580C"
+            strokeWidth="1.4"
+            strokeDasharray="5,4"
+          />
+          <rect
+            x={w - padR - 86}
+            y={breakEvenTagY}
+            width="84"
+            height="15"
+            rx="4"
+            fill="#FFF7ED"
+            stroke="#EA580C"
+            strokeOpacity="0.4"
+          />
+          <text
+            x={w - padR - 44}
+            y={breakEvenTagY + 10.5}
+            fill="#C2410C"
+            fontSize="8.5"
+            fontWeight="700"
+            fontFamily="var(--font-jetbrains-mono), monospace"
+            textAnchor="middle"
+          >
+            $0 Break-Even
+          </text>
+
+          {/* Cumulative Cashflow Curves */}
+          <path
+            d={conservativePath}
+            fill="none"
+            stroke="#64748B"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d={upsidePath}
+            fill="none"
+            stroke="#059669"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d={basePath}
+            fill="none"
+            stroke="#2563EB"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Month 36 Terminal Dots */}
+          <circle cx={xForMonth(36)} cy={yForValue(series.conservative[36])} r="3.5" fill="#64748B" />
+          <circle cx={xForMonth(36)} cy={yForValue(series.upside[36])} r="3.5" fill="#059669" />
+          <circle cx={xForMonth(36)} cy={yForValue(series.base[36])} r="4.2" fill="#2563EB" />
+
+          {/* Payback Crossover Markers & Labeled Pills */}
+          {positionedMarkers.map((mk) => (
+            <g key={mk.key}>
+              <line
+                x1={mk.cx}
+                y1={yZero}
+                x2={mk.cx}
+                y2={mk.pillY < yZero ? mk.pillY + mk.pillH : mk.pillY}
+                stroke={mk.color}
+                strokeWidth="1"
+                strokeOpacity="0.65"
+              />
+              <circle
+                cx={mk.cx}
+                cy={yZero}
+                r="4.5"
+                fill="#FFFFFF"
+                stroke={mk.color}
+                strokeWidth="2.4"
+              />
+              <rect
+                x={mk.pillX}
+                y={mk.pillY}
+                width={mk.pillW}
+                height={mk.pillH}
+                rx="4"
+                fill={mk.bg}
+                stroke={mk.color}
+                strokeOpacity="0.45"
+              />
+              <text
+                x={mk.pillX + mk.pillW / 2}
+                y={mk.pillY + 12}
+                fill={mk.color}
+                fontSize="8.5"
+                fontWeight="700"
+                fontFamily="var(--font-jetbrains-mono), monospace"
+                textAnchor="middle"
+              >
+                {mk.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Interactive Hover Scrubber Crosshair */}
+          {activeMonth !== null && (
+            <g pointerEvents="none">
+              <line
+                x1={xForMonth(activeMonth)}
+                y1={padT}
+                x2={xForMonth(activeMonth)}
+                y2={h - padB}
+                stroke="#2563EB"
+                strokeWidth="1.2"
+                strokeDasharray="3,3"
+                strokeOpacity="0.7"
+              />
+              <circle
+                cx={xForMonth(activeMonth)}
+                cy={yForValue(series.conservative[activeMonth])}
+                r="4.5"
+                fill="#FFFFFF"
+                stroke="#64748B"
+                strokeWidth="2.2"
+              />
+              <circle
+                cx={xForMonth(activeMonth)}
+                cy={yForValue(series.base[activeMonth])}
+                r="5.2"
+                fill="#FFFFFF"
+                stroke="#2563EB"
+                strokeWidth="2.6"
+              />
+              <circle
+                cx={xForMonth(activeMonth)}
+                cy={yForValue(series.upside[activeMonth])}
+                r="4.5"
+                fill="#FFFFFF"
+                stroke="#059669"
+                strokeWidth="2.2"
+              />
+            </g>
+          )}
+
+          {/* Invisible Interactive Month Columns (0..36) */}
+          {Array.from({ length: 37 }, (_, m) => {
+            const colW = innerW / 36;
+            const x = m === 0 ? padL : xForMonth(m) - colW / 2;
+            const rectW = m === 0 || m === 36 ? colW / 2 : colW;
+            return (
+              <rect
+                key={m}
+                x={x}
+                y={padT}
+                width={rectW}
+                height={innerH}
+                fill="transparent"
+                className="cursor-crosshair"
+                onMouseEnter={() => setHoveredMonth(m)}
+              />
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Live Cashflow Telemetry Footer */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] px-3.5 py-2 font-mono text-[11px] tabular-nums">
+        <span className="font-semibold text-[#111318]">
+          {activeMonth !== null
+            ? activeMonth === 0
+              ? 'Month 0 (Initial Outlay)'
+              : `Month ${activeMonth} Cumulative Net`
+            : 'Month 36 Terminal Cumulative Net'}
+        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-[#475569]">
+            Cons:{' '}
+            <strong className="text-[#111318]">
+              {formatUsd(series.conservative[activeMonth ?? 36])}
+            </strong>
+          </span>
+          <span className="text-[#2563EB]">
+            Base:{' '}
+            <strong>{formatUsd(series.base[activeMonth ?? 36])}</strong>
+          </span>
+          <span className="text-[#059669]">
+            Upside:{' '}
+            <strong>{formatUsd(series.upside[activeMonth ?? 36])}</strong>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function AccountIntelligenceStudio({
@@ -1059,15 +1552,10 @@ export function AccountIntelligenceStudio({
                           <p className="mt-2 text-xs text-[#4B5563]">{stk.notes}</p>
 
                           {(stk.sourceRef || stk.evidenceIds.length > 0) && (
-                            <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[10px] text-[#6B7280]">
+                            <div className="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-[#6B7280]">
                               {stk.sourceRef && <span>Source: {stk.sourceRef}</span>}
                               {stk.evidenceIds.map((evId) => (
-                                <span
-                                  key={evId}
-                                  className="rounded bg-[#EFF6FF] px-1.5 py-0.5 text-[#2563EB]"
-                                >
-                                  [{evId}]
-                                </span>
+                                <EvidenceBadgeButton key={evId} evId={evId} tone="cobalt" />
                               ))}
                             </div>
                           )}
@@ -1267,6 +1755,14 @@ export function AccountIntelligenceStudio({
                                 <li key={i}>{r}</li>
                               ))}
                             </ul>
+                            {auditClaimResult.citedValidIds.length > 0 && (
+                              <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                                <span className="font-mono text-[10px]">Verified citations:</span>
+                                {auditClaimResult.citedValidIds.map((evId) => (
+                                  <EvidenceBadgeButton key={evId} evId={evId} tone="emerald" />
+                                ))}
+                              </div>
+                            )}
                           </div>
                         )}
                       </form>
@@ -1380,10 +1876,10 @@ export function AccountIntelligenceStudio({
                           </span>
                         </div>
                         <p className="mt-1.5 text-[#111318]">{sig.signalText}</p>
-                        <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-[#6B7280]">
+                        <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] text-[#6B7280]">
                           <span>Source: {sig.sourceRef}</span>
                           {sig.evidenceId && (
-                            <span className="text-[#059669]">[{sig.evidenceId}]</span>
+                            <EvidenceBadgeButton evId={sig.evidenceId} tone="emerald" />
                           )}
                         </div>
                       </div>
@@ -1406,7 +1902,7 @@ export function AccountIntelligenceStudio({
                             : 'border-[#D1FAE5] bg-[#FAFFFD]'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-mono text-[9.5px] font-bold uppercase">
                             {p.flaggedUnsupported ? (
                               <span className="text-[#B45309]">UNSUPPORTED HYPOTHESIS</span>
@@ -1415,9 +1911,11 @@ export function AccountIntelligenceStudio({
                             )}
                           </span>
                           {p.evidenceIds.length > 0 && (
-                            <span className="font-mono text-[10px] text-[#2563EB]">
-                              {p.evidenceIds.map((id) => `[${id}]`).join(' ')}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1">
+                              {p.evidenceIds.map((id) => (
+                                <EvidenceBadgeButton key={id} evId={id} tone="cobalt" />
+                              ))}
+                            </div>
                           )}
                         </div>
                         <p className="mt-1 font-medium text-[#111318]">{p.hypothesis}</p>
@@ -1654,6 +2152,9 @@ export function AccountIntelligenceStudio({
                     })}
                   </div>
 
+                  {/* Interactive 36-Month Cumulative Net Cashflow & Payback Curve */}
+                  <CumulativeCashflowPaybackChart model={liveBusinessCase} />
+
                   {/* Unit Economics Card */}
                   <div className="exec-card rounded-2xl p-5">
                     <h3 className="text-sm font-semibold text-[#111318]">
@@ -1665,7 +2166,7 @@ export function AccountIntelligenceStudio({
                           Annual Volume
                         </div>
                         <div className="mt-1 font-mono text-base font-bold text-[#111318] tabular-nums">
-                          {liveBusinessCase.unitEconomics.annualVolume.toLocaleString()}
+                          {liveBusinessCase.unitEconomics.annualVolume.toLocaleString('en-US')}
                         </div>
                       </div>
                       <div className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3">
@@ -1739,12 +2240,12 @@ export function AccountIntelligenceStudio({
                         <li key={idx} className="leading-relaxed">
                           • {f.text}{' '}
                           {f.evidenceIds.map((id) => (
-                            <span
+                            <EvidenceBadgeButton
                               key={id}
-                              className="ml-1 rounded bg-[#ECFDF5] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#059669]"
-                            >
-                              [{id}]
-                            </span>
+                              evId={id}
+                              tone="emerald"
+                              className="ml-1"
+                            />
                           ))}
                         </li>
                       ))}
@@ -1814,6 +2315,13 @@ export function AccountIntelligenceStudio({
                         <p className="mt-1.5 leading-relaxed text-[#4B5563]">
                           <strong className="text-[#111318]">Rebuttal:</strong> {obj.rebuttal}
                         </p>
+                        {obj.evidenceIds.length > 0 && (
+                          <div className="mt-2 flex flex-wrap items-center gap-1">
+                            {obj.evidenceIds.map((id) => (
+                              <EvidenceBadgeButton key={id} evId={id} tone="emerald" />
+                            ))}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -1847,6 +2355,14 @@ export function AccountIntelligenceStudio({
                                   <span className="font-mono text-[9.5px] uppercase text-[#6B7280]">
                                     ({dp.status})
                                   </span>
+                                  {dp.evidenceIds.map((id) => (
+                                    <EvidenceBadgeButton
+                                      key={id}
+                                      evId={id}
+                                      tone="cobalt"
+                                      className="ml-1"
+                                    />
+                                  ))}
                                 </li>
                               ))}
                             </ul>

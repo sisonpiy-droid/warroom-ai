@@ -96,10 +96,10 @@ export function BusinessImpactCard() {
               SDR Time Reclaimed
             </div>
             <div className="mt-2 font-mono text-2xl font-bold text-[#111318] tabular-nums">
-              {hoursSavedPerMonth.toLocaleString()} hrs/mo
+              {hoursSavedPerMonth.toLocaleString('en-US')} hrs/mo
             </div>
             <p className="mt-1 text-[11px] text-[#4B5563]">
-              ≈ ${Math.round(annualLaborSavedUsd / 1000).toLocaleString()}K/yr in research capacity recovered.
+              ≈ ${Math.round(annualLaborSavedUsd / 1000).toLocaleString('en-US')}K/yr in research capacity recovered.
             </p>
           </div>
 

@@ -350,7 +350,7 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
                     fontFamily="var(--font-jetbrains-mono), monospace"
                   >
                     {tel
-                      ? `${tel.latencyMs}ms · ${(tel.tokensIn + tel.tokensOut).toLocaleString()}t`
+                      ? `${tel.latencyMs}ms · ${(tel.tokensIn + tel.tokensOut).toLocaleString('en-US')}t`
                       : '—'}
                   </text>
                 </g>
@@ -374,7 +374,7 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
             <div className="flex items-center gap-3 font-mono text-[11px] text-[#4B5563] tabular-nums">
               <span>{otelSpans.length} spans</span>
               <span>{result.metrics.totalLatencyMs}ms total</span>
-              <span>{totalTokens.toLocaleString()} tok</span>
+              <span>{totalTokens.toLocaleString('en-US')} tok</span>
               <span className="font-semibold text-[#111318]">
                 ${result.metrics.totalCostUsd.toFixed(4)}
               </span>
@@ -477,7 +477,7 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
                   <div className="rounded-lg border border-[#ECEAE3] bg-[#F7F6F2] px-2.5 py-2">
                     <div className="text-[9.5px] uppercase text-[#6B7280]">Tokens</div>
                     <div className="mt-0.5 font-semibold text-[#111318]">
-                      {(selectedNode.tokensIn + selectedNode.tokensOut).toLocaleString()}
+                      {(selectedNode.tokensIn + selectedNode.tokensOut).toLocaleString('en-US')}
                     </div>
                   </div>
                   <div className="rounded-lg border border-[#ECEAE3] bg-[#F7F6F2] px-2.5 py-2">
@@ -512,7 +512,7 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
                       <div className="flex items-center justify-between text-[11.5px]">
                         <span className="font-medium text-[#111318]">{n.agent}</span>
                         <span className="font-mono text-[#6B7280] tabular-nums">
-                          {pct}% · {(n.tokensIn + n.tokensOut).toLocaleString()}t · ${n.costUsd.toFixed(4)}
+                          {pct}% · {(n.tokensIn + n.tokensOut).toLocaleString('en-US')}t · ${n.costUsd.toFixed(4)}
                         </span>
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-[#ECEAE3]">

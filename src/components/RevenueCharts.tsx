@@ -6,14 +6,15 @@ import type { BuyingPersona, RoiModel, RunResult } from '@/lib/agent/types';
 import { runChartEntrance } from '@/lib/gsap';
 
 function formatCompactUsd(amount: number): string {
+  const sign = amount < 0 ? '-' : '';
   const abs = Math.abs(amount);
   if (abs >= 1_000_000) {
-    return `$${(amount / 1_000_000).toFixed(2)}M`;
+    return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
   }
   if (abs >= 1_000) {
-    return `$${Math.round(amount / 1_000)}K`;
+    return `${sign}$${Math.round(abs / 1_000).toLocaleString('en-US')}K`;
   }
-  return formatUsd(amount);
+  return `${sign}${formatUsd(abs)}`;
 }
 
 /* -------------------------------------------------------------------------- */

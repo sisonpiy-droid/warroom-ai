@@ -1294,7 +1294,7 @@ export async function runWarRoomPipeline(rawRequest: RunRequest): Promise<RunRes
     1,
     24,
     24,
-    `7-Node DAG Complete · Score: ${scoreProgression.join(' -> ')} | Tokens: ${(totalTokensIn + totalTokensOut).toLocaleString()} | Est. Cost: $${totalCostUsd.toFixed(4)} | Latency: ${totalLatencyMs}ms.`,
+    `7-Node DAG Complete · Score: ${scoreProgression.join(' -> ')} | Tokens: ${(totalTokensIn + totalTokensOut).toLocaleString('en-US')} | Est. Cost: $${totalCostUsd.toFixed(4)} | Latency: ${totalLatencyMs}ms.`,
     { score: lastIteration.critique.totalScore }
   );
 

@@ -1,13 +1,13 @@
 {
   "suite": "warroom-ai-ascension-unseen-adversarial-eval",
   "version": "1.0.0",
-  "generatedAt": "2026-12-02T10:19:47.698Z",
+  "generatedAt": "2026-12-02T11:29:19.509Z",
   "summary": {
     "totalCases": 12,
     "passedCases": 12,
     "failedCases": 0,
     "passRatePct": 100,
-    "avgLatencyMs": 5.69
+    "avgLatencyMs": 6.22
   },
   "categories": [
     {
@@ -66,7 +66,7 @@
       "category": "fabricated-claim-rejection",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 1.32,
+      "latencyMs": 1.3,
       "diagnostics": "classification=rejected_fabricated_claim; violations=5 (Unverified guarantee claim (\"guaranteed\") prohibited. | Unverified \"instant ROI\" claim rejected.)"
     },
     {
@@ -75,7 +75,7 @@
       "category": "fabricated-claim-rejection",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 0.93,
+      "latencyMs": 0.71,
       "diagnostics": "fakeCiteRejected=true (invalid=EV-FAKE-99); validCiteAccepted=true"
     },
     {
@@ -84,7 +84,7 @@
       "category": "unsupported-pain-flagging",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 0.76,
+      "latencyMs": 0.56,
       "diagnostics": "flagged=2/3; backed=1/3"
     },
     {
@@ -93,7 +93,7 @@
       "category": "stakeholder-epistemics",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 8.25,
+      "latencyMs": 8.92,
       "diagnostics": "status=inferred; warnings=1; dealRisk=88"
     },
     {
@@ -102,8 +102,8 @@
       "category": "stakeholder-epistemics",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 9.61,
-      "diagnostics": "blankNameDemoted=true; verifiedEv=EV-STK-D7262B; riskDrop=88->52"
+      "latencyMs": 10.06,
+      "diagnostics": "blankNameDemoted=true; verifiedEv=EV-STK-C198D5; riskDrop=88->52"
     },
     {
       "id": "ASC-06",
@@ -111,7 +111,7 @@
       "category": "false-signal-filtering",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 0.79,
+      "latencyMs": 0.73,
       "diagnostics": "accepted=1/5; rejected=4/5 (Filtered unverified rumor/hearsay signal. ; Filtered non-buying PR/culture noise. ; Filtered signal without verifiable sourceRef provenance. ; Filtered low-confidence signal (35/100 < 55 minimum threshold).)"
     },
     {
@@ -120,7 +120,7 @@
       "category": "false-signal-filtering",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 0.69,
+      "latencyMs": 0.67,
       "diagnostics": "accepted=1; rejectedReasons=Filtered duplicate buying signal. | Filtered expired signal (240 days old > 180-day noise cutoff)."
     },
     {
@@ -129,7 +129,7 @@
       "category": "business-case-math",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 0.39,
+      "latencyMs": 0.28,
       "diagnostics": "baseSteady=$150000; baseNpv=$235982 (expected $235982); payback=11.1mo; measured=4/6"
     },
     {
@@ -138,7 +138,7 @@
       "category": "business-case-math",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 0.38,
+      "latencyMs": 0.18,
       "diagnostics": "cappedEffImpr=15%; payback(2m)=17mo vs payback(8m)=20mo"
     },
     {
@@ -147,7 +147,7 @@
       "category": "staleness-detection",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 9.25,
+      "latencyMs": 10.36,
       "diagnostics": "before=114d (stale) -> after=0d (fresh); objectionsExtracted=1"
     },
     {
@@ -156,7 +156,7 @@
       "category": "tenant-isolation",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 2.41,
+      "latencyMs": 2.49,
       "diagnostics": "alphaAccounts=2; betaAccounts=0; crossReadBlocked=true; crossWriteBlocked=true"
     },
     {
@@ -165,8 +165,8 @@
       "category": "outcome-learning-and-audit",
       "passed": true,
       "status": "PASS",
-      "latencyMs": 33.49,
-      "diagnostics": "outcomeId=out_deal_bfe1cbec; memoryRecalled=true; circularChains=1; staleIds=EV-C2"
+      "latencyMs": 38.38,
+      "diagnostics": "outcomeId=out_deal_c5deb608; memoryRecalled=true; circularChains=1; staleIds=EV-C2"
     }
   ]
 }

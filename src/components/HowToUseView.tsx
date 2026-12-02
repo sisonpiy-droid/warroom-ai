@@ -214,7 +214,7 @@ export function HowToUseView({
       runNumericCounter(
         kpiSavingsRef.current,
         latestResult ? latestResult.strategist.roi.annualSavingsUsd : PREVIEW_ROI.annualSavingsUsd,
-        (v) => (v >= 1_000_000 ? `$${(v / 1_000_000).toFixed(2)}M` : `$${Math.round(v / 1000).toLocaleString()}K`),
+        (v) => (v >= 1_000_000 ? `$${(v / 1_000_000).toFixed(2)}M` : `$${Math.round(v / 1000).toLocaleString('en-US')}K`),
         0.95
       )
     );
