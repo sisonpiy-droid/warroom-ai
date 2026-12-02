@@ -1,84 +1,52 @@
-# WarRoom AI V2 — 7-Node Parallel Multi-Agent B2B Revenue & Red-Team Critic Engine
+# WarRoom AI — Project Ascension Autonomous B2B AI SaaS
 
-> **Zero-fluff, citation-grounded B2B account intelligence, ROI quantification, and multi-channel outbound generation — powered by a 7-node parallel + branching multi-agent DAG with sentence-level claim quarantine and effortless 1-click executive UX.**
+**Live Production Deployment:** https://warroom-ai-lemon.vercel.app  
+**Repository:** https://github.com/sisonpiy-droid/warroom-ai  
+**Portfolio Priority Allocation:** 10% (Continuous Account Intelligence & Strategic Revenue Workflows)  
+**Last Verified:** 2026-12-02
 
-## The Problem
-Most "AI SDR" and account-research demos make a single LLM call and spit out generic buzzword soup (*"game-changer"*, *"seamless integration"*, fabricated ROI stats, hallucinated triggers). Buyers ignore it immediately, and revenue leaders cannot trust unverified claims in executive outreach.
+## Overview
+A continuously operating B2B account intelligence and strategic revenue workflow platform that builds persistent Account Digital Twins, verifies buying signals, maps stakeholders with strict verified-vs-inferred provenance, models editable customer business cases without fabricating ROI, and prepares grounded executive meeting briefs, battlecards, and objection rebuttals.
 
-**WarRoom AI V2** replaces one-shot generation with a **7-node parallel + branching multi-agent DAG** (`Orchestrator -> 4-Tool Parallel Scout -> [Strategist || ROI Quantifier] -> 4-Artifact Writer ⇄ Sentence-Level Red-Team Critic -> CRM Exporter`) paired with a **Progressive Disclosure UX**: a calm, 1-click Executive Summary upfront and deep interactive DAG/telemetry inspection on demand.
+## Verified Engineering Status (2026-12-02)
+- **Unit & Security Test Suite:** 26/26 PASS (test/agent.test.mjs + test/ascension-platform.test.mjs)
+- **Core Ablation Benchmark (`npm run eval`):** 24/24 (100%) — Single-Shot 7.1% grounding (100% leakage) -> 1-Retry 86.4% -> WarRoom V3 DAG 99.7% grounding, 0% leakage, +73.7 pts lift
+- **Unseen Adversarial Evaluation (`npm run eval:ascension`):** 12/12 (100%) | Avg case latency: 5.69ms
+- **Database Migrations (`npm run db:migrate`):** `db/migrations/0001_ascension_core.sql` verified (PostgreSQL 15+ when `DATABASE_URL` is set; atomic durable local JSON-WAL fallback otherwise).
+- **API Endpoints Implemented:** 17 server-side App Router endpoints.
 
----
-
-## 7-Node Parallel + Branching Multi-Agent DAG
-
-1. **Orchestrator & Account Memory (`src/lib/agent/engine.ts`)**:
-   - Validates inputs (`dealSizeAcvUsd`, guardrails, thresholds) and checks Account Memory (server domain cache + client session recall hint) to surface an **Account Memory Recalled** badge on repeat accounts.
-2. **Parallel 4-Tool Scout Agent (`src/lib/agent/tools.ts`)**:
-   - Executes **4 concurrent tools via `Promise.all`**: `live_web_fetch` (SSRF-guarded, 3.5s timeout), `hiring_signal_scanner`, `tech_stack_detector`, and `funding_news_monitor`.
-   - Captures individual tool latencies, token estimates, `$0.00xx` cost telemetry, and raw payloads while emitting a verified Evidence Registry (`[E1]`..`[E6]`).
-3. **Parallel Branch A · Strategist Agent (Buying Committee Matrix)**:
-   - Maps a 3-persona **Power/Interest 2×2 Matrix** (*Champion*, *Economic Buyer*, *Technical Blocker*) with multi-branch **Objection Trees** and GTM hypotheses.
-4. **Parallel Branch B · ROI & Business-Case Quantifier**:
-   - Derives ACV-scaled annual savings, 3-year net value, ROI multiple, payback months, and **Monthly/Quarterly Cost of Inaction** grounded directly in Scout signals.
-5. **Multi-Channel Grounded Writer Agent**:
-   - Generates **4 coordinated artifacts**: **Day-1 Cold Email**, **Day-3 LinkedIn DM**, **Day-7 Executive Memo**, and **1-Page Competitive Battlecard** — every claim tied to `[E#]` citations.
-6. **Red-Team Critic & Sentence-Level Claim Audit Gate (`src/lib/agent/critic.ts`)**:
-   - Scores every draft on a **5-dimension 0–100 rubric** (`Evidence Grounding`, `Specificity vs Fluff`, `Persona Fit`, `Unverified Claim Penalty`, `CTA Clarity`).
-   - Runs a **Sentence-Level Claim-to-Evidence Audit Matrix** (`VERIFIED` / `UNGROUNDED` / `BUZZWORD`) and **Quarantined Claims Remediation Log** across the bounded `V1 -> V2 -> V3` retry loop with a hard zero-hallucination gate.
-7. **CRM & Sequence Exporter (`src/lib/agent/exporter.ts`)**:
-   - Compiles production-ready **HubSpot v3 Deal Payload JSON**, **RFC-4180 Outreach Sequence CSV** (Day 1 / Day 3 / Day 7), and an **Executive Markdown Brief**.
-
-See [`docs/architecture.html`](docs/architecture.html) (or the in-app **Architecture** tab) for the dark-themed V2 SVG system diagram.
-
----
-
-## Effortless Progressive Disclosure UX
-
-- **1-Click Hero Launchpad**: Pick one of 4 startup presets (or click **Custom Target**) and hit **Launch Autonomous WarRoom**. Advanced controls (Critic Gate slider, Max Retries, Deal Size ACV, Red-Team Inject `[E99]`) live cleanly inside a collapsible **Engine Controls** drawer.
-- **Interactive Live Multi-Agent DAG SVG**: ~2.5s animated streaming playback (`Skip` / `Replay`), pulsing rose/amber retry arc when Critic rejects V1, and **click-any-node** inspection drawer showing raw JSON payloads, parallel tool telemetry, and latency/token/cost waterfall.
-- **Executive Summary vs Deep Telemetry Toggle**: Non-technical reviewers get ROI, Payback, Critic Lift, and 4 grounded outreach artifacts in 5 seconds; technical reviewers can switch to Deep Telemetry for the Claim Audit Matrix, Power/Interest 2×2 Matrix, Objection Trees, Token Waterfall, CRM Exports, and **Side-by-Side A/B Run Comparison**.
-
----
-
-## Real V2 Benchmark & Red-Team Eval Metrics
-
-Generated directly by running `npm run eval` (`eval/run-eval.mjs` -> `src/data/eval-results.json` & `docs/EVALUATION_REPORT.md`):
-
-| Metric | Measured V2 Result |
-| :--- | :--- |
-| **Total Benchmark Cases** | **24** (4 presets, 4 custom accounts, 4 adversarial hallucinations, 3 fluff traps, 2 missing-evidence, 3 boundary/SSRF, 4 V2 multi-agent) |
-| **Overall Pass Rate** | **100.0%** (24/24) |
-| **Adversarial Hallucination Catch Rate** | **100.0%** (5/5 caught in V1 & eliminated by Final) |
-| **Avg Retry Convergence** | **2.18 iterations** (bounded max 3) |
-| **Avg Critic Score Lift (V1 -> Final)** | **+73.7 pts** |
-| **Avg Deterministic Pipeline Latency** | **5.7 ms** |
-
----
-
-## Dual-Mode Execution Engine
-
-- **Hybrid Deterministic Mode (Default — Zero Keys, Zero DB)**: Runs the full executable 7-node TypeScript DAG on any company/URL/pitch with real Red-Team Critic scoring, sentence-level claim quarantine, `$0.00xx` cost estimation, and V1→Final diffs. Ideal for instant zero-cold-start Vercel demos.
-- **Live LLM Mode (BYOK or Env Vars)**: Set `GEMINI_API_KEY` or `OPENAI_API_KEY` in `.env.local` (or enter a session-only key in the **BYOK API Key** modal) to run live **Gemini 2.0 Flash** or **OpenAI `gpt-4o-mini`** calls, still guarded by the deterministic Red-Team Critic and automatic fallback on any upstream error (`401`/`429`/`5xx`/timeout).
-
----
-
-## Local Setup & Verification
-
+## Quickstart
 ```bash
 npm install
-npm test        # 14 unit & integration tests via node --test
-npm run eval    # Runs 24-case V2 benchmark -> src/data/eval-results.json + docs/EVALUATION_REPORT.md
-npm run build   # Production Next.js 15 TypeScript + bundle verification
-npm run dev     # Launch Mission Control at http://localhost:3000
+npm run db:migrate        # Applies PostgreSQL migrations if DATABASE_URL set
+npm test                  # Runs full unit, RBAC, tenant-isolation & domain tests
+npm run eval              # Runs reproducible 3-arm ablation benchmark
+npm run eval:ascension    # Runs independent unseen adversarial evaluation suite
+npm run build             # Production Next.js 15 build
+npm run dev               # Local development server on http://localhost:3000
 ```
 
-### API Endpoints
-- `POST /api/run` — Runs the 7-node WarRoom V2 DAG. Accepts optional `dealSizeAcvUsd`, `priorMemoryHint`, and BYOK headers (`x-llm-provider`, `x-llm-api-key`, `x-llm-model`).
-- `GET /api/health` — Returns service status (`v2.0.0`, 7 DAG nodes) and active default engine mode.
+## Architecture Snapshot
+```mermaid
+flowchart LR
+  UI["Next.js 15 Workspace + AscensionPlatformDock (Exec / Ops / Adv)"] --> API["App Router API Layer (17 Routes)"]
+  API --> Auth["HMAC HttpOnly Auth + RBAC + Restricted Rooms"]
+  API --> CP["Agent Control Plane (Bounded Loops A-G, Pause/Approve/DLQ)"]
+  API --> Domain["WarRoom AI Domain Engines (Deterministic Math + Specialist Agents)"]
+  CP --> Mem["4-Layer Org Memory + Hybrid TF-IDF Entity Graph"]
+  Domain --> Ev["Evidence & Provenance Ledger (9 Epistemic Classes)"]
+  Mem --> Store["Dual-Mode Store: PostgreSQL (DATABASE_URL) / Atomic JSON-WAL"]
+  Ev --> Store
+```
 
----
+## Capability Matrix
+| Feature | Business Problem | Impl Status | Backend | Frontend | Integration | Agent Workflow | Test Status | Dependencies | Known Limitations |
+|---|---|---|---|---|---|---|---|---|---|
+| Persistent Account Digital Twin & Stakeholder Gating | Maintain longitudinal account memory and never present inferred contacts as verified | Implemented | GET/POST/PATCH /api/accounts | AccountIntelligenceStudio | Persisted per org + Evidence Ledger | Loop A + Loop G | Unit + ASC-04/05/10 PASS | None | Live LinkedIn enrichment requires licensed provider credentials |
+| Editable Deterministic Customer Business Case Engine | Build CFO-credible ROI cases separating customer-measured inputs from seller hypotheses | Implemented | POST/PATCH /api/accounts | AccountIntelligenceStudio (Business Case tab) | Pure TypeScript Conservative/Base/Upside NPV & Payback | ModelGateway deterministic_math | Unit + ASC-01/08/09 PASS | None | Multi-year tax/depreciation modeling outside scope |
+| Buying-Signal Filter, Battlecards & Meeting Prep | Strip PR fluff/rumors and prepare evidence-backed discovery & objection handling | Implemented | POST /api/run & /api/accounts | Workspace + AccountIntelligenceStudio | SSRF live web scrape + meeting notes ingestion | Loop B (Critic Convergence) | Unit #1-19 + ASC-02/03/06/07 PASS | None | Live CRM writeback (Salesforce/HubSpot OAuth) requires customer keys; JSON/CSV export ready |
+| Multi-Tenant Auth, RBAC, Control Plane & Assistant | Enforce org separation, durable workflows, and outcome learning Loop E | Implemented | /api/{auth,org,control-plane,memory,evidence,assistant} | AscensionPlatformDock | HttpOnly HMAC cookies + PostgreSQL schema | Loops A–G | Unit + ASC-11/12 PASS | Set DATABASE_URL & AUTH_SECRET in prod | SSO/SAML not yet wired |
 
-## Tech Stack
-- **Framework**: Next.js 15 (App Router) + React 19 + TypeScript (strict)
-- **Styling**: Tailwind CSS v3 + `lucide-react` + JetBrains Mono / Inter
-- **Deployment**: Zero external database, Vercel serverless ready
+
+## Documentation Index (`docs/`)
+See [`docs/PRODUCT_VISION.md`](docs/PRODUCT_VISION.md), [`docs/COMPETITIVE_RESEARCH.md`](docs/COMPETITIVE_RESEARCH.md), [`docs/CURRENT_STATE_AUDIT.md`](docs/CURRENT_STATE_AUDIT.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/AGENT_ARCHITECTURE.md`](docs/AGENT_ARCHITECTURE.md), [`docs/AGENTIC_LOOPS.md`](docs/AGENTIC_LOOPS.md), [`docs/MEMORY_ARCHITECTURE.md`](docs/MEMORY_ARCHITECTURE.md), [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md), [`docs/SECURITY.md`](docs/SECURITY.md), [`docs/EVALUATION_REPORT.md`](docs/EVALUATION_REPORT.md), and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).

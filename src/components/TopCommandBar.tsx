@@ -3,6 +3,7 @@
 import {
   Archive,
   BookOpen,
+  Building2,
   Command,
   Download,
   FlaskConical,
@@ -45,6 +46,7 @@ const NAV_ITEMS: Array<{
 }> = [
   { id: 'guide', label: 'How to Use', shortLabel: 'How to Use', icon: BookOpen },
   { id: 'workspace', label: 'Workspace', shortLabel: 'Workspace', icon: Layers },
+  { id: 'accounts', label: 'Account Twins & Business Case', shortLabel: 'Account Twins', icon: Building2 },
   { id: 'batch', label: 'Batch Queue', shortLabel: 'Batch', icon: ListChecks },
   { id: 'dossiers', label: 'Dossiers', shortLabel: 'Dossiers', icon: Archive },
   { id: 'policies', label: 'Policies', shortLabel: 'Policies', icon: SlidersHorizontal },
@@ -150,13 +152,13 @@ export function TopCommandBar({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectView(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-medium transition whitespace-nowrap ${
                     isActive
                       ? 'bg-[#2563EB] text-white shadow-sm'
                       : 'text-[#4B5563] hover:bg-white hover:text-[#111318]'
                   }`}
                 >
-                  <span>{item.label}</span>
+                  <span>{item.shortLabel}</span>
                   {badge !== null && (
                     <span
                       className={`rounded-full px-1.5 py-0.5 font-mono text-[9.5px] leading-none tabular-nums ${

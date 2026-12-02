@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AccountIntelligenceStudio } from '@/components/AccountIntelligenceStudio';
 import type { AppView } from '@/components/AppSidebar';
 import { BatchQueueView } from '@/components/BatchQueueView';
 import {
@@ -10,6 +11,10 @@ import {
 } from '@/components/CommandPalette';
 import { HowToUseView } from '@/components/HowToUseView';
 import { IntegrationsView } from '@/components/IntegrationsView';
+import {
+  AscensionPlatformDock,
+  type PlatformTheme,
+} from '@/components/platform/AscensionPlatformDock';
 import { PoliciesPromptsView } from '@/components/PoliciesPromptsView';
 import { ResearchEvalsView } from '@/components/ResearchEvalsView';
 import { SavedDossiersView } from '@/components/SavedDossiersView';
@@ -22,6 +27,7 @@ import {
   type WorkspaceSubView,
 } from '@/components/WorkspaceView';
 import { DEFAULT_MODELS } from '@/lib/agent/llm';
+import type { UxLayer } from '@/lib/platform/types';
 import type {
   BatchAccountRow,
   CriticPolicyConfig,
@@ -81,6 +87,18 @@ function downloadFile(filename: string, content: string, mime: string) {
   URL.revokeObjectURL(url);
 }
 
+const WARROOM_PLATFORM_THEME: PlatformTheme = {
+  mode: 'light',
+  accentBg: 'bg-[#2563EB]',
+  accentText: 'text-white',
+  accentBorder: 'border-[#2563EB]',
+  panelBg: 'bg-[#FFFFFF]/95',
+  cardBg: 'bg-[#FAF9F6]',
+  borderColor: 'border-[#E5E3DC]',
+  primaryText: 'text-[#111318]',
+  mutedText: 'text-[#6B7280]',
+};
+
 const DEFAULT_BATCH_ROWS: BatchAccountRow[] = [
   {
     id: 'row-stripe',
@@ -110,6 +128,13 @@ const DEFAULT_BATCH_ROWS: BatchAccountRow[] = [
 
 export default function WarRoomV3App() {
   const [activeView, setActiveView] = useState<AppView>('guide');
+  const [uxLayer, setUxLayer] = useState<UxLayer>('executive');
+  const [activeOrgId, setActiveOrgId] = useState<string>('default');
+  const [activeAccountCtx, setActiveAccountCtx] = useState<{
+    id?: string;
+    name?: string;
+    summary?: string;
+  }>({});
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [settingsInitialSection, setSettingsInitialSection] = useState<'models' | 'seller'>(
@@ -579,7 +604,7 @@ export default function WarRoomV3App() {
         onOpenModels={handleOpenModelSettings}
       />
 
-      <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 sm:px-6 lg:py-8">
+      <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 pb-24 sm:px-6 lg:py-8 lg:pb-24">
         {activeView === 'guide' && (
           <HowToUseView
             sellerProfile={sellerProfile}
@@ -607,6 +632,15 @@ export default function WarRoomV3App() {
             sellerProfile={sellerProfile}
             onChangeOutreachTone={handleQuickToneChange}
             onCustomizeBusiness={handleOpenSellerSetup}
+          />
+        )}
+
+        {activeView === 'accounts' && (
+          <AccountIntelligenceStudio
+            key={activeOrgId}
+            uxLayer={uxLayer}
+            activeDossier={activeResult}
+            onActiveAccountChange={setActiveAccountCtx}
           />
         )}
 
@@ -717,6 +751,32 @@ export default function WarRoomV3App() {
         onExportMarkdown={handleExportMarkdown}
         onOpenModels={handleOpenModelSettings}
         onOpenSellerSetup={handleOpenSellerSetup}
+      />
+
+      <AscensionPlatformDock
+        appName="WarRoom AI"
+        theme={WARROOM_PLATFORM_THEME}
+        activeEntityId={
+          activeView === 'accounts' && activeAccountCtx.id
+            ? activeAccountCtx.id
+            : activeResult?.scout.domain
+        }
+        activeEntityName={
+          activeView === 'accounts' && activeAccountCtx.name
+            ? activeAccountCtx.name
+            : activeResult?.input.companyName
+        }
+        activeView={activeView}
+        contextSummary={
+          activeView === 'accounts' && activeAccountCtx.summary
+            ? activeAccountCtx.summary
+            : activeResult
+              ? `${activeResult.input.companyName} (${activeResult.scout.domain}) · Critic ${activeResult.finalCritique.totalScore}/100 · Target ACV $${activeResult.input.dealSizeAcvUsd.toLocaleString()}`
+              : undefined
+        }
+        uxLayer={uxLayer}
+        onUxLayerChange={setUxLayer}
+        onPrincipalChange={(p) => setActiveOrgId(p.orgId)}
       />
     </div>
   );

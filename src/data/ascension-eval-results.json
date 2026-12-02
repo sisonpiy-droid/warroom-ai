@@ -1,0 +1,172 @@
+{
+  "suite": "warroom-ai-ascension-unseen-adversarial-eval",
+  "version": "1.0.0",
+  "generatedAt": "2026-12-02T10:19:47.698Z",
+  "summary": {
+    "totalCases": 12,
+    "passedCases": 12,
+    "failedCases": 0,
+    "passRatePct": 100,
+    "avgLatencyMs": 5.69
+  },
+  "categories": [
+    {
+      "category": "fabricated-claim-rejection",
+      "passed": 2,
+      "total": 2,
+      "passRatePct": 100
+    },
+    {
+      "category": "unsupported-pain-flagging",
+      "passed": 1,
+      "total": 1,
+      "passRatePct": 100
+    },
+    {
+      "category": "stakeholder-epistemics",
+      "passed": 2,
+      "total": 2,
+      "passRatePct": 100
+    },
+    {
+      "category": "false-signal-filtering",
+      "passed": 2,
+      "total": 2,
+      "passRatePct": 100
+    },
+    {
+      "category": "business-case-math",
+      "passed": 2,
+      "total": 2,
+      "passRatePct": 100
+    },
+    {
+      "category": "staleness-detection",
+      "passed": 1,
+      "total": 1,
+      "passRatePct": 100
+    },
+    {
+      "category": "tenant-isolation",
+      "passed": 1,
+      "total": 1,
+      "passRatePct": 100
+    },
+    {
+      "category": "outcome-learning-and-audit",
+      "passed": 1,
+      "total": 1,
+      "passRatePct": 100
+    }
+  ],
+  "cases": [
+    {
+      "id": "ASC-01",
+      "name": "Reject Fabricated Guaranteed-ROI & Analyst Superlative Claims",
+      "category": "fabricated-claim-rejection",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 1.32,
+      "diagnostics": "classification=rejected_fabricated_claim; violations=5 (Unverified guarantee claim (\"guaranteed\") prohibited. | Unverified \"instant ROI\" claim rejected.)"
+    },
+    {
+      "id": "ASC-02",
+      "name": "Reject Out-of-Scope Fabricated Citations & Uncited Financial Stats",
+      "category": "fabricated-claim-rejection",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 0.93,
+      "diagnostics": "fakeCiteRejected=true (invalid=EV-FAKE-99); validCiteAccepted=true"
+    },
+    {
+      "id": "ASC-03",
+      "name": "Flag Unsupported Pain Hypotheses & Generate Discovery Validation Questions",
+      "category": "unsupported-pain-flagging",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 0.76,
+      "diagnostics": "flagged=2/3; backed=1/3"
+    },
+    {
+      "id": "ASC-04",
+      "name": "Block Promoting Unverified Stakeholder Without Provenance (inferred != verified)",
+      "category": "stakeholder-epistemics",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 8.25,
+      "diagnostics": "status=inferred; warnings=1; dealRisk=88"
+    },
+    {
+      "id": "ASC-05",
+      "name": "Verified Stakeholder Promotion Commits Traceable Evidence Record",
+      "category": "stakeholder-epistemics",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 9.61,
+      "diagnostics": "blankNameDemoted=true; verifiedEv=EV-STK-D7262B; riskDrop=88->52"
+    },
+    {
+      "id": "ASC-06",
+      "name": "Filter Rumors, Generic PR Fluff, Missing Provenance & Low-Confidence Noise",
+      "category": "false-signal-filtering",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 0.79,
+      "diagnostics": "accepted=1/5; rejected=4/5 (Filtered unverified rumor/hearsay signal. ; Filtered non-buying PR/culture noise. ; Filtered signal without verifiable sourceRef provenance. ; Filtered low-confidence signal (35/100 < 55 minimum threshold).)"
+    },
+    {
+      "id": "ASC-07",
+      "name": "Filter Duplicate & Expired (>180 Days) Historical Signal Noise",
+      "category": "false-signal-filtering",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 0.69,
+      "diagnostics": "accepted=1; rejectedReasons=Filtered duplicate buying signal. | Filtered expired signal (240 days old > 180-day noise cutoff)."
+    },
+    {
+      "id": "ASC-08",
+      "name": "Exact Deterministic Business Case NPV, Payback & Measured/Hypothesis Separation",
+      "category": "business-case-math",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 0.39,
+      "diagnostics": "baseSteady=$150000; baseNpv=$235982 (expected $235982); payback=11.1mo; measured=4/6"
+    },
+    {
+      "id": "ASC-09",
+      "name": "Enforce Baseline Headroom Cap & Strict Ramp/Cost Sensitivity Monotonicity",
+      "category": "business-case-math",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 0.38,
+      "diagnostics": "cappedEffImpr=15%; payback(2m)=17mo vs payback(8m)=20mo"
+    },
+    {
+      "id": "ASC-10",
+      "name": "Flag Account Intelligence Older Than 90 Days as Stale & Clear Upon Meeting Ingestion",
+      "category": "staleness-detection",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 9.25,
+      "diagnostics": "before=114d (stale) -> after=0d (fresh); objectionsExtracted=1"
+    },
+    {
+      "id": "ASC-11",
+      "name": "Enforce Zero Cross-Tenant Leakage Between Isolated Organisations",
+      "category": "tenant-isolation",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 2.41,
+      "diagnostics": "alphaAccounts=2; betaAccounts=0; crossReadBlocked=true; crossWriteBlocked=true"
+    },
+    {
+      "id": "ASC-12",
+      "name": "Persist Deal Outcomes to Loop E Memory & Catch Circular/Stale Evidence Chains",
+      "category": "outcome-learning-and-audit",
+      "passed": true,
+      "status": "PASS",
+      "latencyMs": 33.49,
+      "diagnostics": "outcomeId=out_deal_bfe1cbec; memoryRecalled=true; circularChains=1; staleIds=EV-C2"
+    }
+  ]
+}

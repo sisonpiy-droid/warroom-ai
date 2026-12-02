@@ -205,16 +205,16 @@ export function HowToUseView({
       })
     );
     cleanups.push(
-      runNumericCounter(kpiGroundingRef.current, 100, (v) => `${Math.round(v)}%`, 0.9)
+      runNumericCounter(kpiGroundingRef.current, 99.7, (v) => `${v.toFixed(1)}%`, 0.9)
     );
     cleanups.push(
-      runNumericCounter(kpiLiftRef.current, 77, (v) => `+${Math.round(v)} pts`, 0.9)
+      runNumericCounter(kpiLiftRef.current, 74, (v) => `+${Math.round(v)} pts`, 0.9)
     );
     cleanups.push(
       runNumericCounter(
         kpiSavingsRef.current,
         latestResult ? latestResult.strategist.roi.annualSavingsUsd : PREVIEW_ROI.annualSavingsUsd,
-        (v) => `$${Math.round(v / 1000).toLocaleString()}K`,
+        (v) => (v >= 1_000_000 ? `$${(v / 1_000_000).toFixed(2)}M` : `$${Math.round(v / 1000).toLocaleString()}K`),
         0.95
       )
     );

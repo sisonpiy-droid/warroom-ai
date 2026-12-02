@@ -415,18 +415,18 @@ export function CriticConvergenceAndGroundingCard({
               strokeDasharray="4,3"
             />
             <rect
-              x={w - padR - 54}
-              y={thresholdY - 14}
+              x={padL + 4}
+              y={thresholdY - 16}
               width="54"
               height="13"
               rx="3"
               fill="#FFF7ED"
               stroke="#EA580C"
-              strokeOpacity="0.3"
+              strokeOpacity="0.35"
             />
             <text
-              x={w - padR - 27}
-              y={thresholdY - 5}
+              x={padL + 31}
+              y={thresholdY - 7}
               fill="#EA580C"
               fontSize="8"
               fontWeight="600"

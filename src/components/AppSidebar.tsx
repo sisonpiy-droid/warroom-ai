@@ -3,6 +3,7 @@
 import {
   Archive,
   BookOpen,
+  Building2,
   ChevronLeft,
   ChevronRight,
   Cpu,
@@ -20,6 +21,7 @@ import type { LlmProvider } from '@/lib/agent/types';
 export type AppView =
   | 'guide'
   | 'workspace'
+  | 'accounts'
   | 'batch'
   | 'dossiers'
   | 'policies'
@@ -48,6 +50,12 @@ export const VIEW_META: Record<
     description: 'Research any live company URL and generate Critic-verified outreach & ROI.',
     section: 'Operations',
     shortcut: 'G W',
+  },
+  accounts: {
+    label: 'Account Twins & Business Case',
+    description: 'Persistent account digital twins, verified stakeholder graph, editable CFO ROI & meeting prep.',
+    section: 'Operations',
+    shortcut: 'G T',
   },
   batch: {
     label: 'Batch Queue',
@@ -121,6 +129,7 @@ const NAV_GROUPS: Array<{
     title: 'Revenue Intelligence',
     items: [
       { id: 'workspace', label: 'Workspace', icon: Layers },
+      { id: 'accounts', label: 'Account Twins & Business Case', icon: Building2 },
       { id: 'batch', label: 'Batch Queue', icon: ListChecks },
       { id: 'dossiers', label: 'Saved Dossiers', icon: Archive },
     ],

@@ -113,6 +113,7 @@ export function CommandPalette({
     const navItems: PaletteItem[] = [
       { id: 'nav-guide', group: 'Navigation', label: 'How to Use', meta: '5-step walkthrough & capability guide', icon: BookOpen, onSelect: () => onSelectView('guide') },
       { id: 'nav-workspace', group: 'Navigation', label: 'Workspace', meta: 'Single-account intelligence & DAG', icon: Layers, onSelect: () => onSelectView('workspace') },
+      { id: 'nav-accounts', group: 'Navigation', label: 'Account Twins & Business Case', meta: 'Persistent stakeholder map, CFO ROI & meeting prep', icon: Building2, onSelect: () => onSelectView('accounts') },
       { id: 'nav-batch', group: 'Navigation', label: 'Batch Queue', meta: 'CSV multi-account prospecting queue', icon: ListChecks, onSelect: () => onSelectView('batch') },
       { id: 'nav-dossiers', group: 'Navigation', label: 'Saved Dossiers', meta: `${savedDossiers.length} persisted account brief(s)`, icon: Archive, onSelect: () => onSelectView('dossiers') },
       { id: 'nav-policies', group: 'Navigation', label: 'Policies & Prompts', meta: 'Critic rubric weights & system prompts', icon: SlidersHorizontal, onSelect: () => onSelectView('policies') },

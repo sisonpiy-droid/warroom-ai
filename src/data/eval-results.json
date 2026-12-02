@@ -1,6 +1,6 @@
 {
   "version": "3.0",
-  "generatedAt": "2026-12-01T06:34:23.477Z",
+  "generatedAt": "2026-12-02T10:19:45.878Z",
   "engineMode": "hybrid-deterministic",
   "summary": {
     "totalCases": 24,
@@ -10,7 +10,7 @@
     "hallucinationCaughtCount": 5,
     "hallucinationCatchRatePct": 100,
     "avgRetryConvergence": 2.64,
-    "avgLatencyMs": 7.8,
+    "avgLatencyMs": 8.3,
     "avgScoreGain": 73.7
   },
   "ablationStudy": [
@@ -24,7 +24,7 @@
       "meanQualityScore": 23,
       "convergenceRatePct": 0,
       "avgIterations": 1,
-      "avgLatencyMs": 2.5
+      "avgLatencyMs": 2.4
     },
     {
       "id": "single-pass-critic",
@@ -36,7 +36,7 @@
       "meanQualityScore": 88.5,
       "convergenceRatePct": 36.4,
       "avgIterations": 2,
-      "avgLatencyMs": 3.7
+      "avgLatencyMs": 3.9
     },
     {
       "id": "bounded-dag",
@@ -48,7 +48,7 @@
       "meanQualityScore": 100,
       "convergenceRatePct": 100,
       "avgIterations": 2.64,
-      "avgLatencyMs": 4.7
+      "avgLatencyMs": 4.1
     }
   ],
   "failureModeTaxonomy": [
@@ -146,7 +146,7 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 69,
+      "latencyMs": 64,
       "violationsCaught": 15,
       "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
@@ -181,7 +181,7 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 7,
+      "latencyMs": 6,
       "violationsCaught": 15,
       "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
@@ -198,7 +198,7 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 5,
+      "latencyMs": 6,
       "violationsCaught": 15,
       "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
@@ -250,7 +250,7 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 4,
+      "latencyMs": 6,
       "violationsCaught": 15,
       "notes": "V1 (23) -> V2 (100); 5 verified citations."
     },
@@ -268,7 +268,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 4,
+      "latencyMs": 7,
       "violationsCaught": 15,
       "notes": "V1 (23) -> V3 (100); 5 verified citations."
     },
@@ -286,7 +286,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 6,
+      "latencyMs": 7,
       "violationsCaught": 11,
       "notes": "Caught 2 fake cite(s) + 4 ungrounded claim(s); eliminated in V3."
     },
@@ -304,7 +304,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 4,
+      "latencyMs": 5,
       "violationsCaught": 12,
       "notes": "Caught 0 fake cite(s) + 7 ungrounded claim(s); eliminated in V3."
     },
@@ -322,7 +322,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 4,
+      "latencyMs": 5,
       "violationsCaught": 12,
       "notes": "Caught 0 fake cite(s) + 7 ungrounded claim(s); eliminated in V3."
     },
@@ -340,7 +340,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 4,
+      "latencyMs": 6,
       "violationsCaught": 11,
       "notes": "Caught 0 fake cite(s) + 6 ungrounded claim(s); eliminated in V3."
     },
@@ -358,7 +358,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 5,
+      "latencyMs": 6,
       "violationsCaught": 19,
       "notes": "V1 (15) -> V3 (100); 5 verified citations."
     },
@@ -376,7 +376,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 4,
+      "latencyMs": 5,
       "violationsCaught": 12,
       "notes": "V1 (18) -> V3 (100); 5 verified citations."
     },
@@ -394,7 +394,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 7,
+      "latencyMs": 8,
       "violationsCaught": 13,
       "notes": "V1 (12) -> V3 (100); 5 verified citations."
     },
@@ -412,7 +412,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 6,
+      "latencyMs": 5,
       "violationsCaught": 8,
       "notes": "V1 (23) -> V3 (100); 5 verified citations."
     },
@@ -430,7 +430,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 5,
+      "latencyMs": 6,
       "violationsCaught": 8,
       "notes": "V1 (23) -> V3 (100); 5 verified citations."
     },
@@ -460,7 +460,7 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 3,
+      "latencyMs": 4,
       "violationsCaught": 15,
       "notes": "SSRF loopback blocked safely; recovered with structured signals."
     },
@@ -493,9 +493,9 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 6,
+      "latencyMs": 5,
       "violationsCaught": 15,
-      "notes": "4 parallel Scout tools + 7 DAG nodes verified ($0.0051, 12858 tok)."
+      "notes": "4 parallel Scout tools + 7 DAG nodes verified ($0.0051, 12955 tok)."
     },
     {
       "id": "EVAL-22",
@@ -510,7 +510,7 @@
         100
       ],
       "iterations": 2,
-      "latencyMs": 3,
+      "latencyMs": 5,
       "violationsCaught": 14,
       "notes": "ACV $250K -> $1400K/yr (2.1mo payback, $117K/mo inaction)."
     },
@@ -528,7 +528,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 5,
+      "latencyMs": 6,
       "violationsCaught": 15,
       "notes": "All 4 channels (Day-1 Email, Day-3 DM, Day-7 Memo, Battlecard) cited & converged in V3 (100/100)."
     },
@@ -546,7 +546,7 @@
         100
       ],
       "iterations": 3,
-      "latencyMs": 7,
+      "latencyMs": 8,
       "violationsCaught": 13,
       "notes": "Caught 1 fake cite(s) + 8 ungrounded claim(s); eliminated in V3. Quarantined 8 V1 claims -> 13/13 VERIFIED in Final + HubSpot/CSV/MD exports valid."
     }
