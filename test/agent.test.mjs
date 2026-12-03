@@ -21,15 +21,43 @@ import {
 } from '../src/lib/agent/tools.ts';
 import { buildWebhookPayload, validateWebhookUrl } from '../src/lib/agent/webhook.ts';
 
-test('STARTUP_PRESETS provides 4 complete startup presets', () => {
-  assert.equal(STARTUP_PRESETS.length, 4);
-  for (const preset of STARTUP_PRESETS) {
-    assert.ok(preset.id);
-    assert.ok(preset.companyName.length >= 2);
-    assert.ok(preset.companyUrl.startsWith('https://'));
-    assert.ok(preset.sellerProduct.length >= 2);
-    assert.ok(preset.sellerValueProp.length >= 20);
-  }
+const TEST_FIXTURES = [
+  {
+    companyName: 'FixturePay',
+    companyUrl: 'https://fixturepay.example',
+    sellerProduct: 'RevShield',
+    sellerValueProp: 'Automated revenue assurance reducing reconciliation cycle times by 35% in 6 weeks.',
+    targetPersona: 'VP of Engineering',
+    dealSizeAcvUsd: 160000,
+  },
+  {
+    companyName: 'FixtureCommerce',
+    companyUrl: 'https://fixturecommerce.example',
+    sellerProduct: 'VelocityOps',
+    sellerValueProp: 'Real-time storefront latency telemetry cutting checkout drop-offs by 25% in 30 days.',
+    targetPersona: 'VP of Growth',
+    dealSizeAcvUsd: 140000,
+  },
+  {
+    companyName: 'FixtureCloud',
+    companyUrl: 'https://fixturecloud.example',
+    sellerProduct: 'CloudGuard',
+    sellerValueProp: 'Automated SOC-2 compliance drift guardrails reducing manual audit prep by 40%.',
+    targetPersona: 'VP of Platform Security',
+    dealSizeAcvUsd: 185000,
+  },
+  {
+    companyName: 'FixtureRetail',
+    companyUrl: 'https://fixtureretail.example',
+    sellerProduct: 'SupplyGraph',
+    sellerValueProp: 'Inventory forecasting orchestration cutting stockout events by 30% across regional hubs.',
+    targetPersona: 'Chief Supply Chain Officer',
+    dealSizeAcvUsd: 210000,
+  },
+];
+
+test('STARTUP_PRESETS enforces Strict Empty-Workspace Data Policy (0 hardcoded fake companies)', () => {
+  assert.equal(STARTUP_PRESETS.length, 0);
 });
 
 test('SSRF guard blocks loopback and private network URLs', async () => {
@@ -52,7 +80,7 @@ test('SSRF guard blocks loopback and private network URLs', async () => {
 });
 
 test('End-to-end bounded agentic loop converges V1 -> Final >= threshold', async () => {
-  const preset = STARTUP_PRESETS[0];
+  const preset = TEST_FIXTURES[0];
   const result = await runWarRoomPipeline({
     companyName: preset.companyName,
     companyUrl: preset.companyUrl,
@@ -77,7 +105,7 @@ test('End-to-end bounded agentic loop converges V1 -> Final >= threshold', async
 });
 
 test('Strict threshold (>= 92) triggers full V1 -> V2 -> V3 3-iteration convergence', async () => {
-  const preset = STARTUP_PRESETS[1];
+  const preset = TEST_FIXTURES[1];
   const result = await runWarRoomPipeline({
     companyName: preset.companyName,
     companyUrl: preset.companyUrl,
@@ -263,7 +291,7 @@ test('7-Node DAG includes parallel Strategist + Quantifier branches & accurate A
 });
 
 test('Writer generates 4 grounded artifacts & Critic sentence-level audit quarantines V1 and verifies Final', async () => {
-  const preset = STARTUP_PRESETS[2];
+  const preset = TEST_FIXTURES[2];
   const result = await runWarRoomPipeline({
     companyName: preset.companyName,
     companyUrl: preset.companyUrl,
@@ -293,7 +321,7 @@ test('Writer generates 4 grounded artifacts & Critic sentence-level audit quaran
 });
 
 test('CRM & Sequence Exporter produces valid HubSpot JSON, 3-step CSV, and Executive Markdown Brief', async () => {
-  const preset = STARTUP_PRESETS[3];
+  const preset = TEST_FIXTURES[3];
   const result = await runWarRoomPipeline({
     companyName: preset.companyName,
     companyUrl: preset.companyUrl,

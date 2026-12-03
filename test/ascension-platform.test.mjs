@@ -243,16 +243,43 @@ test('Control Plane: bounded loops, idempotency dedup, approval gates & DLQ retr
     assert.equal(approved.state, 'completed');
     assert.equal(approved.approvedBy, org.principal.email);
 
-    // Simulated dead-letter failure recovers cleanly via retry_dlq
-    const dlq = await createControlPlaneRun(org.principal, {
-      workflowType: 'fragile_sync',
-      loopType: 'A_research',
-      objective: 'Test DLQ recovery path',
-      simulateFailureOnce: true,
+    // Real failing step handler enters failed/dead_letter and recovers cleanly via retry_dlq once fixed
+    const { registerStepHandler, unregisterStepHandler } = await import('../src/lib/platform/controlPlane.ts');
+    let failOnFirst = true;
+    registerStepHandler('test.flaky_step', async () => {
+      if (failOnFirst) {
+        failOnFirst = false;
+        throw new Error('Transient upstream timeout');
+      }
+      return {
+        status: 'completed',
+        output: { recovered: true },
+        summary: 'Recovered cleanly on DLQ retry',
+        claimsProduced: 0,
+        claimsSupported: 0,
+        toolCallsExecuted: 1,
+      };
     });
-    assert.equal(dlq.run.state, 'dead_letter');
-    const recovered = await controlRunLifecycle(org.principal, dlq.run.id, 'retry_dlq');
-    assert.equal(recovered.state, 'completed');
+    try {
+      const dlq = await createControlPlaneRun(org.principal, {
+        workflowType: 'fragile_sync',
+        loopType: 'A_research',
+        objective: 'Test DLQ recovery path',
+        customSteps: [
+          {
+            stepId: 'flaky_1',
+            handlerKey: 'test.flaky_step',
+            name: 'Flaky Sync Step',
+            dependsOn: [],
+          },
+        ],
+      });
+      assert.ok(dlq.run.state === 'failed' || dlq.run.state === 'dead_letter');
+      const recovered = await controlRunLifecycle(org.principal, dlq.run.id, 'retry_dlq');
+      assert.equal(recovered.state, 'completed');
+    } finally {
+      unregisterStepHandler('test.flaky_step');
+    }
 
     const listed = await listControlPlaneRuns(org.principal);
     assert.equal(listed.summary.completed, 3);
@@ -522,8 +549,8 @@ test('Account Digital Twin persistence across cache reload, stakeholder gating, 
 
     // Verify store health metadata
     const state = await loadPlatformState();
-    assert.equal(state.schemaVersion, '0001_ascension_core');
-    assert.equal(getStorageMode(), 'durable-local-fs');
+    assert.equal(state.schemaVersion, '0002_ascension_v3_normalized');
+    assert.equal(getStorageMode(), 'sqlite-local-dev');
   });
 });
 

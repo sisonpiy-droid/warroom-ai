@@ -326,29 +326,29 @@ export const BUSINESS_CASE_FIELDS: BusinessCaseFieldKey[] = [
 
 export const DEFAULT_BUSINESS_CASE_INPUTS: BusinessCaseInputs = {
   baselinePerformance: {
-    value: 58,
+    value: 50,
     basis: 'hypothesis',
-    note: 'Seller benchmark hypothesis; validate baseline cycle efficiency in discovery.',
+    note: 'Starting efficiency placeholder; enter customer-measured baseline in discovery.',
   },
   currentOperatingCostUsd: {
-    value: 540000,
+    value: 0,
     basis: 'hypothesis',
-    note: 'Estimated annual workflow labor & tooling spend pending CFO confirmation.',
+    note: 'Awaiting customer-provided annual operating cost ($0 = zero fabricated savings).',
   },
   monthlyProcessVolume: {
-    value: 8500,
+    value: 0,
     basis: 'hypothesis',
-    note: 'Estimated monthly workflow runs; replace with customer telemetry.',
+    note: 'Awaiting customer-provided monthly process volume.',
   },
   productivityImprovementPct: {
-    value: 24,
+    value: 0,
     basis: 'hypothesis',
-    note: 'Target reduction modeled conservatively; not a contractual guarantee.',
+    note: 'Enter conservative productivity hypothesis to test in pilot; never guaranteed.',
   },
   implementationCostUsd: {
-    value: 145000,
-    basis: 'measured',
-    note: 'Seller Year-1 enterprise license & onboarding quote.',
+    value: 0,
+    basis: 'hypothesis',
+    note: 'Enter quoted Year-1 license & onboarding cost.',
   },
   rampMonths: {
     value: 3,

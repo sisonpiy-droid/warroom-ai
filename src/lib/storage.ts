@@ -20,15 +20,15 @@ const KEYS = {
   hasWorked: 'warroom_v3_has_worked',
 };
 
+// Strict Empty-Workspace Data Policy (Section 3): ZERO fabricated companies, fake products, or invented savings claims.
 export const DEFAULT_SELLER_PROFILE: SellerProfile = {
-  workspaceName: 'WarRoom',
-  companyName: 'Acme Revenue Cloud',
-  sellerProduct: 'Postman Enterprise API Governance',
-  sellerValueProp:
-    'Automated OpenAPI spec linting, private API catalog governance, and pre-release contract testing that prevents breaking schema changes and cuts partner integration time by 45%.',
+  workspaceName: 'WarRoom AI',
+  companyName: '',
+  sellerProduct: '',
+  sellerValueProp: '',
   outreachTone: 'executive',
-  defaultPersona: 'VP of Platform Engineering & Developer Experience',
-  defaultAcvUsd: 240000,
+  defaultPersona: '',
+  defaultAcvUsd: 0,
   defaultCriticThreshold: 85,
   defaultMaxRetries: 3,
 };
@@ -41,62 +41,7 @@ export interface SellerStarterTemplate {
   profile: SellerProfile;
 }
 
-export const SELLER_TEMPLATES: SellerStarterTemplate[] = [
-  {
-    id: 'saas-devtools',
-    label: 'B2B SaaS / DevTools',
-    industry: 'Developer Infrastructure',
-    tagline: 'Technical API governance, CI/CD & engineering velocity platforms.',
-    profile: {
-      workspaceName: 'DevStack WarRoom',
-      companyName: 'DevStack Systems',
-      sellerProduct: 'DevStack Contract Guard',
-      sellerValueProp:
-        'Automated OpenAPI spec linting, private API catalog governance, and pre-release contract testing that prevents breaking schema changes and cuts partner integration time by 45%.',
-      outreachTone: 'technical',
-      defaultPersona: 'VP of Platform Engineering & Developer Experience',
-      defaultAcvUsd: 240000,
-      defaultCriticThreshold: 85,
-      defaultMaxRetries: 3,
-    },
-  },
-  {
-    id: 'ai-agency',
-    label: 'AI Agency / Consulting',
-    industry: 'AI Systems & Advisory',
-    tagline: 'Bespoke agentic workflows, RAG pipelines & enterprise GTM automation.',
-    profile: {
-      workspaceName: 'SignalCraft Studio',
-      companyName: 'SignalCraft AI Advisors',
-      sellerProduct: 'Enterprise AI Workflow Sprint',
-      sellerValueProp:
-        'Production-hardened AI agent workflows with deterministic QA guardrails that cut manual analyst research time by 60% and deploy inside your VPC in 4 weeks.',
-      outreachTone: 'consultative',
-      defaultPersona: 'VP of Operations & Digital Transformation',
-      defaultAcvUsd: 160000,
-      defaultCriticThreshold: 85,
-      defaultMaxRetries: 3,
-    },
-  },
-  {
-    id: 'fintech-payments',
-    label: 'FinTech / Payments',
-    industry: 'Financial Infrastructure',
-    tagline: 'Treasury, reconciliation, risk controls & payment orchestration.',
-    profile: {
-      workspaceName: 'LedgerPulse GTM',
-      companyName: 'LedgerPulse Financial',
-      sellerProduct: 'LedgerPulse Automated Reconciliation',
-      sellerValueProp:
-        'Real-time multi-rail ledger reconciliation and automated exception triage that cuts month-end close cycles by 40% and reduces payment settlement leakage by 25%.',
-      outreachTone: 'executive',
-      defaultPersona: 'VP of Finance & Payments Operations',
-      defaultAcvUsd: 220000,
-      defaultCriticThreshold: 88,
-      defaultMaxRetries: 3,
-    },
-  },
-];
+export const SELLER_TEMPLATES: SellerStarterTemplate[] = [];
 
 export interface WorkspaceConfigBundle {
   schemaVersion: 'warroom-workspace-v1';
@@ -188,9 +133,9 @@ export const DEFAULT_CRITIC_POLICY: CriticPolicyConfig = {
 };
 
 export const DEFAULT_WEBHOOK_CONFIG: WebhookConfig = {
-  url: 'https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXX',
+  url: '',
   format: 'slack',
-  label: 'GTM Deal Room (#enterprise-pipeline)',
+  label: '',
   autoDispatch: false,
 };
 

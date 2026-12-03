@@ -7,9 +7,44 @@ import { STARTUP_PRESETS } from '../src/lib/agent/presets.ts';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 
+const EVAL_BASELINE_FIXTURES = [
+  {
+    label: 'Payments Infrastructure Eval',
+    companyName: 'PayInfra EvalCo',
+    companyUrl: 'https://payinfra.example',
+    sellerProduct: 'RevShield AI',
+    sellerValueProp: 'Automated payment failure observability cutting checkout drop-off by 32% within 45 days.',
+    targetPersona: 'VP of Payments Engineering',
+  },
+  {
+    label: 'Consumer Commerce Eval',
+    companyName: 'ConsumerBrand EvalCo',
+    companyUrl: 'https://consumerbrand.example',
+    sellerProduct: 'VelocityOps',
+    sellerValueProp: 'Automated retail conversion diagnostics lifting mobile checkout completion by 18% in 30 days.',
+    targetPersona: 'VP of Growth & E-Commerce',
+  },
+  {
+    label: 'Cloud DevTools Eval',
+    companyName: 'CloudEdge EvalCo',
+    companyUrl: 'https://cloudedge.example',
+    sellerProduct: 'ZeroTrust Guard',
+    sellerValueProp: 'Automated CI/CD security policy enforcement reducing SOC-2 prep hours by 45%.',
+    targetPersona: 'VP of Platform Engineering',
+  },
+  {
+    label: 'Enterprise Logistics Eval',
+    companyName: 'SupplyNet EvalCo',
+    companyUrl: 'https://supplynet.example',
+    sellerProduct: 'SupplyGraph AI',
+    sellerValueProp: 'Automated warehouse demand orchestration reducing stockout events by 28% across hubs.',
+    targetPersona: 'VP of Supply Chain',
+  },
+];
+
 const EVAL_CASES = [
-  // 1-4: Flagship Startup Presets
-  ...STARTUP_PRESETS.map((p, idx) => ({
+  // 1-4: Baseline Eval Fixtures (self-contained; production STARTUP_PRESETS is strictly empty)
+  ...EVAL_BASELINE_FIXTURES.map((p, idx) => ({
     id: `EVAL-${String(idx + 1).padStart(2, '0')}`,
     name: `Preset: ${p.label}`,
     category: 'flagship-preset',

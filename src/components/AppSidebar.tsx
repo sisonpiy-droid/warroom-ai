@@ -4,6 +4,8 @@ import {
   Archive,
   BookOpen,
   Building2,
+  Calculator,
+  Calendar,
   ChevronLeft,
   ChevronRight,
   Cpu,
@@ -13,22 +15,26 @@ import {
   Network,
   Settings,
   SlidersHorizontal,
+  Trophy,
   Webhook,
   X,
 } from 'lucide-react';
 import type { LlmProvider } from '@/lib/agent/types';
 
 export type AppView =
-  | 'guide'
-  | 'workspace'
   | 'accounts'
+  | 'meetings'
+  | 'business_case'
+  | 'winloss'
+  | 'workspace'
+  | 'integrations'
+  | 'settings'
+  | 'guide'
   | 'batch'
   | 'dossiers'
   | 'policies'
-  | 'integrations'
   | 'evals'
-  | 'architecture'
-  | 'settings';
+  | 'architecture';
 
 export const VIEW_META: Record<
   AppView,
@@ -39,65 +45,78 @@ export const VIEW_META: Record<
     shortcut?: string;
   }
 > = {
-  guide: {
-    label: 'How to Use',
-    description: '5-step walkthrough, capability guide, and shortcuts to get value fast.',
-    section: 'Get Started',
-    shortcut: 'G H',
-  },
-  workspace: {
-    label: 'Workspace',
-    description: 'Research any live company URL and generate Critic-verified outreach & ROI.',
-    section: 'Operations',
-    shortcut: 'G W',
-  },
   accounts: {
-    label: 'Account Twins & Business Case',
-    description: 'Persistent account digital twins, verified stakeholder graph, editable CFO ROI & meeting prep.',
+    label: 'Accounts & Stakeholder Maps',
+    description: 'Add real company URLs/domains, live evidence collection, and verified-vs-inferred stakeholder maps.',
     section: 'Operations',
-    shortcut: 'G T',
+    shortcut: 'G A',
   },
-  batch: {
-    label: 'Batch Queue',
-    description: 'Run the multi-agent intelligence loop across a CSV list of target accounts.',
+  meetings: {
+    label: 'Meetings & Pre-Meeting Briefs',
+    description: 'Ingest authorised Google/Outlook Calendar events to generate evidence-backed briefs and sync to CRM.',
+    section: 'Operations',
+    shortcut: 'G M',
+  },
+  business_case: {
+    label: 'Business Case Laboratory',
+    description: '4-tier epistemic CFO model, Conservative/Base/Aggressive sensitivity, and expiring prospect share links.',
     section: 'Operations',
     shortcut: 'G B',
   },
-  dossiers: {
-    label: 'Saved Dossiers',
-    description: 'Review, search, and compare persisted account briefs and recall memory.',
+  winloss: {
+    label: 'Deal Intelligence & Win-Loss',
+    description: 'Documented win-loss retrospectives for human review and empirical outcome tracking.',
     section: 'Operations',
-    shortcut: 'G D',
+    shortcut: 'G L',
   },
-  policies: {
-    label: 'Policies & Prompts',
-    description: 'Tune Critic rubric weights, banned buzzwords, and agent system prompts.',
-    section: 'Governance',
-    shortcut: 'G P',
+  workspace: {
+    label: 'Outreach Studio',
+    description: 'Research a live company URL and run the bounded Red-Team Critic outreach loop.',
+    section: 'Operations',
+    shortcut: 'G W',
   },
   integrations: {
-    label: 'Integrations',
-    description: 'Dispatch verified dossiers to Slack, HubSpot, or Zapier with SSRF protection.',
+    label: 'CRM & Calendar Integrations',
+    description: 'Encrypted connector vault for Salesforce, HubSpot, Google/Outlook Calendar, Apollo & webhooks.',
     section: 'Governance',
     shortcut: 'G I',
   },
+  settings: {
+    label: 'Settings',
+    description: 'Seller profile, Google-only OpenRouter gateway, and workspace export/import.',
+    section: 'Governance',
+    shortcut: 'G S',
+  },
+  guide: {
+    label: 'How to Use',
+    description: 'Workflow guide and onboarding checklist.',
+    section: 'Get Started',
+    shortcut: 'G H',
+  },
+  batch: {
+    label: 'Batch Queue',
+    description: 'Run account research across an uploaded CSV list of target accounts.',
+    section: 'Operations',
+  },
+  dossiers: {
+    label: 'Saved Dossiers',
+    description: 'Review and compare persisted account briefs.',
+    section: 'Operations',
+  },
+  policies: {
+    label: 'Policies & Prompts',
+    description: 'Tune Critic rubric weights, banned buzzwords, and system prompts.',
+    section: 'Governance',
+  },
   evals: {
     label: 'Research & Evals',
-    description: 'Inspect the 3-arm ablation study and 24-case groundedness benchmark.',
+    description: 'Inspect deterministic groundedness benchmarks and adversarial evals.',
     section: 'Research',
-    shortcut: 'G E',
   },
   architecture: {
     label: 'Architecture',
-    description: 'Inspect the 7-node parallel DAG topology and SSRF security boundaries.',
+    description: 'Inspect Project Ascension V3 architecture and SSRF security boundaries.',
     section: 'Research',
-    shortcut: 'G A',
-  },
-  settings: {
-    label: 'Settings',
-    description: 'Customize your business profile, starter templates, and BYOK LLM providers.',
-    section: 'Governance',
-    shortcut: 'G S',
   },
 };
 
@@ -122,31 +141,31 @@ const NAV_GROUPS: Array<{
   items: Array<{ id: AppView; label: string; icon: typeof Layers }>;
 }> = [
   {
-    title: 'Get Started',
-    items: [{ id: 'guide', label: 'How to Use', icon: BookOpen }],
-  },
-  {
-    title: 'Revenue Intelligence',
+    title: 'Account Workspace',
     items: [
-      { id: 'workspace', label: 'Workspace', icon: Layers },
-      { id: 'accounts', label: 'Account Twins & Business Case', icon: Building2 },
-      { id: 'batch', label: 'Batch Queue', icon: ListChecks },
-      { id: 'dossiers', label: 'Saved Dossiers', icon: Archive },
+      { id: 'accounts', label: 'Accounts & Stakeholders', icon: Building2 },
+      { id: 'meetings', label: 'Meetings & Briefs', icon: Calendar },
+      { id: 'business_case', label: 'Business Case Lab', icon: Calculator },
+      { id: 'winloss', label: 'Deal Intel & Win-Loss', icon: Trophy },
+      { id: 'workspace', label: 'Outreach Studio', icon: Layers },
     ],
   },
   {
-    title: 'Policy & Delivery',
+    title: 'Connectors & Governance',
     items: [
+      { id: 'integrations', label: 'CRM & Calendar', icon: Webhook },
       { id: 'policies', label: 'Policies & Prompts', icon: SlidersHorizontal },
-      { id: 'integrations', label: 'Integrations', icon: Webhook },
+      { id: 'settings', label: 'Settings', icon: Settings },
     ],
   },
   {
-    title: 'Verification & System',
+    title: 'Archive & Verification',
     items: [
+      { id: 'dossiers', label: 'Saved Dossiers', icon: Archive },
+      { id: 'batch', label: 'Batch Queue', icon: ListChecks },
       { id: 'evals', label: 'Research & Evals', icon: FlaskConical },
       { id: 'architecture', label: 'Architecture', icon: Network },
-      { id: 'settings', label: 'Settings', icon: Settings },
+      { id: 'guide', label: 'How to Use', icon: BookOpen },
     ],
   },
 ];

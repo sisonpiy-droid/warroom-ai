@@ -38,25 +38,7 @@ interface HowToUseViewProps {
   onQuickLaunchTarget: (target: QuickResearchTarget) => void;
 }
 
-const PREVIEW_ROI: RoiModel = {
-  dealSizeAcvUsd: 260000,
-  annualSavingsUsd: 1092000,
-  threeYearNpvUsd: 2496000,
-  roiMultiple: 4.2,
-  paybackMonths: 2.9,
-  monthlyCostOfInactionUsd: 91000,
-  quarterlyCostOfInactionUsd: 273000,
-  confidenceBand: 'Base',
-  assumptions: [],
-  baselineAssumption: 'Enterprise API platform baseline',
-  projectedAnnualImpact: '$1,092,000/yr',
-  paybackPeriod: '2.9 months',
-  headlineMetric: '4.2x ROI',
-  allowedNumbers: [],
-  citedEvidenceIds: ['E1', 'E3'],
-};
-
-const QUICK_CHIPS = STARTER_TARGETS.slice(0, 4);
+const QUICK_CHIPS = STARTER_TARGETS;
 
 const WALKTHROUGH_STEPS: Array<{
   step: string;
@@ -191,9 +173,6 @@ export function HowToUseView({
 }: HowToUseViewProps) {
   const [quickInput, setQuickInput] = useState('');
   const pageRef = useRef<HTMLDivElement | null>(null);
-  const kpiGroundingRef = useRef<HTMLSpanElement | null>(null);
-  const kpiLiftRef = useRef<HTMLSpanElement | null>(null);
-  const kpiSavingsRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     const cleanups: Array<() => void> = [];
@@ -204,31 +183,13 @@ export function HowToUseView({
         stagger: 0.055,
       })
     );
-    cleanups.push(
-      runNumericCounter(kpiGroundingRef.current, 99.7, (v) => `${v.toFixed(1)}%`, 0.9)
-    );
-    cleanups.push(
-      runNumericCounter(kpiLiftRef.current, 74, (v) => `+${Math.round(v)} pts`, 0.9)
-    );
-    cleanups.push(
-      runNumericCounter(
-        kpiSavingsRef.current,
-        latestResult ? latestResult.strategist.roi.annualSavingsUsd : PREVIEW_ROI.annualSavingsUsd,
-        (v) => (v >= 1_000_000 ? `$${(v / 1_000_000).toFixed(2)}M` : `$${Math.round(v / 1000).toLocaleString('en-US')}K`),
-        0.95
-      )
-    );
     return () => cleanups.forEach((fn) => fn());
   }, [latestResult]);
 
   const providerLabel =
     activeProvider === 'gemini'
-      ? 'Google Gemini (Live BYOK)'
-      : activeProvider === 'openai'
-        ? 'OpenAI / Compatible (Live BYOK)'
-        : activeProvider === 'anthropic'
-          ? 'Anthropic Claude (Live BYOK)'
-          : 'Local Heuristic Engine (Instant Offline)';
+      ? 'Google Gemini via OpenRouter'
+      : 'Local Deterministic Engine';
 
   const toneLabel =
     sellerProfile.outreachTone === 'technical'
@@ -241,19 +202,11 @@ export function HowToUseView({
     e.preventDefault();
     const trimmed = quickInput.trim();
     if (!trimmed) {
-      onQuickLaunchTarget(QUICK_CHIPS[0]);
+      onNavigate('accounts');
       return;
     }
     onQuickLaunchDomain(trimmed);
   };
-
-  const previewRoi = latestResult ? latestResult.strategist.roi : PREVIEW_ROI;
-  const previewProgression = latestResult ? latestResult.scoreProgression : [61, 82, 96];
-  const previewThreshold = latestResult ? latestResult.input.criticThreshold : 85;
-  const previewVerified = latestResult ? latestResult.finalCritique.verifiedClaimCount : 12;
-  const previewTotal = latestResult ? latestResult.finalCritique.totalAuditedClaims : 12;
-  const previewQuarantinedV1 = latestResult ? latestResult.metrics.claimsQuarantinedV1 : 4;
-  const previewConverged = latestResult ? latestResult.converged : true;
 
   return (
     <div ref={pageRef} className="space-y-8 pb-12">
@@ -343,9 +296,10 @@ export function HowToUseView({
             </button>
           </form>
 
+          {QUICK_CHIPS.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="text-[11.5px] font-medium text-[#6B7280]">
-              Or 1-click instant account:
+              Quick target:
             </span>
             {QUICK_CHIPS.map((target) => {
               const host = target.companyUrl.replace(/^https?:\/\//, '');
@@ -362,52 +316,46 @@ export function HowToUseView({
               );
             })}
           </div>
+          )}
         </div>
 
-        {/* Live KPI + Workspace Status Strip */}
+        {/* Live Workspace Status Strip (Zero Fabricated Benchmarks) */}
         <div className="relative mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2]/70 px-4 py-3">
             <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
-              Verified Claim Grounding
+              Epistemic Provenance
             </div>
             <div className="mt-1 flex items-baseline gap-2">
-              <span
-                ref={kpiGroundingRef}
-                className="font-mono text-[22px] font-semibold text-[#059669] tabular-nums"
-              >
-                100%
+              <span className="font-mono text-[18px] font-semibold text-[#059669]">
+                4-Tier Strict
               </span>
-              <span className="text-[11px] text-[#6B7280]">0% hallucination leak</span>
+            </div>
+            <span className="text-[11px] text-[#6B7280]">Customer · Verified · Seller · AI</span>
+          </div>
+
+          <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2]/70 px-4 py-3">
+            <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
+              Latest Critic Score
+            </div>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="font-mono text-[22px] font-semibold text-[#2563EB] tabular-nums">
+                {latestResult ? `${latestResult.finalCritique.totalScore}/100` : '—'}
+              </span>
+              <span className="text-[11px] text-[#6B7280]">
+                {latestResult ? 'latest run' : 'run an account first'}
+              </span>
             </div>
           </div>
 
           <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2]/70 px-4 py-3">
             <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
-              Mean Critic Quality Lift
+              Saved Dossiers
             </div>
             <div className="mt-1 flex items-baseline gap-2">
-              <span
-                ref={kpiLiftRef}
-                className="font-mono text-[22px] font-semibold text-[#2563EB] tabular-nums"
-              >
-                +77 pts
+              <span className="font-mono text-[22px] font-semibold text-[#111318] tabular-nums">
+                {savedDossierCount}
               </span>
-              <span className="text-[11px] text-[#6B7280]">V1 → Bounded V3</span>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2]/70 px-4 py-3">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
-              {latestResult ? 'Latest Account Savings' : 'Sample Enterprise Impact'}
-            </div>
-            <div className="mt-1 flex items-baseline gap-2">
-              <span
-                ref={kpiSavingsRef}
-                className="font-mono text-[22px] font-semibold text-[#EA580C] tabular-nums"
-              >
-                $1,092K
-              </span>
-              <span className="text-[11px] text-[#6B7280]">/yr modeled ROI</span>
+              <span className="text-[11px] text-[#6B7280]">persisted in browser</span>
             </div>
           </div>
 
@@ -416,28 +364,27 @@ export function HowToUseView({
               Active Workspace Setup
             </div>
             <div className="mt-1 truncate text-[13px] font-semibold text-[#111318]">
-              {sellerProfile.companyName}
+              {sellerProfile.companyName || 'Not yet configured'}
             </div>
             <div className="mt-0.5 flex items-center gap-2 font-mono text-[10.5px] text-[#6B7280]">
               <span className="truncate">{toneLabel} tone</span>
               <span>·</span>
-              <span>{savedDossierCount} saved</span>
+              <span>{providerLabel}</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Executive Revenue Dashboard Preview */}
+      {/* Executive Revenue Telemetry (Only shown when real run telemetry exists) */}
+      {latestResult && (
       <section data-gsap-reveal className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="font-serif text-[26px] leading-tight text-[#111318]">
-              Executive Revenue Telemetry
+              Latest Account Run Telemetry
             </h2>
             <p className="mt-0.5 text-[13px] text-[#6B7280]">
-              {latestResult
-                ? `Live telemetry from your latest dossier: ${latestResult.input.companyName} (${latestResult.scout.domain}).`
-                : 'Preview of the CFO-grade ROI waterfall and Red-Team Critic verification curves generated on every run.'}
+              Live telemetry from {latestResult.input.companyName} ({latestResult.scout.domain}).
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E3DC] bg-white px-3 py-1 font-mono text-[11px] text-[#4B5563]">
@@ -452,25 +399,22 @@ export function HowToUseView({
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <RoiPaybackWaterfallChart
-            roi={previewRoi}
-            runKey={latestResult?.runId ?? 'guide-preview'}
-            subtitle={
-              latestResult
-                ? `${latestResult.input.companyName} · ${previewRoi.confidenceBand} model`
-                : 'Sample Stripe $260K ACV deal model · Payback in 2.9 months'
-            }
+            roi={latestResult.strategist.roi}
+            runKey={latestResult.runId}
+            subtitle={`${latestResult.input.companyName} · ${latestResult.strategist.roi.confidenceBand} model`}
           />
           <CriticConvergenceAndGroundingCard
-            scoreProgression={previewProgression}
-            threshold={previewThreshold}
-            verifiedClaims={previewVerified}
-            totalClaims={previewTotal}
-            quarantinedV1={previewQuarantinedV1}
-            converged={previewConverged}
-            runKey={latestResult?.runId ?? 'guide-preview'}
+            scoreProgression={latestResult.scoreProgression}
+            threshold={latestResult.input.criticThreshold}
+            verifiedClaims={latestResult.finalCritique.verifiedClaimCount}
+            totalClaims={latestResult.finalCritique.totalAuditedClaims}
+            quarantinedV1={latestResult.metrics.claimsQuarantinedV1}
+            converged={latestResult.converged}
+            runKey={latestResult.runId}
           />
         </div>
       </section>
+      )}
 
       {/* Interactive 5-Step Getting Started Walkthrough */}
       <section className="space-y-3.5">

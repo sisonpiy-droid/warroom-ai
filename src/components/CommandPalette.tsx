@@ -5,6 +5,8 @@ import {
   ArrowRight,
   BookOpen,
   Building2,
+  Calculator,
+  Calendar,
   Cpu,
   Download,
   FlaskConical,
@@ -15,6 +17,7 @@ import {
   Search,
   Settings,
   SlidersHorizontal,
+  Trophy,
   Webhook,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -28,44 +31,8 @@ export interface QuickResearchTarget {
   dealSizeAcvUsd: number;
 }
 
-export const STARTER_TARGETS: QuickResearchTarget[] = [
-  {
-    companyName: 'Stripe',
-    companyUrl: 'https://stripe.com',
-    targetPersona: 'VP of Platform Engineering & Developer Experience',
-    dealSizeAcvUsd: 260000,
-  },
-  {
-    companyName: 'Notion',
-    companyUrl: 'https://notion.so',
-    targetPersona: 'Head of AI & Platform Engineering',
-    dealSizeAcvUsd: 180000,
-  },
-  {
-    companyName: 'Figma',
-    companyUrl: 'https://figma.com',
-    targetPersona: 'VP of Design Systems & Product Infrastructure',
-    dealSizeAcvUsd: 210000,
-  },
-  {
-    companyName: 'Razorpay',
-    companyUrl: 'https://razorpay.com',
-    targetPersona: 'VP of Payments Infrastructure',
-    dealSizeAcvUsd: 190000,
-  },
-  {
-    companyName: 'Vercel',
-    companyUrl: 'https://vercel.com',
-    targetPersona: 'VP of Engineering',
-    dealSizeAcvUsd: 180000,
-  },
-  {
-    companyName: 'Honasa Consumer (Mamaearth)',
-    companyUrl: 'https://mamaearth.in',
-    targetPersona: 'VP of Growth & E-Commerce',
-    dealSizeAcvUsd: 140000,
-  },
-];
+// Strict Empty-Workspace Data Policy (Section 3): ZERO hardcoded fake starter companies.
+export const STARTER_TARGETS: QuickResearchTarget[] = [];
 
 interface PaletteItem {
   id: string;
@@ -111,16 +78,19 @@ export function CommandPalette({
 
   const items = useMemo<PaletteItem[]>(() => {
     const navItems: PaletteItem[] = [
-      { id: 'nav-guide', group: 'Navigation', label: 'How to Use', meta: '5-step walkthrough & capability guide', icon: BookOpen, onSelect: () => onSelectView('guide') },
-      { id: 'nav-workspace', group: 'Navigation', label: 'Workspace', meta: 'Single-account intelligence & DAG', icon: Layers, onSelect: () => onSelectView('workspace') },
-      { id: 'nav-accounts', group: 'Navigation', label: 'Account Twins & Business Case', meta: 'Persistent stakeholder map, CFO ROI & meeting prep', icon: Building2, onSelect: () => onSelectView('accounts') },
+      { id: 'nav-accounts', group: 'Navigation', label: 'Accounts & Stakeholder Maps', meta: 'Add real company domain, live research & verified stakeholder graph', icon: Building2, onSelect: () => onSelectView('accounts') },
+      { id: 'nav-meetings', group: 'Navigation', label: 'Meetings & Pre-Meeting Briefs', meta: 'Ingest authorised Google/Outlook events & CRM sync', icon: Calendar, onSelect: () => onSelectView('meetings') },
+      { id: 'nav-bc', group: 'Navigation', label: 'Business Case Laboratory', meta: '4-tier CFO ROI model, 2D sensitivity & expiring share links', icon: Calculator, onSelect: () => onSelectView('business_case') },
+      { id: 'nav-winloss', group: 'Navigation', label: 'Deal Intelligence & Win-Loss', meta: 'Documented win-loss retrospectives & empirical outcomes', icon: Trophy, onSelect: () => onSelectView('winloss') },
+      { id: 'nav-workspace', group: 'Navigation', label: 'Outreach Studio', meta: 'Single-account Red-Team Critic outreach DAG', icon: Layers, onSelect: () => onSelectView('workspace') },
+      { id: 'nav-integrations', group: 'Navigation', label: 'CRM & Calendar Integrations', meta: 'Salesforce, HubSpot, Google/Outlook Calendar, Apollo & webhooks', icon: Webhook, onSelect: () => onSelectView('integrations') },
+      { id: 'nav-policies', group: 'Navigation', label: 'Policies & Prompts', meta: 'Critic rubric weights & system prompts', icon: SlidersHorizontal, onSelect: () => onSelectView('policies') },
       { id: 'nav-batch', group: 'Navigation', label: 'Batch Queue', meta: 'CSV multi-account prospecting queue', icon: ListChecks, onSelect: () => onSelectView('batch') },
       { id: 'nav-dossiers', group: 'Navigation', label: 'Saved Dossiers', meta: `${savedDossiers.length} persisted account brief(s)`, icon: Archive, onSelect: () => onSelectView('dossiers') },
-      { id: 'nav-policies', group: 'Navigation', label: 'Policies & Prompts', meta: 'Critic rubric weights & system prompts', icon: SlidersHorizontal, onSelect: () => onSelectView('policies') },
-      { id: 'nav-integrations', group: 'Navigation', label: 'Integrations', meta: 'Slack, HubSpot & Zapier outbound webhooks', icon: Webhook, onSelect: () => onSelectView('integrations') },
-      { id: 'nav-evals', group: 'Navigation', label: 'Research & Evals', meta: '3-arm ablation study & 24-case audit', icon: FlaskConical, onSelect: () => onSelectView('evals') },
-      { id: 'nav-arch', group: 'Navigation', label: 'Architecture', meta: '7-node DAG & SSRF security diagram', icon: Network, onSelect: () => onSelectView('architecture') },
-      { id: 'nav-settings', group: 'Navigation', label: 'Settings', meta: 'Seller profile & LLM provider models', icon: Settings, onSelect: () => onSelectView('settings') },
+      { id: 'nav-evals', group: 'Navigation', label: 'Research & Evals', meta: 'Deterministic groundedness benchmarks & adversarial evals', icon: FlaskConical, onSelect: () => onSelectView('evals') },
+      { id: 'nav-arch', group: 'Navigation', label: 'Architecture', meta: 'Ascension V3 runtime & SSRF security boundaries', icon: Network, onSelect: () => onSelectView('architecture') },
+      { id: 'nav-guide', group: 'Navigation', label: 'How to Use', meta: 'Onboarding playbook & capability overview', icon: BookOpen, onSelect: () => onSelectView('guide') },
+      { id: 'nav-settings', group: 'Navigation', label: 'Settings', meta: 'Seller profile & Google-only OpenRouter gateway', icon: Settings, onSelect: () => onSelectView('settings') },
     ];
 
     const quickResearchItems: PaletteItem[] = STARTER_TARGETS.map((t) => ({
@@ -153,8 +123,8 @@ export function CommandPalette({
       {
         id: 'act-models',
         group: 'Actions',
-        label: 'Configure Model Provider & API Key',
-        meta: 'Gemini 2.5 Flash · OpenAI · Anthropic · Local Heuristic',
+        label: 'Configure Google-Only OpenRouter Gateway',
+        meta: 'google/gemini-3.7-flash via OpenRouter · Local Deterministic Engine',
         icon: Cpu,
         onSelect: onOpenModels,
       },

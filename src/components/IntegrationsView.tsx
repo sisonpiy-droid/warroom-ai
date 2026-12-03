@@ -1,7 +1,17 @@
 'use client';
 
-import { CheckCircle2, Loader2, Send, ShieldCheck, TestTube2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  KeyRound,
+  Loader2,
+  PlugZap,
+  RefreshCw,
+  Send,
+  ShieldCheck,
+  TestTube2,
+  Unplug,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   RunResult,
   WebhookConfig,
@@ -9,6 +19,12 @@ import type {
   WebhookFormat,
 } from '@/lib/agent/types';
 import { buildWebhookPayload, validateWebhookUrl } from '@/lib/agent/webhook';
+import type { IntegrationConnection } from '@/lib/platform/types';
+
+type WarRoomConnectorItem = IntegrationConnection & {
+  docsNote: string;
+  requiredCredentialKeys: string[];
+};
 
 interface IntegrationsViewProps {
   config: WebhookConfig;
@@ -25,8 +41,84 @@ export function IntegrationsView({
   onAppendLog,
   activeResult,
 }: IntegrationsViewProps) {
+  const [connectors, setConnectors] = useState<WarRoomConnectorItem[]>([]);
+  const [loadingConnectors, setLoadingConnectors] = useState(true);
+  const [editingProvider, setEditingProvider] = useState<string | null>(null);
+  const [credDraft, setCredDraft] = useState<Record<string, string>>({});
+  const [connectorNotice, setConnectorNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [savingConnector, setSavingConnector] = useState(false);
+
   const [dispatching, setDispatching] = useState<'dry' | 'live' | null>(null);
   const [lastBanner, setLastBanner] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const loadConnectors = useCallback(async () => {
+    setLoadingConnectors(true);
+    try {
+      const res = await fetch('/api/connectors');
+      if (!res.ok) return;
+      const data = await res.json();
+      setConnectors(data.connectors ?? []);
+    } finally {
+      setLoadingConnectors(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadConnectors();
+  }, [loadConnectors]);
+
+  const handleSaveConnector = async (provider: string) => {
+    setSavingConnector(true);
+    setConnectorNotice(null);
+    try {
+      const res = await fetch('/api/connectors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, credentials: credDraft }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setConnectorNotice({ ok: false, text: data.error || 'Failed to verify connector.' });
+        return;
+      }
+      const c = data.connector as IntegrationConnection;
+      setConnectorNotice({
+        ok: c.status === 'connected',
+        text:
+          c.status === 'connected'
+            ? `${c.displayName} verified live and credentials encrypted with AES-256-GCM.`
+            : `${c.displayName} status: ${c.status.toUpperCase()} — ${c.lastError || 'Verification did not pass.'}`,
+      });
+      setEditingProvider(null);
+      setCredDraft({});
+      await loadConnectors();
+    } catch {
+      setConnectorNotice({ ok: false, text: 'Network error configuring connector.' });
+    } finally {
+      setSavingConnector(false);
+    }
+  };
+
+  const handleDisconnectConnector = async (provider: string) => {
+    setSavingConnector(true);
+    setConnectorNotice(null);
+    try {
+      const res = await fetch('/api/connectors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, disconnect: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setConnectorNotice({ ok: false, text: data.error || 'Disconnect failed.' });
+        return;
+      }
+      setConnectorNotice({ ok: true, text: `Disconnected ${provider} and purged stored encrypted credentials.` });
+      await loadConnectors();
+    } finally {
+      setSavingConnector(false);
+    }
+  };
 
   const ssrfCheck = useMemo(() => validateWebhookUrl(config.url), [config.url]);
 
@@ -80,7 +172,152 @@ export function IntegrationsView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6 pb-20">
+      {/* CRM, Calendar & Enrichment Connectors Vault */}
+      <section className="exec-card rounded-2xl p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#ECEAE3] pb-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB]">
+              <PlugZap className="h-3 w-3" />
+              CRM, Calendar &amp; Enrichment Connectors Vault
+            </span>
+            <h1 className="mt-2 font-serif text-3xl text-[#111318]">
+              Salesforce, HubSpot, Google/Outlook Calendar &amp; Apollo Enrichment
+            </h1>
+            <p className="mt-1 text-xs text-[#4B5563]">
+              Every connector reports honest <code className="font-mono">unconnected</code> status
+              until live vendor credentials pass verification. Stored credentials are encrypted at
+              rest using AES-256-GCM per organisation.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadConnectors()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#374151] hover:bg-white"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Refresh Status
+          </button>
+        </div>
+
+        {connectorNotice && (
+          <div
+            className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+              connectorNotice.ok
+                ? 'border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]'
+                : 'border-[#D97706]/35 bg-[#FFFBEB] text-[#92400E]'
+            }`}
+          >
+            {connectorNotice.text}
+          </div>
+        )}
+
+        {loadingConnectors ? (
+          <div className="py-4 text-center text-xs text-[#6B7280]">
+            Loading connector vault status...
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {connectors.map((c) => (
+              <div
+                key={c.provider}
+                className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-4 space-y-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-semibold text-[#111318]">{c.displayName}</div>
+                    <div className="font-mono text-[10px] uppercase text-[#6B7280]">
+                      {c.category} · {c.authType}
+                    </div>
+                  </div>
+                  <span
+                    className={`rounded-full px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase ${
+                      c.status === 'connected'
+                        ? 'bg-[#ECFDF5] text-[#065F46]'
+                        : c.status === 'auth_error'
+                          ? 'bg-[#FEE2E2] text-[#991B1B]'
+                          : 'bg-[#E5E7EB] text-[#374151]'
+                    }`}
+                  >
+                    {c.status}
+                  </span>
+                </div>
+
+                <p className="text-[11.5px] leading-relaxed text-[#4B5563]">{c.docsNote}</p>
+
+                {c.lastError && (
+                  <p className="rounded-lg bg-white px-2.5 py-1.5 font-mono text-[10px] text-[#9A3412]">
+                    {c.lastError}
+                  </p>
+                )}
+
+                {editingProvider === c.provider ? (
+                  <div className="space-y-2 rounded-lg border border-[#2563EB]/25 bg-white p-3">
+                    {c.requiredCredentialKeys.map((key) => (
+                      <input
+                        key={key}
+                        type={key.toLowerCase().includes('url') ? 'url' : 'password'}
+                        value={credDraft[key] || ''}
+                        onChange={(e) =>
+                          setCredDraft((prev) => ({ ...prev, [key]: e.target.value }))
+                        }
+                        placeholder={`Enter ${key}`}
+                        className="w-full rounded-lg border border-[#D5D2C8] px-2.5 py-1.5 font-mono text-[11px]"
+                      />
+                    ))}
+                    <div className="flex justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingProvider(null);
+                          setCredDraft({});
+                        }}
+                        className="rounded-lg border border-[#E5E3DC] px-2.5 py-1 text-[11px]"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        disabled={savingConnector}
+                        onClick={() => void handleSaveConnector(c.provider)}
+                        className="rounded-lg bg-[#2563EB] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                      >
+                        {savingConnector ? 'Verifying...' : 'Encrypt & Verify Live'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingProvider(c.provider);
+                        setCredDraft({});
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#2563EB]/30 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-[#EFF6FF]"
+                    >
+                      <KeyRound className="h-3 w-3" />
+                      {c.hasCredentials ? 'Update Credentials' : 'Connect'}
+                    </button>
+                    {c.hasCredentials && (
+                      <button
+                        type="button"
+                        disabled={savingConnector}
+                        onClick={() => void handleDisconnectConnector(c.provider)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#DC2626]/30 bg-white px-2.5 py-1 text-[11px] font-medium text-[#DC2626] hover:bg-[#FEF2F2]"
+                      >
+                        <Unplug className="h-3 w-3" />
+                        Disconnect
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       <div className="rounded-lg border border-[#E5E3DC] bg-white p-4">
         <h2 className="text-[15px] font-semibold text-[#111318]">
           Outbound Webhook Integrations

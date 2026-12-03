@@ -1,19 +1,23 @@
 import { NextResponse } from 'next/server';
 import { resolveLlmRuntime } from '@/lib/agent/llm';
 import { isAuthSecretConfigured } from '@/lib/platform/auth';
-import { getStorageMode, loadPlatformState } from '@/lib/platform/store';
+import { listRegisteredStepHandlers } from '@/lib/platform/controlPlane';
+import { SCHEMA_VERSION } from '@/lib/platform/db';
+import { isOpenRouterConfigured, VERIFIED_GOOGLE_MODELS } from '@/lib/platform/openrouter';
+import { getDbStatusSummary, getStorageMode, loadPlatformState } from '@/lib/platform/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const runtimeInfo = resolveLlmRuntime();
-  let schemaVersion = '0001_ascension_core';
+  const databaseStatus = getDbStatusSummary();
+  let schemaVersion = SCHEMA_VERSION;
   try {
     const state = await loadPlatformState();
-    schemaVersion = state.schemaVersion || '0001_ascension_core';
+    schemaVersion = state.schemaVersion || SCHEMA_VERSION;
   } catch {
-    // Preserve default schemaVersion on transient probe error
+    // Preserve normalized V3 schemaVersion on transient probe error
   }
 
   return NextResponse.json({
@@ -21,12 +25,17 @@ export async function GET() {
     service: 'warroom-ai',
     version: '3.0.0',
     dagNodes: 7,
-    supportedProviders: ['gemini', 'openai', 'anthropic', 'none'],
+    llmPolicy: 'google-only-openrouter',
+    openRouterConfigured: isOpenRouterConfigured(),
+    verifiedGoogleModels: VERIFIED_GOOGLE_MODELS,
+    supportedProviders: ['gemini', 'none'],
     defaultMode: runtimeInfo ? 'live-llm' : 'hybrid-deterministic',
     defaultProvider: runtimeInfo ? runtimeInfo.provider : 'none',
-    defaultModel: runtimeInfo ? runtimeInfo.model : 'warroom-v3-heuristic-dag',
+    defaultModel: runtimeInfo ? runtimeInfo.model : 'warroom-v3-deterministic-runtime',
     storageMode: getStorageMode(),
     schemaVersion,
+    databaseStatus,
+    registeredHandlers: listRegisteredStepHandlers(),
     authSecretConfigured: isAuthSecretConfigured(),
     timestamp: new Date().toISOString(),
   });

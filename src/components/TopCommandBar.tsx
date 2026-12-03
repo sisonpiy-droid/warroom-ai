@@ -1,19 +1,16 @@
 'use client';
 
 import {
-  Archive,
-  BookOpen,
   Building2,
+  Calculator,
+  Calendar,
   Command,
   Download,
-  FlaskConical,
   Layers,
-  ListChecks,
   Menu,
-  Network,
   Search,
   Settings,
-  SlidersHorizontal,
+  Trophy,
   Webhook,
   X,
 } from 'lucide-react';
@@ -44,15 +41,12 @@ const NAV_ITEMS: Array<{
   shortLabel: string;
   icon: typeof Layers;
 }> = [
-  { id: 'guide', label: 'How to Use', shortLabel: 'How to Use', icon: BookOpen },
-  { id: 'workspace', label: 'Workspace', shortLabel: 'Workspace', icon: Layers },
-  { id: 'accounts', label: 'Account Twins & Business Case', shortLabel: 'Account Twins', icon: Building2 },
-  { id: 'batch', label: 'Batch Queue', shortLabel: 'Batch', icon: ListChecks },
-  { id: 'dossiers', label: 'Dossiers', shortLabel: 'Dossiers', icon: Archive },
-  { id: 'policies', label: 'Policies', shortLabel: 'Policies', icon: SlidersHorizontal },
-  { id: 'integrations', label: 'Integrations', shortLabel: 'Integrations', icon: Webhook },
-  { id: 'evals', label: 'Evals', shortLabel: 'Evals', icon: FlaskConical },
-  { id: 'architecture', label: 'Architecture', shortLabel: 'Architecture', icon: Network },
+  { id: 'accounts', label: 'Accounts & Stakeholder Maps', shortLabel: 'Accounts', icon: Building2 },
+  { id: 'meetings', label: 'Upcoming Meetings & Briefs', shortLabel: 'Meetings & Briefs', icon: Calendar },
+  { id: 'business_case', label: 'Business Case Laboratory', shortLabel: 'Business Case Lab', icon: Calculator },
+  { id: 'winloss', label: 'Deal Intelligence & Win-Loss', shortLabel: 'Win-Loss Intel', icon: Trophy },
+  { id: 'workspace', label: 'Outreach Studio', shortLabel: 'Outreach Studio', icon: Layers },
+  { id: 'integrations', label: 'CRM & Calendar Integrations', shortLabel: 'CRM & Calendar', icon: Webhook },
   { id: 'settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
 ];
 
@@ -75,13 +69,7 @@ export function TopCommandBar({
 }: TopCommandBarProps) {
   const displayWorkspace = workspaceName.trim() || 'WarRoom AI';
   const providerLabel =
-    activeProvider === 'gemini'
-      ? 'Gemini'
-      : activeProvider === 'openai'
-        ? 'OpenAI'
-        : activeProvider === 'anthropic'
-          ? 'Anthropic'
-          : 'Local Heuristic';
+    activeProvider === 'gemini' ? 'Google OpenRouter' : 'Deterministic Engine';
 
   return (
     <>
@@ -101,7 +89,7 @@ export function TopCommandBar({
 
             <button
               type="button"
-              onClick={() => onSelectView('guide')}
+              onClick={() => onSelectView('accounts')}
               className="group flex min-w-0 items-center gap-2.5 text-left"
             >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2563EB] text-white shadow-sm transition group-hover:bg-[#1D4ED8]">

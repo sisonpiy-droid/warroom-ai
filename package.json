@@ -3,14 +3,14 @@
   "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "Enterprise Multi-Agent B2B Revenue Intelligence & Red-Team Critic Engine",
+  "description": "WarRoom AI — Mature CFO-Ready Account Intelligence & Collaborative Business Case Platform (Project Ascension V3)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --import tsx --test test/agent.test.mjs test/ascension-platform.test.mjs",
-    "eval": "node eval/run-eval.mjs",
+    "test": "node --import tsx --test test/agent.test.mjs test/ascension-platform.test.mjs test/ascension-v3-core.test.mjs test/warroom-v3.test.mjs",
+    "eval": "node --import tsx eval/run-eval.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "eval:ascension": "node --import tsx eval/run-ascension-eval.mjs"
   },

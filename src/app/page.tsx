@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccountIntelligenceStudio } from '@/components/AccountIntelligenceStudio';
 import type { AppView } from '@/components/AppSidebar';
 import { BatchQueueView } from '@/components/BatchQueueView';
+import { BusinessCaseLabView } from '@/components/BusinessCaseLabView';
 import {
   CommandPalette,
-  STARTER_TARGETS,
   type QuickResearchTarget,
 } from '@/components/CommandPalette';
 import { HowToUseView } from '@/components/HowToUseView';
 import { IntegrationsView } from '@/components/IntegrationsView';
+import { MeetingsBriefsView } from '@/components/MeetingsBriefsView';
 import {
   AscensionPlatformDock,
   type PlatformTheme,
@@ -21,6 +22,7 @@ import { SavedDossiersView } from '@/components/SavedDossiersView';
 import { SettingsView } from '@/components/SettingsView';
 import { SystemArchitectureView } from '@/components/SystemArchitectureView';
 import { TopCommandBar } from '@/components/TopCommandBar';
+import { WinLossLearningView } from '@/components/WinLossLearningView';
 import {
   WorkspaceView,
   type WorkspaceRunForm,
@@ -99,35 +101,11 @@ const WARROOM_PLATFORM_THEME: PlatformTheme = {
   mutedText: 'text-[#6B7280]',
 };
 
-const DEFAULT_BATCH_ROWS: BatchAccountRow[] = [
-  {
-    id: 'row-stripe',
-    companyName: 'Stripe',
-    companyUrl: 'https://stripe.com',
-    targetPersona: 'VP of Platform Engineering',
-    dealSizeAcvUsd: 260000,
-    status: 'queued',
-  },
-  {
-    id: 'row-notion',
-    companyName: 'Notion',
-    companyUrl: 'https://notion.so',
-    targetPersona: 'Head of AI Engineering',
-    dealSizeAcvUsd: 180000,
-    status: 'queued',
-  },
-  {
-    id: 'row-razorpay',
-    companyName: 'Razorpay',
-    companyUrl: 'https://razorpay.com',
-    targetPersona: 'VP of Payments Infrastructure',
-    dealSizeAcvUsd: 190000,
-    status: 'queued',
-  },
-];
+// Strict Empty-Workspace Data Policy (Section 3): ZERO pre-populated fake target companies.
+const DEFAULT_BATCH_ROWS: BatchAccountRow[] = [];
 
 export default function WarRoomV3App() {
-  const [activeView, setActiveView] = useState<AppView>('guide');
+  const [activeView, setActiveView] = useState<AppView>('accounts');
   const [uxLayer, setUxLayer] = useState<UxLayer>('executive');
   const [activeOrgId, setActiveOrgId] = useState<string>('default');
   const [activeAccountCtx, setActiveAccountCtx] = useState<{
@@ -154,10 +132,10 @@ export default function WarRoomV3App() {
   const [serverDefaultProvider, setServerDefaultProvider] = useState<LlmProvider>('none');
 
   const [form, setForm] = useState<WorkspaceRunForm>({
-    companyName: STARTER_TARGETS[0].companyName,
-    companyUrl: STARTER_TARGETS[0].companyUrl,
-    targetPersona: STARTER_TARGETS[0].targetPersona,
-    dealSizeAcvUsd: STARTER_TARGETS[0].dealSizeAcvUsd,
+    companyName: '',
+    companyUrl: '',
+    targetPersona: '',
+    dealSizeAcvUsd: 0,
     criticThreshold: DEFAULT_SELLER_PROFILE.defaultCriticThreshold,
     maxRetries: DEFAULT_SELLER_PROFILE.defaultMaxRetries,
     skipWebFetch: false,
@@ -397,10 +375,10 @@ export default function WarRoomV3App() {
       });
     } else {
       setForm({
-        companyName: STARTER_TARGETS[0].companyName,
-        companyUrl: STARTER_TARGETS[0].companyUrl,
-        targetPersona: loadedSeller.defaultPersona || STARTER_TARGETS[0].targetPersona,
-        dealSizeAcvUsd: loadedSeller.defaultAcvUsd || STARTER_TARGETS[0].dealSizeAcvUsd,
+        companyName: '',
+        companyUrl: '',
+        targetPersona: loadedSeller.defaultPersona || '',
+        dealSizeAcvUsd: loadedSeller.defaultAcvUsd || 0,
         criticThreshold: loadedSeller.defaultCriticThreshold,
         maxRetries: loadedSeller.defaultMaxRetries,
         skipWebFetch: false,
@@ -408,11 +386,11 @@ export default function WarRoomV3App() {
       });
     }
 
-    // Default to Home / Guide until user activates workspace; returning activated users open to Workspace
-    if (hasWorked) {
-      setActiveView('workspace');
+    // Default to clean Accounts workspace on startup (Strict Empty-Workspace Policy)
+    if (hasWorked && loadedDossiers.length > 0) {
+      setActiveView('accounts');
     } else {
-      setActiveView('guide');
+      setActiveView('accounts');
     }
   }, []);
 
@@ -642,6 +620,18 @@ export default function WarRoomV3App() {
             activeDossier={activeResult}
             onActiveAccountChange={setActiveAccountCtx}
           />
+        )}
+
+        {activeView === 'meetings' && (
+          <MeetingsBriefsView key={`meetings-${activeOrgId}`} />
+        )}
+
+        {activeView === 'business_case' && (
+          <BusinessCaseLabView key={`bc-${activeOrgId}`} />
+        )}
+
+        {activeView === 'winloss' && (
+          <WinLossLearningView key={`wl-${activeOrgId}`} />
         )}
 
         {activeView === 'batch' && (

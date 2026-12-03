@@ -1,3 +1,9 @@
+import {
+  VERIFIED_GOOGLE_MODELS,
+  callGoogleViaOpenRouter,
+  getOpenRouterApiKey,
+  normalizeGoogleModelId,
+} from '../platform/openrouter';
 import { DEFAULT_AGENT_PROMPTS } from './prompts.ts';
 import type {
   CriticEvaluation,
@@ -10,9 +16,9 @@ import type {
 } from './types.ts';
 
 export const DEFAULT_MODELS: Record<LlmProvider, string> = {
-  gemini: 'gemini-2.5-flash',
-  openai: 'gpt-4o-mini',
-  anthropic: 'claude-3-5-haiku-latest',
+  gemini: VERIFIED_GOOGLE_MODELS.default,
+  openai: VERIFIED_GOOGLE_MODELS.default,
+  anthropic: VERIFIED_GOOGLE_MODELS.default,
   none: 'warroom-v3-heuristic-dag',
 };
 
@@ -28,45 +34,25 @@ export function resolveLlmRuntime(requestConfig?: LlmConfig): ResolvedLlmRuntime
     return null;
   }
 
-  if (requestConfig?.provider && requestConfig.apiKey?.trim()) {
-    const provider = requestConfig.provider;
-    return {
-      provider,
-      apiKey: requestConfig.apiKey.trim(),
-      model: requestConfig.model?.trim() || DEFAULT_MODELS[provider],
-      baseUrl: requestConfig.baseUrl?.trim() || process.env.OPENAI_BASE_URL || undefined,
-    };
+  if (requestConfig?.provider === 'openai' || requestConfig?.provider === 'anthropic') {
+    return null;
   }
 
-  const geminiEnv = process.env.GEMINI_API_KEY?.trim();
-  if (geminiEnv) {
-    return {
-      provider: 'gemini',
-      apiKey: geminiEnv,
-      model: DEFAULT_MODELS.gemini,
-    };
+  const key = requestConfig?.apiKey?.trim() || getOpenRouterApiKey();
+  if (!key) return null;
+
+  let model: string = VERIFIED_GOOGLE_MODELS.default;
+  try {
+    model = normalizeGoogleModelId(requestConfig?.model, 'default');
+  } catch {
+    model = VERIFIED_GOOGLE_MODELS.default;
   }
 
-  const openaiEnv = process.env.OPENAI_API_KEY?.trim();
-  if (openaiEnv) {
-    return {
-      provider: 'openai',
-      apiKey: openaiEnv,
-      model: DEFAULT_MODELS.openai,
-      baseUrl: process.env.OPENAI_BASE_URL?.trim() || undefined,
-    };
-  }
-
-  const anthropicEnv = process.env.ANTHROPIC_API_KEY?.trim();
-  if (anthropicEnv) {
-    return {
-      provider: 'anthropic',
-      apiKey: anthropicEnv,
-      model: DEFAULT_MODELS.anthropic,
-    };
-  }
-
-  return null;
+  return {
+    provider: 'gemini',
+    apiKey: key,
+    model,
+  };
 }
 
 function sanitizeProviderError(err: unknown, status?: number): string {
@@ -98,122 +84,22 @@ async function callStructuredJsonLlm<T>(
   userPrompt: string,
   timeoutMs = 15000
 ): Promise<T> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const res = await callGoogleViaOpenRouter({
+    apiKey: runtime.apiKey,
+    model: runtime.model,
+    systemPrompt,
+    userPrompt,
+    temperature: 0.3,
+    maxTokens: 2400,
+    jsonMode: true,
+    timeoutMs,
+  });
 
-  try {
-    if (runtime.provider === 'gemini') {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        runtime.model
-      )}:generateContent?key=${encodeURIComponent(runtime.apiKey)}`;
-
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: {
-            temperature: 0.35,
-            responseMimeType: 'application/json',
-          },
-        }),
-      });
-
-      clearTimeout(timer);
-      if (!res.ok) {
-        throw new Error(sanitizeProviderError(null, res.status));
-      }
-
-      const data = (await res.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-      };
-      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) {
-        throw new Error('Empty JSON response from Gemini.');
-      }
-      return parseJsonResponse<T>(rawText);
-    }
-
-    if (runtime.provider === 'anthropic') {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        signal: controller.signal,
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': runtime.apiKey,
-          'anthropic-version': '2023-06-01',
-        },
-        body: JSON.stringify({
-          model: runtime.model,
-          max_tokens: 2400,
-          temperature: 0.35,
-          system: systemPrompt,
-          messages: [
-            {
-              role: 'user',
-              content: `${userPrompt}\n\nRespond with valid raw JSON only.`,
-            },
-          ],
-        }),
-      });
-
-      clearTimeout(timer);
-      if (!res.ok) {
-        throw new Error(sanitizeProviderError(null, res.status));
-      }
-
-      const data = (await res.json()) as {
-        content?: Array<{ type?: string; text?: string }>;
-      };
-      const rawText = data.content?.find((b) => b.type === 'text')?.text;
-      if (!rawText) {
-        throw new Error('Empty JSON response from Anthropic.');
-      }
-      return parseJsonResponse<T>(rawText);
-    }
-
-    // OpenAI / OpenAI-compatible path
-    const baseUrl = (runtime.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
-    const res = await fetch(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${runtime.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: runtime.model,
-        temperature: 0.35,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-      }),
-    });
-
-    clearTimeout(timer);
-    if (!res.ok) {
-      throw new Error(sanitizeProviderError(null, res.status));
-    }
-
-    const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const rawText = data.choices?.[0]?.message?.content;
-    if (!rawText) {
-      throw new Error('Empty JSON response from OpenAI.');
-    }
-    return parseJsonResponse<T>(rawText);
-  } catch (err) {
-    clearTimeout(timer);
-    if (err instanceof Error && err.message.includes('automatically fell back')) {
-      throw err;
-    }
-    throw new Error(sanitizeProviderError(err));
+  if (!res.ok || !res.text) {
+    throw new Error(res.error || sanitizeProviderError(null, res.httpStatus));
   }
+
+  return parseJsonResponse<T>(res.text);
 }
 
 export interface ModelConnectivityResult {
@@ -244,7 +130,18 @@ export async function testLlmConnectivity(
     };
   }
 
-  const apiKey = config?.apiKey?.trim();
+  if (provider === 'openai' || provider === 'anthropic') {
+    return {
+      ok: false,
+      provider,
+      model,
+      latencyMs: Math.max(1, Math.round(performance.now() - started)),
+      httpStatus: 400,
+      message: 'POLICY_BLOCKED: Only Google models ("google/...") via OpenRouter are permitted.',
+    };
+  }
+
+  const apiKey = config?.apiKey?.trim() || getOpenRouterApiKey();
   if (!apiKey) {
     return {
       ok: false,
@@ -252,106 +149,52 @@ export async function testLlmConnectivity(
       model,
       latencyMs: Math.max(1, Math.round(performance.now() - started)),
       httpStatus: 400,
-      message: `API key required to test ${provider} (${model}) connectivity.`,
+      message: 'OPENROUTER_API_KEY required to test Google-via-OpenRouter connectivity.',
     };
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-
+  let googleModel: string = VERIFIED_GOOGLE_MODELS.default;
   try {
-    let res: Response;
-    if (provider === 'gemini') {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        model
-      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      res = await fetch(endpoint, {
-        method: 'POST',
-        signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: 'Reply with OK.' }] }],
-          generationConfig: { maxOutputTokens: 8, temperature: 0 },
-        }),
-      });
-    } else if (provider === 'anthropic') {
-      res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        signal: controller.signal,
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-        },
-        body: JSON.stringify({
-          model,
-          max_tokens: 8,
-          messages: [{ role: 'user', content: 'Reply with OK.' }],
-        }),
-      });
-    } else {
-      const baseUrl = (config?.baseUrl?.trim() || 'https://api.openai.com/v1').replace(/\/+$/, '');
-      res = await fetch(`${baseUrl}/chat/completions`, {
-        method: 'POST',
-        signal: controller.signal,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model,
-          max_tokens: 8,
-          temperature: 0,
-          messages: [{ role: 'user', content: 'Reply with OK.' }],
-        }),
-      });
-    }
-
-    clearTimeout(timer);
-    const latencyMs = Math.max(1, Math.round(performance.now() - started));
-
-    if (!res.ok) {
-      const reason =
-        res.status === 401 || res.status === 403
-          ? 'Authentication failed (invalid or unauthorized API key).'
-          : res.status === 404
-            ? `Model "${model}" not found on ${provider}.`
-            : res.status === 429
-              ? 'Rate limit or quota exceeded (HTTP 429).'
-              : `Upstream provider returned HTTP ${res.status}.`;
-      return {
-        ok: false,
-        provider,
-        model,
-        latencyMs,
-        httpStatus: res.status,
-        message: reason,
-      };
-    }
-
-    return {
-      ok: true,
-      provider,
-      model,
-      latencyMs,
-      httpStatus: res.status,
-      message: `Connected to ${provider} (${model}) in ${latencyMs}ms.`,
-    };
+    googleModel = normalizeGoogleModelId(model, 'default');
   } catch (err) {
-    clearTimeout(timer);
-    const latencyMs = Math.max(1, Math.round(performance.now() - started));
-    const isAbort = err instanceof Error && err.name === 'AbortError';
     return {
       ok: false,
       provider,
       model,
-      latencyMs,
-      httpStatus: isAbort ? 408 : 503,
-      message: isAbort
-        ? `Connectivity probe timed out after 8000ms.`
-        : `Unable to reach ${provider} endpoint in current network.`,
+      latencyMs: Math.max(1, Math.round(performance.now() - started)),
+      httpStatus: 400,
+      message: err instanceof Error ? err.message : 'Non-Google model blocked.',
     };
   }
+
+  const probe = await callGoogleViaOpenRouter({
+    apiKey,
+    model: googleModel,
+    userPrompt: 'Reply with OK.',
+    maxTokens: 12,
+    temperature: 0,
+    timeoutMs: 8000,
+  });
+
+  if (!probe.ok) {
+    return {
+      ok: false,
+      provider,
+      model: googleModel,
+      latencyMs: probe.latencyMs,
+      httpStatus: probe.httpStatus ?? 503,
+      message: probe.error || 'OpenRouter Google check failed.',
+    };
+  }
+
+  return {
+    ok: true,
+    provider,
+    model: probe.modelUsed,
+    latencyMs: probe.latencyMs,
+    httpStatus: 200,
+    message: `Connected to Google via OpenRouter (${probe.modelUsed}) in ${probe.latencyMs}ms.`,
+  };
 }
 
 export async function generateStrategistWithLlm(

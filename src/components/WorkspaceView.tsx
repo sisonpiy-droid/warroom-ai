@@ -81,62 +81,7 @@ const WORKSPACE_STARTER_CARDS: Array<{
     critic: string;
     roi: string;
   };
-}> = [
-  {
-    target: {
-      companyName: 'Stripe',
-      companyUrl: 'https://stripe.com',
-      targetPersona: 'VP of Platform Engineering & Developer Experience',
-      dealSizeAcvUsd: 260000,
-    },
-    sector: 'Global Payments & FinTech Infrastructure',
-    domain: 'stripe.com',
-    accentBg: 'bg-[#EFF6FF]',
-    accentText: 'text-[#2563EB]',
-    outputs: {
-      scrape: 'Live HTML pricing, enterprise API & SOC-2 cues from stripe.com',
-      committee: 'VP Platform (Champion) · CFO (Econ Buyer) · CISO (Blocker)',
-      critic: '5-dimension Red-Team rubric · Target ≥ 85/100 · [E1]–[E6] grounded',
-      roi: '$260,000 ACV baseline · 3Y NPV, payback & quarterly delay cost',
-    },
-  },
-  {
-    target: {
-      companyName: 'Razorpay',
-      companyUrl: 'https://razorpay.com',
-      targetPersona: 'VP of Payments Infrastructure',
-      dealSizeAcvUsd: 190000,
-    },
-    sector: 'Enterprise Payments & Banking Stack',
-    domain: 'razorpay.com',
-    accentBg: 'bg-[#FFF7ED]',
-    accentText: 'text-[#EA580C]',
-    outputs: {
-      scrape: 'Live HTML checkout, enterprise payment gateway & compliance signals',
-      committee: 'VP Payments Infra (Champion) · CRO/CFO · InfoSec Lead (Blocker)',
-      critic: 'Sentence-level claim audit · Zero-fluff hallucination quarantine',
-      roi: '$190,000 ACV baseline · Editable payback curve & inaction burn',
-    },
-  },
-  {
-    target: {
-      companyName: 'Vercel',
-      companyUrl: 'https://vercel.com',
-      targetPersona: 'VP of Engineering',
-      dealSizeAcvUsd: 180000,
-    },
-    sector: 'Frontend Cloud & AI Infrastructure',
-    domain: 'vercel.com',
-    accentBg: 'bg-[#ECFDF5]',
-    accentText: 'text-[#059669]',
-    outputs: {
-      scrape: 'Live HTML edge runtime, enterprise cloud & security posture quotes',
-      committee: 'VP Engineering (Champion) · VP Finance · Platform Sec (Blocker)',
-      critic: 'Bounded V1→V3 self-healing rewrite · Verified multi-channel drafts',
-      roi: '$180,000 ACV baseline · Quantified CFO memo & HubSpot v3 pack',
-    },
-  },
-];
+}> = [];
 
 function CitedText({
   text,
@@ -408,33 +353,18 @@ export function WorkspaceView({
           </div>
         </form>
 
-        {/* Subtle Starter Examples Row */}
+        {/* Workspace Seller Summary */}
         <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEAE3] pt-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11.5px] font-medium text-[#6B7280]">Quick target:</span>
-            {STARTER_TARGETS.map((t) => {
-              const host = t.companyUrl.replace(/^https?:\/\//, '');
-              const active = form.companyUrl.toLowerCase().includes(host);
-              return (
-                <button
-                  key={t.companyName}
-                  type="button"
-                  onClick={() => onQuickTarget(t)}
-                  className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium transition ${
-                    active
-                      ? 'border-[#2563EB]/35 bg-[#EFF6FF] text-[#2563EB]'
-                      : 'border-[#E5E3DC] bg-[#F7F6F2] text-[#4B5563] hover:border-[#2563EB]/40 hover:bg-white hover:text-[#111318]'
-                  }`}
-                >
-                  {host}
-                </button>
-              );
-            })}
+            <span className="text-[11.5px] font-medium text-[#6B7280]">
+              Enter any real public company URL above — zero hardcoded fake prospect accounts.
+            </span>
           </div>
           <span className="font-mono text-[11px] text-[#6B7280]">
             Seller:{' '}
             <span className="font-medium text-[#111318]">
-              {sellerProfile.companyName} · {sellerProfile.sellerProduct}
+              {sellerProfile.companyName || 'Configure in Settings'}
+              {sellerProfile.sellerProduct ? ` · ${sellerProfile.sellerProduct}` : ''}
             </span>
           </span>
         </div>
@@ -624,97 +554,17 @@ export function WorkspaceView({
               </div>
             </div>
 
-            {/* 3 Curated Live Enterprise Starter Cards */}
-            <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
-              {WORKSPACE_STARTER_CARDS.map((card) => (
-                <div
-                  key={card.target.companyName}
-                  className="exec-card-hover flex flex-col justify-between rounded-xl border border-[#E5E3DC] bg-[#FAF9F6]/70 p-5"
-                >
-                  <div>
-                    {/* Account Identity Header */}
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-serif text-[22px] leading-none text-[#111318]">
-                            {card.target.companyName}
-                          </span>
-                          <span
-                            className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${card.accentBg} ${card.accentText}`}
-                          >
-                            {card.domain}
-                          </span>
-                        </div>
-                        <div className="mt-1 text-[11.5px] text-[#6B7280]">{card.sector}</div>
-                      </div>
-                      <div className="rounded-lg border border-[#E5E3DC] bg-white px-2.5 py-1 text-right">
-                        <div className="font-mono text-[9px] uppercase tracking-wider text-[#6B7280]">
-                          Target ACV
-                        </div>
-                        <div className="font-mono text-[12px] font-bold text-[#111318] tabular-nums">
-                          {formatUsd(card.target.dealSizeAcvUsd)}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Persona Pill */}
-                    <div className="mt-3 rounded-lg border border-[#ECEAE3] bg-white px-3 py-1.5 text-[11.5px] text-[#4B5563]">
-                      <span className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#6B7280]">
-                        Buyer:{' '}
-                      </span>
-                      <span className="font-medium text-[#111318]">{card.target.targetPersona}</span>
-                    </div>
-
-                    {/* Expected 7-Node Pipeline Outputs */}
-                    <div className="mt-3.5 space-y-2">
-                      <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#6B7280]">
-                        Expected 7-Node Pipeline Outputs
-                      </div>
-                      <div className="space-y-1.5 text-[11.5px] leading-snug text-[#374151]">
-                        <div className="flex items-start gap-2">
-                          <Globe className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
-                          <span>
-                            <strong className="text-[#111318]">Live HTML Scrape:</strong>{' '}
-                            {card.outputs.scrape}
-                          </span>
-                        </div>
-                        <div className="flex items-start gap-2">
-                          <Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#059669]" />
-                          <span>
-                            <strong className="text-[#111318]">Buying Committee Map:</strong>{' '}
-                            {card.outputs.committee}
-                          </span>
-                        </div>
-                        <div className="flex items-start gap-2">
-                          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#EA580C]" />
-                          <span>
-                            <strong className="text-[#111318]">Critic Convergence Score:</strong>{' '}
-                            {card.outputs.critic}
-                          </span>
-                        </div>
-                        <div className="flex items-start gap-2">
-                          <Calculator className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
-                          <span>
-                            <strong className="text-[#111318]">Editable ROI Model:</strong>{' '}
-                            {card.outputs.roi}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 1-Click Trigger */}
-                  <button
-                    type="button"
-                    disabled={isRunning}
-                    onClick={() => onQuickTarget(card.target)}
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8] disabled:opacity-60"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>Run Live Intelligence Loop →</span>
-                  </button>
-                </div>
-              ))}
+            {/* Empty State Guidance — Strict Empty Workspace Policy */}
+            <div className="mt-5 rounded-xl border border-dashed border-[#D5D2C8] bg-[#FAF9F6] p-6 text-center">
+              <Globe className="mx-auto h-7 w-7 text-[#2563EB]" />
+              <h4 className="mt-2.5 text-sm font-semibold text-[#111318]">
+                Ready to Research a Real Account
+              </h4>
+              <p className="mx-auto mt-1 max-w-lg text-xs text-[#4B5563]">
+                Enter a real prospect company name, public URL, and target persona in the bar above
+                (and configure your seller profile in Settings) to run SSRF-safe public HTML
+                extraction and bounded Red-Team Critic verification.
+              </p>
             </div>
           </section>
         )

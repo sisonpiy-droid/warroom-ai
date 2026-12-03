@@ -1,23 +1,40 @@
 # WarRoom AI — Product Requirements Document (PRD)
 
-**Date:** 2026-12-02
+**Release:** Project Ascension V3 (`warroom-ai@3.0.0`)  
+**Last Verified:** 2026-12-03  
+**Verification Basis:** `npx tsc --noEmit` (EXIT 0), `npm test` (40/40 PASS), `npm run build` (Next.js 15.5.29, EXIT 0, 27 routes).
 
-## Functional Requirements & Verification Matrix
-| Feature | Business Problem | Impl Status | Backend | Frontend | Integration | Agent Workflow | Test Status | Dependencies | Known Limitations |
-|---|---|---|---|---|---|---|---|---|---|
-| Persistent Account Digital Twin & Stakeholder Gating | Maintain longitudinal account memory and never present inferred contacts as verified | Implemented | GET/POST/PATCH /api/accounts | AccountIntelligenceStudio | Persisted per org + Evidence Ledger | Loop A + Loop G | Unit + ASC-04/05/10 PASS | None | Live LinkedIn enrichment requires licensed provider credentials |
-| Editable Deterministic Customer Business Case Engine | Build CFO-credible ROI cases separating customer-measured inputs from seller hypotheses | Implemented | POST/PATCH /api/accounts | AccountIntelligenceStudio (Business Case tab) | Pure TypeScript Conservative/Base/Upside NPV & Payback | ModelGateway deterministic_math | Unit + ASC-01/08/09 PASS | None | Multi-year tax/depreciation modeling outside scope |
-| Buying-Signal Filter, Battlecards & Meeting Prep | Strip PR fluff/rumors and prepare evidence-backed discovery & objection handling | Implemented | POST /api/run & /api/accounts | Workspace + AccountIntelligenceStudio | SSRF live web scrape + meeting notes ingestion | Loop B (Critic Convergence) | Unit #1-19 + ASC-02/03/06/07 PASS | None | Live CRM writeback (Salesforce/HubSpot OAuth) requires customer keys; JSON/CSV export ready |
-| Multi-Tenant Auth, RBAC, Control Plane & Assistant | Enforce org separation, durable workflows, and outcome learning Loop E | Implemented | /api/{auth,org,control-plane,memory,evidence,assistant} | AscensionPlatformDock | HttpOnly HMAC cookies + PostgreSQL schema | Loops A–G | Unit + ASC-11/12 PASS | Set DATABASE_URL & AUTH_SECRET in prod | SSO/SAML not yet wired |
+## Classification Legend
+- **Implemented and verified** — Built in code and proven via automated tests, TypeScript check, and production build.
+- **Implemented but externally blocked** — Code, contracts, and failure handling are verified locally; live external execution is blocked by missing/invalid third-party credentials or unprovisioned cloud infrastructure.
+- **Partially implemented** — Core capability exists, with documented scope or hardening gaps.
+- **Not implemented** — Not yet built in the repository.
+- **Intentionally deferred with justification** — Explicitly out of V3 scope for documented product/governance reasons.
 
+## Functional Requirements & Status Matrix
 
-## Progressive Disclosure UX Requirements (Implemented)
-1. **Executive Layer (`executive`):** Verdicts, key risks, discrepancy banners, and high-level impact KPIs.
-2. **Operator Layer (`operator`):** Full editing, document intake, comparison matrices, hypothesis/experiment/prevention management, and team collaboration.
-3. **Advanced Intelligence Layer (`advanced`):** Agent Control Plane runs, OpenTelemetry spans, 4-layer memory graph search, evidence integrity audits, and unseen evaluation diagnostics.
+| Requirement | Status | Verified Implementation | Verification Evidence | Dependencies / Blockers |
+|---|---|---|---|---|
+| **Strict Empty-Workspace Data Policy** (zero fake companies, stakeholders, meetings, or fabricated ROI defaults) | **Implemented and verified** | `src/lib/agent/presets.ts`, `src/lib/storage.ts`, `src/lib/platform/appConfig.ts`, `src/lib/agent/businessCaseLab.ts` | `test/agent.test.mjs` (#1), `test/ascension-v3-core.test.mjs` (#2), `test/warroom-v3.test.mjs` (#1) | None |
+| **Persistent Account Digital Twin & Verified-vs-Inferred Stakeholder Gating** | **Implemented and verified** | `src/lib/agent/accountIntelligence.ts`, `src/app/api/accounts/route.ts`, `src/components/AccountIntelligenceStudio.tsx` | `test/ascension-platform.test.mjs` (#6), `test/warroom-v3.test.mjs` (#4), `eval:ascension` (`ASC-04`, `ASC-05`, `ASC-10`) | None for manual/public-web; Apollo auto-enrichment externally blocked |
+| **Deterministic 4-Tier Epistemic CFO Business Case Laboratory** (`customer_provided`, `independently_verified`, `seller_assumption`, `ai_hypothesis`; Conservative/Base/Aggressive + 2D sensitivity) | **Implemented and verified** | `src/lib/agent/businessCaseLab.ts`, `src/app/api/business-cases/route.ts`, `src/components/BusinessCaseLabView.tsx` | `test/warroom-v3.test.mjs` (#2), `eval:ascension` (`ASC-08`, `ASC-09`) | None (pure deterministic TypeScript math) |
+| **Expiring HMAC-Signed Collaborative Prospect Share Links** (prospect baseline editing, comments, revisions, expiry & revocation) | **Implemented and verified** | `src/lib/agent/businessCaseShare.ts`, `src/app/api/business-cases/share/route.ts`, `src/app/api/business-cases/share/[token]/route.ts`, `src/app/share/[token]/page.tsx` | `test/warroom-v3.test.mjs` (#3), Next.js build verifies `/share/[token]` | Set `SHARE_LINK_SECRET` / `AUTH_SECRET` in production |
+| **Evidence-Backed Pre-Meeting Briefs & Approval-Gated CRM Sync** | **Implemented and verified** (briefs & approval gate); **Implemented but externally blocked** (live CRM/Calendar sync) | `src/lib/agent/crmCalendarConnectors.ts`, `src/app/api/meeting-briefs/route.ts`, `src/app/api/connectors/route.ts`, `src/components/MeetingsBriefsView.tsx` | `test/warroom-v3.test.mjs` (#4) | Requires org Salesforce, HubSpot, Google Calendar, Outlook Calendar, or Apollo credentials |
+| **Human-Review-Gated Win-Loss Learning Loop (Loop E)** (5 diagnostic dimensions, Retrospective Brief, zero auto-mutation) | **Implemented and verified** | `src/lib/agent/winLossLearning.ts`, `src/lib/platform/outcomes.ts`, `src/app/api/winloss-learning/route.ts`, `src/app/api/outcomes/route.ts`, `src/components/WinLossLearningView.tsx` | `test/warroom-v3.test.mjs` (#5), `eval:ascension` (`ASC-12`) | None |
+| **Outreach Studio & 7-Node Red-Team Critic Convergence DAG** | **Implemented and verified** (deterministic/public-web); **Implemented but externally blocked** (live Google LLM) | `src/lib/agent/engine.ts`, `src/lib/agent/critic.ts`, `src/lib/agent/tools.ts`, `src/app/api/run/route.ts`, `src/components/WorkspaceView.tsx` | `test/agent.test.mjs` (#2–19), `eval/run-eval.mjs` (24/24) | Valid `OPENROUTER_API_KEY` required for live `google/*` generation |
+| **Real Executable Control Plane & Durable Worker Runtime (Loops A–G)** | **Implemented and verified** | `src/lib/platform/controlPlane.ts`, `src/lib/agent/v3Handlers.ts`, `scripts/worker.mjs`, `src/app/api/control-plane/runs*`, `src/app/api/worker/tick/route.ts` | `test/ascension-v3-core.test.mjs` (#3–5), `test/warroom-v3.test.mjs` (#6) | Hosting for persistent daemon or cron calling `/api/worker/tick` + `CRON_SECRET` |
+| **Normalized Relational Persistence (19 Operational Tables + Migration Ledger)** | **Implemented and verified** (`node:sqlite` + fail-closed strict check); **Implemented but externally blocked** (live PostgreSQL) | `db/migrations/0002_ascension_v3_normalized.sql`, `src/lib/platform/db.ts`, `src/lib/platform/store.ts`, `scripts/migrate.mjs` | `test/ascension-v3-core.test.mjs` (#6) | Requires provisioned PostgreSQL `DATABASE_URL` |
+| **Multi-Tenant Auth, RBAC, Restricted Rooms & Encrypted Connector Vault** | **Implemented and verified** (core auth/ACL/vault); **Partially implemented** (per-route CSRF/origin checks) | `src/lib/platform/auth.ts`, `src/lib/platform/crypto.ts`, `src/lib/platform/integrations.ts`, `src/app/api/auth/*`, `src/app/api/org/route.ts` | `test/ascension-platform.test.mjs` (#1–2), `test/ascension-v3-core.test.mjs` (#1, #2, #8) | `AUTH_SECRET`, `CREDENTIAL_ENCRYPTION_KEY`; SSO/SAML not implemented |
+| **Continuous External Monitoring (Loop F) with Snapshot Diffing & WAF Honesty** | **Implemented and verified** | `src/lib/platform/monitor.ts`, `src/app/api/monitor/tick/route.ts`, `vercel.json` (`0 6 * * *`) | `test/ascension-v3-core.test.mjs` (#7) | `CRON_SECRET` for scheduled Vercel cron execution |
+| **Enterprise SSO/SAML & Automated Org Purge (`DELETE /api/org`)** | **Not implemented** | `src/app/api/org/route.ts` implements `GET` (including `?export=1`) and `POST` only | Code inspection | Planned post-PostgreSQL production hardening |
+| **Dense Vector Embeddings (`pgvector`) & Autonomous Scoring-Model Mutation** | **Intentionally deferred with justification** | `src/lib/platform/memory.ts` (deterministic hybrid TF-IDF), `src/lib/agent/winLossLearning.ts` (`autoMutatedScoringModels: false`) | `test/ascension-platform.test.mjs` (#4), `test/warroom-v3.test.mjs` (#5) | Deterministic retrieval avoids external embedding lock-in; human sign-off required before altering rubrics |
 
-## Non-Functional Requirements
-- **Strict Tenant Isolation:** Every API route resolves `principal.orgId` server-side and filters all reads/writes/searches strictly by `orgId` and `restrictedRoomIds`.
-- **Bounded Execution:** Every agentic loop enforces `maxIterations`, `maxElapsedMs`, `maxToolCalls`, and `idempotencyKey` deduplication.
-- **Deterministic Math:** Zero reliance on LLMs as sole calculators for financial, unit-economics, or operational KPIs.
-- **Graceful Honesty:** Missing credentials or upstream HTTP failures surface transparent notices; live data is never replaced silently with fabricated values.
+## Progressive Disclosure UX Requirements
+- **3 UX Layers (`AscensionPlatformDock`):** `executive` (verdicts, CFO readiness, risks, discrepancy banners), `operator` (Account Digital Twins, Stakeholder Maps, Meetings & Briefs, Business Case Lab, Win-Loss Learning, Outreach Studio, Integrations), and `advanced` (Control Plane runs, 4-layer memory search, Evidence Integrity Auditor, eval/architecture diagnostics).
+- **13 Primary Sidebar Views (`src/components/AppSidebar.tsx`):** `accounts`, `meetings`, `business_case`, `winloss`, `workspace`, `integrations`, `policies`, `settings`, `dossiers`, `batch`, `evals`, `architecture`, `guide` — plus the standalone public `/share/[token]` workspace.
+
+## Non-Functional Requirements & Epistemic Invariants
+1. **Strict Tenant & Room Isolation:** Every org-scoped query filters by server-resolved `principal.orgId` and `restrictedRoomIds`; unauthenticated callers resolve to read-only `anonymous-guest` (`viewer`, zero restricted rooms).
+2. **Zero Fabricated Telemetry or Savings:** Deterministic executions emit `tokensInput: null`, `tokensOutput: null`, `costUsd: null` (`telemetrySource: 'deterministic_local'`); blank business cases compute `$0` savings; meeting-prep time reduction (e.g., 2h -> 15m) is explicitly labeled a pilot hypothesis, never a contractual claim.
+3. **Google-Only LLM Routing Policy:** Live LLM calls are restricted to `google/*` models on OpenRouter pinned to `["google-vertex", "google-ai-studio"]` with `allow_fallbacks: false` (`src/lib/platform/openrouter.ts`), degrading transparently to deterministic execution on auth/upstream errors.
+4. **Bounded Execution & Honesty:** All loops enforce `maxIterations`, `maxElapsedMs`, `maxToolCalls`, and `MAX_CONCURRENT_RUNS_PER_ORG = 4`; unconnected integrations never report green/connected status or fabricate CRM syncs.

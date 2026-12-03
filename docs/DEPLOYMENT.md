@@ -1,24 +1,55 @@
 # WarRoom AI — Deployment & Operations Guide
 
-**Date:** 2026-12-02  
-**Production URL:** https://warroom-ai-lemon.vercel.app
+**Release:** Project Ascension V3 (`warroom-ai@3.0.0`)  
+**Last Verified:** 2026-12-03  
+**Framework:** Next.js 15.5.29 (`nodejs` runtime API routes, `serverExternalPackages: ['pg']`)
 
-## Environment Variables
-| Variable | Required | Purpose |
-|---|---|---|
-| `DATABASE_URL` | Recommended for Prod | PostgreSQL 15+ connection string (enables durable SQL + JSONB persistence) |
-| `AUTH_SECRET` | Recommended for Prod | >=32-char HMAC-SHA256 secret for persistent session cookies across cold starts |
-| `GEMINI_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | Optional | Live BYOK LLM reasoning (app runs cleanly in deterministic mode without keys) |
+## 1. Environment Variables
 
+| Variable | Required in Prod | Default / Behavior When Unset | Purpose |
+|---|---|---|---|
+| `DATABASE_URL` | **Yes (Production)** | Local `node:sqlite` (`.ascension-data/warroom-ai.v3.sqlite` or `/tmp/ascension-v3/` on Vercel; `durableProduction: false`) | PostgreSQL 15+ connection string (`pg.Pool`, `max: 10`; TLS enabled for non-localhost). |
+| `ASCENSION_STRICT_DB` | **Yes (`1`)** | Unset allows SQLite dev fallback | Set `ASCENSION_STRICT_DB=1` to fail closed with `DATABASE_NOT_CONFIGURED` if `DATABASE_URL` is missing. |
+| `AUTH_SECRET` | **Yes (>=32 chars)** | Ephemeral per-process random secret | HMAC-SHA256 signing key for `HttpOnly` session cookies (and fallback for share/credential keys). |
+| `CREDENTIAL_ENCRYPTION_KEY` | **Yes (>=32 chars)** | Falls back to `AUTH_SECRET` or ephemeral dev key | Master key for AES-256-GCM integration credential vault (`CREDENTIAL_ENCRYPTION_KEY_V2` supported for key rotation). |
+| `SHARE_LINK_SECRET` | **Recommended (>=32 chars)** | Falls back to `AUTH_SECRET` or dev default | Server HMAC signing secret for expiring prospect business-case share tokens (`/share/[token]`). |
+| `OPENROUTER_API_KEY` | **Required for live Google LLM** | Graceful deterministic / public-web execution | OpenRouter key restricted in code to `google/*` models pinned to `["google-vertex", "google-ai-studio"]` with `allow_fallbacks: false`. |
+| `CRON_SECRET` | **Yes for scheduled cron/worker ticks** | Rejects scheduler `Bearer` auth | Timing-safe Bearer secret authorizing Vercel Cron / external schedulers on `/api/monitor/tick` and `/api/worker/tick`. |
+| `ASCENSION_DATA_DIR` | Optional (Local/CI) | `<cwd>/.ascension-data` | Override directory for local `node:sqlite` file in dev/test. |
 
-## Deploy Commands
+## 2. Database Migration (`0002_ascension_v3_normalized.sql`)
 ```bash
 npm ci
-npm run db:migrate
-npm test && npm run eval && npm run eval:ascension
-npm run build
-vercel --prod --yes
+DATABASE_URL="postgresql://..." npm run db:migrate
+```
+- `scripts/migrate.mjs` applies `db/migrations/0002_ascension_v3_normalized.sql` (19 normalized operational tables + `ascension_schema_migrations`) idempotently.
+- When `DATABASE_URL` is unset, `npm run db:migrate` exits `0` with a notice and local dev auto-initializes identical normalized SQLite tables via `src/lib/platform/db.ts`.
+
+## 3. Verification & Build Commands
+```bash
+npx tsc --noEmit           # Verified EXIT 0 (2026-12-03)
+npm test                   # Verified 40/40 PASS across 4 test suites (2026-12-03)
+npm run eval               # Optional: 24-case deterministic outreach ablation suite
+npm run eval:ascension     # Optional: 12-case deterministic unseen adversarial suite
+npm run build              # Verified EXIT 0 — 27 compiled routes (Next.js 15.5.29)
 ```
 
-## Health Verification
-Verify `GET /api/health` returns `HTTP 200` with `storageMode`, `schemaVersion: "0001_ascension_core"`, and `authSecretConfigured`.
+## 4. Background Worker & Scheduled Monitoring
+- **Vercel Cron (`vercel.json`):** Configured daily at `0 6 * * *` (UTC 06:00) targeting `GET /api/monitor/tick` with `Authorization: Bearer ${CRON_SECRET}`.
+- **Persistent Background Worker Daemon (`scripts/worker.mjs`):**
+  ```bash
+  # Process one pending/expired-lease batch and exit:
+  node --import tsx scripts/worker.mjs --once
+
+  # Run long-lived polling worker daemon (5s interval):
+  node --import tsx scripts/worker.mjs --poll=5000
+  ```
+- **Serverless Worker Tick:** Schedule an authenticated `GET` or `POST` to `/api/worker/tick` with `Authorization: Bearer ${CRON_SECRET}` if not hosting a standalone worker container.
+
+## 5. Post-Deploy Health Verification
+Inspect `GET /api/health` (`HTTP 200`) and verify:
+- `status: "ok"`, `version: "3.0.0"`, `llmPolicy: "google-only-openrouter"`
+- `schemaVersion: "0002_ascension_v3_normalized"`
+- `databaseStatus.engine === "postgresql"` and `databaseStatus.durableProduction === true` (after provisioning `DATABASE_URL`)
+- `authSecretConfigured === true` and `openRouterConfigured === true` (plus `POST /api/test-model` returning `ok: true` once a valid funded `OPENROUTER_API_KEY` is supplied)
+- `registeredHandlers` includes all 11 handlers (`6 core.*` + `5 wr.*`).

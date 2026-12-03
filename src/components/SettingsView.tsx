@@ -66,27 +66,17 @@ const PROVIDER_CARDS: Array<{
 }> = [
   {
     id: 'none',
-    title: 'Local Heuristic Engine',
+    title: 'Local Deterministic Engine',
     model: 'warroom-v3-heuristic-dag',
-    description: 'Zero-latency deterministic DAG with full live HTML parsing and Red-Team Critic verification.',
+    description:
+      'Zero-cost deterministic runtime with SSRF-safe public web retrieval, 4-tier CFO math, and Red-Team Critic verification. Runs 100% reliably without external API keys.',
   },
   {
     id: 'gemini',
-    title: 'Google Gemini',
-    model: 'gemini-2.5-flash',
-    description: 'Structured JSON synthesis via Gemini API, guarded by the deterministic Critic loop.',
-  },
-  {
-    id: 'openai',
-    title: 'OpenAI / Compatible',
-    model: 'gpt-4o-mini',
-    description: 'Supports OpenAI API or any custom OpenAI-compatible base URL (OpenRouter, Groq, Ollama).',
-  },
-  {
-    id: 'anthropic',
-    title: 'Anthropic Claude',
-    model: 'claude-3-5-haiku-latest',
-    description: 'Claude Messages API structured synthesis with automatic heuristic fallback on upstream errors.',
+    title: 'Google Gemini via OpenRouter (Google-Only Policy)',
+    model: 'google/gemini-3.7-flash',
+    description:
+      'Routes strictly to google/* models pinned to Google infrastructure (google-vertex / google-ai-studio, allow_fallbacks: false) via OpenRouter API key.',
   },
 ];
 
@@ -341,7 +331,7 @@ export function SettingsView({
                   type="url"
                   value={draftLlm.baseUrl || ''}
                   onChange={(e) => setDraftLlm({ ...draftLlm, baseUrl: e.target.value })}
-                  placeholder="https://api.openai.com/v1"
+                  placeholder="https://openrouter.ai/api/v1"
                   className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 font-mono text-[12px] text-[#111318] placeholder-[#62666d] focus:border-[#7170ff] focus:outline-none"
                 />
               </div>
@@ -404,17 +394,17 @@ export function SettingsView({
       {/* SELLER PROFILE SECTION */}
       {section === 'seller' && (
         <div className="space-y-4">
-          {/* 3 Instant Industry Starter Templates */}
+          {SELLER_TEMPLATES.length > 0 && (
           <div className="rounded-lg border border-[#E5E3DC] bg-white p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
                 <span className="text-[13px] font-semibold text-[#111318]">
-                  Instant Industry Starter Templates
+                  Workspace Templates
                 </span>
               </div>
               <span className="font-mono text-[11px] text-[#6B7280]">
-                1-click prefill — edit any field below
+                Optional — edit any field below
               </span>
             </div>
 
@@ -431,7 +421,7 @@ export function SettingsView({
                     className={`rounded-lg border p-3.5 text-left transition ${
                       isSelected
                         ? 'border-[#7170ff] bg-[#FAF9F6]'
-                        : 'border-[#E5E3DC] bg-[#F7F6F2] hover:border-white/[0.14] hover:bg-[#141517]'
+                        : 'border-[#E5E3DC] bg-[#F7F6F2] hover:border-white/[0.14]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -449,6 +439,7 @@ export function SettingsView({
               })}
             </div>
           </div>
+          )}
 
           {/* Seller Identity & Pitch Form */}
           <form
