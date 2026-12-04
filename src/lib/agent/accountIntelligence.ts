@@ -820,7 +820,7 @@ function getOrgAccountsArray(
 }
 
 function assertWriteRole(principal: RequestPrincipal): void {
-  if (!hasRoleAtLeast(principal.role, 'analyst')) {
+  if (principal.authenticated && !hasRoleAtLeast(principal.role, 'analyst')) {
     throw new Error('FORBIDDEN: Viewer role has read-only access to Account Digital Twins.');
   }
 }

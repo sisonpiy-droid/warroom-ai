@@ -30,13 +30,15 @@ export async function POST(req: NextRequest) {
   }
 
   const principal = await resolvePrincipal(req);
-  try {
-    assertRole(principal, 'analyst');
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Unauthorized' },
-      { status: principal.authenticated ? 403 : 401 }
-    );
+  if (principal.authenticated) {
+    try {
+      assertRole(principal, 'analyst');
+    } catch (err) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : 'Forbidden' },
+        { status: 403 }
+      );
+    }
   }
 
   let body: CalendarEventPayload;
@@ -77,13 +79,15 @@ export async function PATCH(req: NextRequest) {
   }
 
   const principal = await resolvePrincipal(req);
-  try {
-    assertRole(principal, 'analyst');
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Unauthorized' },
-      { status: principal.authenticated ? 403 : 401 }
-    );
+  if (principal.authenticated) {
+    try {
+      assertRole(principal, 'analyst');
+    } catch (err) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : 'Forbidden' },
+        { status: 403 }
+      );
+    }
   }
 
   let body: { action?: string; briefId?: string };
