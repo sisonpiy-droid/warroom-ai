@@ -11,6 +11,7 @@ import {
   Download,
   FlaskConical,
   Globe,
+  Home,
   Layers,
   ListChecks,
   Network,
@@ -78,19 +79,20 @@ export function CommandPalette({
 
   const items = useMemo<PaletteItem[]>(() => {
     const navItems: PaletteItem[] = [
-      { id: 'nav-accounts', group: 'Navigation', label: 'Accounts & Stakeholder Maps', meta: 'Add real company domain, live research & verified stakeholder graph', icon: Building2, onSelect: () => onSelectView('accounts') },
-      { id: 'nav-meetings', group: 'Navigation', label: 'Meetings & Pre-Meeting Briefs', meta: 'Ingest authorised Google/Outlook events & CRM sync', icon: Calendar, onSelect: () => onSelectView('meetings') },
-      { id: 'nav-bc', group: 'Navigation', label: 'Business Case Laboratory', meta: '4-tier CFO ROI model, 2D sensitivity & expiring share links', icon: Calculator, onSelect: () => onSelectView('business_case') },
-      { id: 'nav-winloss', group: 'Navigation', label: 'Deal Intelligence & Win-Loss', meta: 'Documented win-loss retrospectives & empirical outcomes', icon: Trophy, onSelect: () => onSelectView('winloss') },
-      { id: 'nav-workspace', group: 'Navigation', label: 'Outreach Studio', meta: 'Single-account Red-Team Critic outreach DAG', icon: Layers, onSelect: () => onSelectView('workspace') },
-      { id: 'nav-integrations', group: 'Navigation', label: 'CRM & Calendar Integrations', meta: 'Salesforce, HubSpot, Google/Outlook Calendar, Apollo & webhooks', icon: Webhook, onSelect: () => onSelectView('integrations') },
-      { id: 'nav-policies', group: 'Navigation', label: 'Policies & Prompts', meta: 'Critic rubric weights & system prompts', icon: SlidersHorizontal, onSelect: () => onSelectView('policies') },
-      { id: 'nav-batch', group: 'Navigation', label: 'Batch Queue', meta: 'CSV multi-account prospecting queue', icon: ListChecks, onSelect: () => onSelectView('batch') },
-      { id: 'nav-dossiers', group: 'Navigation', label: 'Saved Dossiers', meta: `${savedDossiers.length} persisted account brief(s)`, icon: Archive, onSelect: () => onSelectView('dossiers') },
-      { id: 'nav-evals', group: 'Navigation', label: 'Research & Evals', meta: 'Deterministic groundedness benchmarks & adversarial evals', icon: FlaskConical, onSelect: () => onSelectView('evals') },
-      { id: 'nav-arch', group: 'Navigation', label: 'Architecture', meta: 'Ascension V3 runtime & SSRF security boundaries', icon: Network, onSelect: () => onSelectView('architecture') },
-      { id: 'nav-guide', group: 'Navigation', label: 'How to Use', meta: 'Onboarding playbook & capability overview', icon: BookOpen, onSelect: () => onSelectView('guide') },
-      { id: 'nav-settings', group: 'Navigation', label: 'Settings', meta: 'Seller profile & Google-only OpenRouter gateway', icon: Settings, onSelect: () => onSelectView('settings') },
+      { id: 'nav-home', group: 'Navigation', label: 'Home', meta: 'Overview, interactive ROI preview & quick entry', icon: Home, onSelect: () => onSelectView('home') },
+      { id: 'nav-accounts', group: 'Navigation', label: 'Accounts', meta: 'Research a company URL and map the buying committee', icon: Building2, onSelect: () => onSelectView('accounts') },
+      { id: 'nav-bc', group: 'Navigation', label: 'Business Cases', meta: 'Editable CFO ROI model, sensitivity & expiring buyer links', icon: Calculator, onSelect: () => onSelectView('business_case') },
+      { id: 'nav-meetings', group: 'Navigation', label: 'Meetings', meta: 'Calendar meetings, pre-call briefs & CRM sync', icon: Calendar, onSelect: () => onSelectView('meetings') },
+      { id: 'nav-workspace', group: 'Navigation', label: 'Outreach', meta: 'Research an account and draft grounded outreach', icon: Layers, onSelect: () => onSelectView('workspace') },
+      { id: 'nav-winloss', group: 'Navigation', label: 'Win-Loss', meta: 'Documented deal outcomes and patterns', icon: Trophy, onSelect: () => onSelectView('winloss') },
+      { id: 'nav-integrations', group: 'Navigation', label: 'CRM & Calendar', meta: 'Salesforce, HubSpot, Google/Outlook Calendar & webhooks', icon: Webhook, onSelect: () => onSelectView('integrations') },
+      { id: 'nav-batch', group: 'Navigation', label: 'Batch Queue', meta: 'Run research across a CSV list of accounts', icon: ListChecks, onSelect: () => onSelectView('batch') },
+      { id: 'nav-dossiers', group: 'Navigation', label: 'Saved Dossiers', meta: `${savedDossiers.length} saved account brief(s)`, icon: Archive, onSelect: () => onSelectView('dossiers') },
+      { id: 'nav-policies', group: 'Navigation', label: 'Policies', meta: 'Review rubric weights and system prompts', icon: SlidersHorizontal, onSelect: () => onSelectView('policies') },
+      { id: 'nav-evals', group: 'Navigation', label: 'Evals', meta: 'Groundedness checks and quality benchmarks', icon: FlaskConical, onSelect: () => onSelectView('evals') },
+      { id: 'nav-arch', group: 'Navigation', label: 'Architecture', meta: 'System design and security boundaries', icon: Network, onSelect: () => onSelectView('architecture') },
+      { id: 'nav-guide', group: 'Navigation', label: 'How to Use', meta: 'Workflow guide and capability overview', icon: BookOpen, onSelect: () => onSelectView('guide') },
+      { id: 'nav-settings', group: 'Navigation', label: 'Settings', meta: 'Company profile and model setup', icon: Settings, onSelect: () => onSelectView('settings') },
     ];
 
     const quickResearchItems: PaletteItem[] = STARTER_TARGETS.map((t) => ({

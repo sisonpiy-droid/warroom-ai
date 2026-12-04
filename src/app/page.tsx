@@ -9,6 +9,7 @@ import {
   CommandPalette,
   type QuickResearchTarget,
 } from '@/components/CommandPalette';
+import { HomeShowcaseView } from '@/components/HomeShowcaseView';
 import { HowToUseView } from '@/components/HowToUseView';
 import { IntegrationsView } from '@/components/IntegrationsView';
 import { MeetingsBriefsView } from '@/components/MeetingsBriefsView';
@@ -48,7 +49,6 @@ import {
   DEFAULT_SELLER_PROFILE,
   DEFAULT_WEBHOOK_CONFIG,
   loadCriticPolicy,
-  loadHasWorked,
   loadPromptOverrides,
   loadSavedDossiers,
   loadSellerProfile,
@@ -105,7 +105,7 @@ const WARROOM_PLATFORM_THEME: PlatformTheme = {
 const DEFAULT_BATCH_ROWS: BatchAccountRow[] = [];
 
 export default function WarRoomV3App() {
-  const [activeView, setActiveView] = useState<AppView>('accounts');
+  const [activeView, setActiveView] = useState<AppView>('home');
   const [uxLayer, setUxLayer] = useState<UxLayer>('executive');
   const [activeOrgId, setActiveOrgId] = useState<string>('default');
   const [activeAccountCtx, setActiveAccountCtx] = useState<{
@@ -343,7 +343,6 @@ export default function WarRoomV3App() {
     const loadedLogs = loadWebhookLogs();
     const loadedLlm = loadSessionLlmConfig();
     const loadedDossiers = loadSavedDossiers();
-    const hasWorked = loadHasWorked();
 
     setSellerProfile(loadedSeller);
     setCriticPolicy(loadedPolicy);
@@ -384,13 +383,6 @@ export default function WarRoomV3App() {
         skipWebFetch: false,
         injectAdversarialV1: false,
       });
-    }
-
-    // Default to clean Accounts workspace on startup (Strict Empty-Workspace Policy)
-    if (hasWorked && loadedDossiers.length > 0) {
-      setActiveView('accounts');
-    } else {
-      setActiveView('accounts');
     }
   }, []);
 
@@ -583,7 +575,16 @@ export default function WarRoomV3App() {
       />
 
       <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 pt-7 pb-24 sm:px-6 lg:pt-9 lg:pb-24">
-        {activeView === 'guide' && (
+        <div key={activeView} className="view-enter">
+          {activeView === 'home' && (
+            <HomeShowcaseView
+              onNavigate={setActiveView}
+              onOpenPalette={() => setPaletteOpen(true)}
+              savedDossierCount={savedDossiers.length}
+            />
+          )}
+
+          {activeView === 'guide' && (
           <HowToUseView
             sellerProfile={sellerProfile}
             activeProvider={activeProvider}
@@ -729,6 +730,7 @@ export default function WarRoomV3App() {
             onResetOnboarding={handleResetOnboarding}
           />
         )}
+        </div>
       </main>
 
       <CommandPalette

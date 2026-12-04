@@ -115,7 +115,7 @@ export function AscensionPlatformDock({
   onPrincipalChange,
 }: AscensionPlatformDockProps) {
   const [drawer, setDrawer] = useState<DrawerMode>(null);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [dockCollapsed, setDockCollapsed] = useState(true);
   const [opsTab, setOpsTab] = useState<OpsSubTab>('runs');
 
   const [principal, setPrincipal] = useState<RequestPrincipal | null>(null);
@@ -604,18 +604,18 @@ export function AscensionPlatformDock({
 
   return (
     <>
-      {/* Quiet Bottom-Right Floating Autonomous Platform Dock (Collapsible, Crisp 1px Rule) */}
+      {/* Quiet Bottom-Right Floating Autonomous Platform Dock (Collapsed by Default) */}
       {dockCollapsed ? (
         <button
           type="button"
           onClick={() => setDockCollapsed(false)}
-          className={`fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-medium ring-1 ring-[#DDD8CC] transition hover:opacity-95 ${theme.accentBg} ${theme.accentText} ${theme.accentBorder}`}
-          title="Expand Ascension AI Platform Dock"
+          className={`fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-medium shadow-[0_6px_20px_-12px_rgba(23,22,20,0.28)] transition hover:border-[#CFC8B8] hover:text-[#171614] ${theme.panelBg} ${theme.borderColor} text-[#5A5852]`}
+          title="Expand workspace dock"
         >
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>AI Dock</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-[#B84A27]" aria-hidden="true" />
+          <span>Workspace dock</span>
           {pendingApprovals > 0 && (
-            <span className="rounded bg-[#FDF8E8] px-1.5 font-mono text-[9.5px] font-semibold text-[#9A6700]">
+            <span className="rounded-full bg-[#FDF8E8] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#9A6700]">
               {pendingApprovals}
             </span>
           )}

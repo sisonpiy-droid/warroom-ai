@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Cpu,
   FlaskConical,
+  Home,
   Layers,
   ListChecks,
   Network,
@@ -22,6 +23,7 @@ import {
 import type { LlmProvider } from '@/lib/agent/types';
 
 export type AppView =
+  | 'home'
   | 'accounts'
   | 'meetings'
   | 'business_case'
@@ -45,6 +47,12 @@ export const VIEW_META: Record<
     shortcut?: string;
   }
 > = {
+  home: {
+    label: 'Home',
+    description: 'Overview, live ROI preview, and quick entry into accounts, business cases, and call prep.',
+    section: 'Get Started',
+    shortcut: 'G O',
+  },
   accounts: {
     label: 'Accounts & Stakeholder Maps',
     description: 'Add real company URLs/domains, live evidence collection, and verified-vs-inferred stakeholder maps.',
@@ -143,6 +151,7 @@ const NAV_GROUPS: Array<{
   {
     title: 'Account Workspace',
     items: [
+      { id: 'home', label: 'Home', icon: Home },
       { id: 'accounts', label: 'Accounts & Stakeholders', icon: Building2 },
       { id: 'meetings', label: 'Meetings & Briefs', icon: Calendar },
       { id: 'business_case', label: 'Business Case Lab', icon: Calculator },
