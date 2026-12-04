@@ -108,12 +108,12 @@ function CitedText({
             key={idx}
             type="button"
             onClick={() => valid && onSelect(id)}
-            className={`mx-0.5 inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10.5px] font-semibold transition ${
+            className={`mx-0.5 inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10.5px] font-medium transition ${
               !valid
-                ? 'border border-[#DC2626]/30 bg-[#FEF2F2] text-[#DC2626]'
+                ? 'border border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
                 : active
-                  ? 'bg-[#2563EB] text-white shadow-xs'
-                  : 'border border-[#2563EB]/25 bg-[#EFF6FF] text-[#2563EB] hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white'
+                  ? 'bg-[#B84A27] text-[#FCFBF8]'
+                  : 'border border-[#B84A27]/30 bg-[#FAF0EC] text-[#B84A27] hover:bg-[#B84A27] hover:text-[#FCFBF8]'
             }`}
           >
             [{id}]
@@ -193,44 +193,48 @@ export function WorkspaceView({
       : null;
 
   return (
-    <div className="space-y-5 pb-10">
-      {/* Subtle Consistent Editorial Page Header */}
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="font-serif text-[28px] leading-tight tracking-[-0.015em] text-[#111318]">
-            Account Intelligence Workspace
-          </h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
-            Research any live company URL through the 7-node DAG to generate Critic-verified outreach, buying committee strategy, and ROI math.
-          </p>
-        </div>
-      </div>
-
-      {/* Prominent Self-Serve "Your Business Setup" Banner */}
-      <div className="exec-card flex flex-col justify-between gap-3 rounded-xl px-4 py-3.5 lg:flex-row lg:items-center">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#2563EB]/20 bg-[#EFF6FF]">
-            <Building2 className="h-4 w-4 text-[#2563EB]" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB]">
-                Your Business Setup
-              </span>
-              <span className="rounded-full border border-[#E5E3DC] bg-[#F7F6F2] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[#111318]">
-                {sellerProfile.companyName}
-              </span>
+    <div className="space-y-6 pb-10">
+      {/* Editorial Masthead Directly on Parchment */}
+      <header className="border-b border-[#E5E0D5] pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-3xl">
+            <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#85827A]">
+              7-Node Multi-Agent DAG · Live HTML &amp; Red-Team Critic
             </div>
-            <div className="mt-0.5 truncate text-[13px] font-medium text-[#111318]">
-              Pitching: <span className="text-[#4B5563]">{sellerProfile.sellerProduct}</span>
-            </div>
+            <h1 className="mt-2 font-serif text-[34px] font-normal leading-[1.12] tracking-[-0.01em] text-[#171614] sm:text-[38px]">
+              Account Intelligence Workspace
+            </h1>
+            <p className="mt-1.5 text-[14px] leading-[1.55] text-[#5A5852]">
+              Research any live company URL through the 7-node DAG to generate Critic-verified outreach, buying committee strategy, and ROI math.
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={onCustomizeBusiness}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-2 text-[12.5px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
+          >
+            <Building2 className="h-3.5 w-3.5 text-[#B84A27]" />
+            <span>Customize Seller Setup</span>
+            <ArrowRight className="h-3.5 w-3.5 text-[#85827A]" />
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 pl-12 lg:pl-0">
-          {/* Quick Inline Outreach Tone Toggle */}
-          <div className="flex items-center gap-1 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5">
-            <span className="px-2 font-mono text-[10px] uppercase text-[#6B7280]">Tone</span>
+        {/* Quiet Inline Seller Context & Tone Strip */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#E5E0D5] bg-[#FCFBF8] px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
+              Seller Profile
+            </span>
+            <span className="rounded border border-[#E5E0D5] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[11px] font-medium text-[#171614]">
+              {sellerProfile.companyName || 'Not yet configured'}
+            </span>
+            {sellerProfile.sellerProduct && (
+              <span className="text-[#5A5852]">· Pitching {sellerProfile.sellerProduct}</span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] p-0.5">
+            <span className="px-2 font-mono text-[10px] uppercase text-[#5A5852]">Tone</span>
             {(
               [
                 { id: 'executive', label: 'Executive' },
@@ -244,10 +248,10 @@ export function WorkspaceView({
                   key={t.id}
                   type="button"
                   onClick={() => onChangeOutreachTone(t.id)}
-                  className={`rounded-md px-2.5 py-1 text-[11.5px] font-medium transition ${
+                  className={`rounded px-2.5 py-1 text-[11.5px] font-medium transition ${
                     active
-                      ? 'bg-[#2563EB] text-white shadow-xs'
-                      : 'text-[#4B5563] hover:bg-white hover:text-[#111318]'
+                      ? 'bg-[#FCFBF8] text-[#171614]'
+                      : 'text-[#5A5852] hover:text-[#171614]'
                   }`}
                 >
                   {t.label}
@@ -255,20 +259,11 @@ export function WorkspaceView({
               );
             })}
           </div>
-
-          <button
-            type="button"
-            onClick={onCustomizeBusiness}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2563EB]/25 bg-[#EFF6FF] px-3.5 py-1.5 text-[12px] font-semibold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white"
-          >
-            <span>Customize for Your Business</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
         </div>
-      </div>
+      </header>
 
-      {/* Crisp Target Launcher Bar */}
-      <div className="exec-card rounded-xl p-5">
+      {/* Target Launcher Sheet */}
+      <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -277,7 +272,7 @@ export function WorkspaceView({
           className="grid grid-cols-1 gap-3 lg:grid-cols-12"
         >
           <div className="lg:col-span-3">
-            <label className="mb-1.5 block text-[11.5px] font-medium text-[#4B5563]">
+            <label className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
               Target Account
             </label>
             <input
@@ -285,29 +280,29 @@ export function WorkspaceView({
               value={form.companyName}
               onChange={(e) => onChangeForm({ ...form, companyName: e.target.value })}
               placeholder="e.g. Stripe, Notion, Figma"
-              className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-[13px] text-[#111318] placeholder-[#9CA3AF] transition focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+              className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] transition focus:border-[#B84A27] focus:outline-none"
             />
           </div>
 
           <div className="lg:col-span-3">
-            <label className="mb-1.5 block text-[11.5px] font-medium text-[#4B5563]">
-              Company Domain / URL (Live HTML Fetch)
+            <label className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
+              Company Domain / URL
             </label>
             <div className="relative">
-              <Globe className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#6B7280]" />
+              <Globe className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#85827A]" />
               <input
                 type="text"
                 value={form.companyUrl}
                 onBlur={handleDomainBlur}
                 onChange={(e) => onChangeForm({ ...form, companyUrl: e.target.value })}
                 placeholder="https://stripe.com"
-                className="w-full rounded-lg border border-[#D5D2C8] bg-white py-2 pl-9 pr-3 font-mono text-[12px] text-[#111318] placeholder-[#9CA3AF] transition focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] py-2 pl-9 pr-3 font-mono text-[12.5px] text-[#171614] placeholder:text-[#85827A] transition focus:border-[#B84A27] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="lg:col-span-3">
-            <label className="mb-1.5 block text-[11.5px] font-medium text-[#4B5563]">
+            <label className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
               Target Buyer Persona
             </label>
             <input
@@ -315,7 +310,7 @@ export function WorkspaceView({
               value={form.targetPersona}
               onChange={(e) => onChangeForm({ ...form, targetPersona: e.target.value })}
               placeholder="VP of Engineering"
-              className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-[13px] text-[#111318] placeholder-[#9CA3AF] transition focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+              className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] transition focus:border-[#B84A27] focus:outline-none"
             />
           </div>
 
@@ -323,7 +318,7 @@ export function WorkspaceView({
             <button
               type="submit"
               disabled={isRunning}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8] disabled:opacity-60"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-[#B84A27] px-4 py-2 text-[13px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D] disabled:opacity-55"
             >
               {isRunning ? (
                 <>
@@ -341,10 +336,10 @@ export function WorkspaceView({
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
               title="Run Options"
-              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-[12px] transition ${
+              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-2 text-[12px] transition ${
                 showAdvanced
-                  ? 'border-[#2563EB]/30 bg-[#EFF6FF] text-[#2563EB]'
-                  : 'border-[#E5E3DC] bg-[#F7F6F2] text-[#4B5563] hover:border-[#D5D2C8] hover:text-[#111318]'
+                  ? 'border-[#B84A27] bg-[#FAF0EC] text-[#B84A27]'
+                  : 'border-[#E5E0D5] bg-[#EAE6DC] text-[#171614] hover:bg-[#E1DCCF]'
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -354,15 +349,13 @@ export function WorkspaceView({
         </form>
 
         {/* Workspace Seller Summary */}
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEAE3] pt-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11.5px] font-medium text-[#6B7280]">
-              Enter any real public company URL above — zero hardcoded fake prospect accounts.
-            </span>
-          </div>
-          <span className="font-mono text-[11px] text-[#6B7280]">
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0D5] pt-3">
+          <span className="text-[12px] text-[#85827A]">
+            Enter any real public company URL above — zero hardcoded fake prospect accounts.
+          </span>
+          <span className="font-mono text-[11px] text-[#85827A]">
             Seller:{' '}
-            <span className="font-medium text-[#111318]">
+            <span className="font-medium text-[#171614]">
               {sellerProfile.companyName || 'Configure in Settings'}
               {sellerProfile.sellerProduct ? ` · ${sellerProfile.sellerProduct}` : ''}
             </span>
@@ -371,11 +364,11 @@ export function WorkspaceView({
 
         {/* Collapsible Run Controls */}
         {showAdvanced && (
-          <div className="mt-3.5 grid grid-cols-1 gap-3.5 rounded-xl border border-[#E5E3DC] bg-[#F7F6F2] p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-3.5 grid grid-cols-1 gap-4 rounded-md border border-[#E5E0D5] bg-[#F5F3EC] p-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label className="mb-1.5 flex justify-between text-[11.5px] font-medium text-[#4B5563]">
+              <label className="mb-1.5 flex justify-between text-[11.5px] font-medium text-[#5A5852]">
                 <span>Target ACV (USD)</span>
-                <span className="font-mono font-semibold text-[#111318] tabular-nums">
+                <span className="font-mono font-semibold text-[#171614] tabular-nums">
                   {formatUsd(form.dealSizeAcvUsd)}
                 </span>
               </label>
@@ -388,14 +381,14 @@ export function WorkspaceView({
                 onChange={(e) =>
                   onChangeForm({ ...form, dealSizeAcvUsd: Number(e.target.value) || 140000 })
                 }
-                className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-1.5 font-mono text-[12px] text-[#111318] focus:border-[#2563EB] focus:outline-none"
+                className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-1.5 font-mono text-[12px] text-[#171614] tabular-nums focus:border-[#B84A27] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 flex justify-between text-[11.5px] font-medium text-[#4B5563]">
+              <label className="mb-1.5 flex justify-between text-[11.5px] font-medium text-[#5A5852]">
                 <span>Critic Pass Threshold</span>
-                <span className="font-mono font-semibold text-[#111318] tabular-nums">
+                <span className="font-mono font-semibold text-[#171614] tabular-nums">
                   ≥ {form.criticThreshold}/100
                 </span>
               </label>
@@ -407,14 +400,14 @@ export function WorkspaceView({
                 onChange={(e) =>
                   onChangeForm({ ...form, criticThreshold: Number(e.target.value) })
                 }
-                className="mt-1.5 w-full accent-[#2563EB]"
+                className="mt-1.5 w-full accent-[#B84A27]"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 flex justify-between text-[11.5px] font-medium text-[#4B5563]">
+              <label className="mb-1.5 flex justify-between text-[11.5px] font-medium text-[#5A5852]">
                 <span>Max Critic Retries</span>
-                <span className="font-mono font-semibold text-[#111318] tabular-nums">
+                <span className="font-mono font-semibold text-[#171614] tabular-nums">
                   {form.maxRetries} pass(es)
                 </span>
               </label>
@@ -424,10 +417,10 @@ export function WorkspaceView({
                     key={n}
                     type="button"
                     onClick={() => onChangeForm({ ...form, maxRetries: n })}
-                    className={`flex-1 rounded-lg border py-1.5 font-mono text-[11.5px] font-semibold transition ${
+                    className={`flex-1 rounded-md border py-1.5 font-mono text-[11.5px] font-medium transition ${
                       form.maxRetries === n
-                        ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                        : 'border-[#E5E3DC] bg-white text-[#4B5563] hover:border-[#D5D2C8] hover:text-[#111318]'
+                        ? 'border-[#B84A27] bg-[#B84A27] text-[#FCFBF8]'
+                        : 'border-[#DDD8CC] bg-[#FFFFFF] text-[#5A5852] hover:border-[#CFC8B8] hover:text-[#171614]'
                     }`}
                   >
                     {n}
@@ -437,23 +430,23 @@ export function WorkspaceView({
             </div>
 
             <div className="flex flex-col justify-center gap-2 text-[12px]">
-              <label className="flex cursor-pointer items-center gap-2 font-medium text-[#111318]">
+              <label className="flex cursor-pointer items-center gap-2 font-medium text-[#171614]">
                 <input
                   type="checkbox"
                   checked={!form.skipWebFetch}
                   onChange={(e) => onChangeForm({ ...form, skipWebFetch: !e.target.checked })}
-                  className="accent-[#2563EB]"
+                  className="accent-[#B84A27]"
                 />
                 <span>Live HTML Website Fetch (4s SSRF-safe)</span>
               </label>
-              <label className="flex cursor-pointer items-center gap-2 text-[#4B5563]">
+              <label className="flex cursor-pointer items-center gap-2 text-[#5A5852]">
                 <input
                   type="checkbox"
                   checked={form.injectAdversarialV1}
                   onChange={(e) =>
                     onChangeForm({ ...form, injectAdversarialV1: e.target.checked })
                   }
-                  className="accent-[#2563EB]"
+                  className="accent-[#B84A27]"
                 />
                 <span>Red-Team Stress Test (Inject [E99] in V1)</span>
               </label>
@@ -462,8 +455,8 @@ export function WorkspaceView({
         )}
 
         {error && (
-          <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#DC2626]/25 bg-[#FEF2F2] px-3.5 py-2.5 text-[12.5px] font-medium text-[#DC2626]">
-            <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
+          <div className="mt-3 flex items-center gap-2 rounded-md border border-[#A62B2B]/30 bg-[#FDF2F2] px-3.5 py-2.5 text-[12.5px] font-medium text-[#A62B2B]">
+            <span className="h-2 w-2 rounded-full bg-[#A62B2B]" />
             <span>{error}</span>
           </div>
         )}
@@ -472,180 +465,159 @@ export function WorkspaceView({
       {/* Results Area */}
       {!result ? (
         isRunning ? (
-          <div className="exec-card rounded-2xl p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ECEAE3] pb-4">
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E0D5] pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#2563EB]/25 bg-[#EFF6FF]">
-                  <Loader2 className="h-5 w-5 animate-spin text-[#2563EB]" />
-                </div>
+                <Loader2 className="h-5 w-5 animate-spin text-[#B84A27]" />
                 <div>
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB]">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#B84A27]">
                     7-Node Multi-Agent DAG Executing
                   </div>
-                  <h3 className="font-serif text-[22px] leading-tight text-[#111318]">
+                  <h3 className="font-serif text-[24px] font-normal leading-tight text-[#171614]">
                     Researching {form.companyName || form.companyUrl || 'Target Account'}…
                   </h3>
                 </div>
               </div>
-              <span className="rounded-full border border-[#2563EB]/25 bg-[#EFF6FF] px-3 py-1 font-mono text-[11px] font-medium text-[#2563EB]">
+              <span className="rounded border border-[#B84A27]/30 bg-[#FAF0EC] px-2.5 py-1 font-mono text-[11px] font-medium text-[#B84A27]">
                 SSRF-safe HTML fetch · Bounded Critic Gate
               </span>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-5 grid grid-cols-1 divide-y divide-[#E5E0D5] rounded-md border border-[#E5E0D5] bg-[#FFFFFF] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
               {[
                 { step: '01', name: '4-Tool Scout', detail: 'Live HTML scrape & [E1]–[E6] extraction' },
                 { step: '02', name: 'Committee || ROI', detail: 'Power×Interest map & ACV payback math' },
                 { step: '03', name: 'Writer ⇄ Critic', detail: 'Sentence-level grounding & buzzword gate' },
                 { step: '04', name: 'CRM Exporter', detail: 'HubSpot v3 JSON, Sequence CSV & Brief' },
               ].map((node) => (
-                <div
-                  key={node.step}
-                  className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3.5"
-                >
+                <div key={node.step} className="p-4">
                   <div className="flex items-center justify-between font-mono text-[10px]">
-                    <span className="font-semibold text-[#2563EB]">NODE {node.step}</span>
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#2563EB]" />
+                    <span className="font-semibold text-[#B84A27]">NODE {node.step}</span>
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#B84A27]" />
                   </div>
-                  <div className="mt-1.5 text-[13px] font-semibold text-[#111318]">{node.name}</div>
-                  <div className="mt-0.5 text-[11.5px] text-[#6B7280]">{node.detail}</div>
+                  <div className="mt-1.5 text-[13px] font-semibold text-[#171614]">{node.name}</div>
+                  <div className="mt-0.5 text-[12px] text-[#5A5852]">{node.detail}</div>
                 </div>
               ))}
             </div>
           </div>
         ) : (
-          <section className="exec-card rounded-2xl p-6">
-            {/* Instant Launch Starter Grid Header */}
-            <div className="flex flex-col justify-between gap-4 border-b border-[#ECEAE3] pb-5 lg:flex-row lg:items-end">
+          <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-6">
+            <div className="flex flex-col justify-between gap-4 border-b border-[#E5E0D5] pb-5 lg:flex-row lg:items-end">
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/20 bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB]">
-                  <Sparkles className="h-3 w-3" />
-                  Instant Launch Starter Grid · 7-Node Intelligence Pipeline
+                <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#85827A]">
+                  Strict Empty-Workspace State · 7-Node Intelligence Pipeline
                 </div>
-                <h3 className="mt-2 font-serif text-[26px] leading-tight tracking-[-0.015em] text-[#111318]">
-                  Launch a Live Enterprise Intelligence Loop in One Click
+                <h3 className="mt-2 font-serif text-[26px] font-normal leading-tight text-[#171614]">
+                  Ready to Research a Real Enterprise Account
                 </h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-[#4B5563]">
-                  Enter any custom domain above or launch one of these curated enterprise targets to
-                  inspect live HTML evidence extraction, buying committee strategy, Red-Team Critic
-                  convergence, and ACV-scaled ROI modeling.
+                <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[#5A5852]">
+                  Enter a real prospect company name, public URL, and target persona in the bar above
+                  (and configure your seller profile in Settings) to run SSRF-safe public HTML
+                  extraction, buying committee strategy, and bounded Red-Team Critic verification.
                 </p>
               </div>
 
-              {/* 4 Expected Pipeline Output Pills */}
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {[
                   { icon: Globe, label: 'Live HTML Scrape' },
                   { icon: Users, label: 'Buying Committee Map' },
-                  { icon: ShieldCheck, label: 'Critic Convergence Score' },
-                  { icon: Calculator, label: 'Editable ROI Model' },
+                  { icon: ShieldCheck, label: 'Critic Convergence' },
+                  { icon: Calculator, label: 'ROI Model' },
                 ].map((pill) => {
                   const Icon = pill.icon;
                   return (
                     <span
                       key={pill.label}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[#374151]"
+                      className="inline-flex items-center gap-1.5 rounded border border-[#E5E0D5] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[10.5px] text-[#5A5852]"
                     >
-                      <Icon className="h-3 w-3 text-[#2563EB]" />
+                      <Icon className="h-3 w-3 text-[#B84A27]" />
                       {pill.label}
                     </span>
                   );
                 })}
               </div>
             </div>
-
-            {/* Empty State Guidance — Strict Empty Workspace Policy */}
-            <div className="mt-5 rounded-xl border border-dashed border-[#D5D2C8] bg-[#FAF9F6] p-6 text-center">
-              <Globe className="mx-auto h-7 w-7 text-[#2563EB]" />
-              <h4 className="mt-2.5 text-sm font-semibold text-[#111318]">
-                Ready to Research a Real Account
-              </h4>
-              <p className="mx-auto mt-1 max-w-lg text-xs text-[#4B5563]">
-                Enter a real prospect company name, public URL, and target persona in the bar above
-                (and configure your seller profile in Settings) to run SSRF-safe public HTML
-                extraction and bounded Red-Team Critic verification.
-              </p>
-            </div>
           </section>
         )
       ) : (
         <>
-          {/* KPI Strip */}
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="exec-card rounded-xl p-4">
-              <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#6B7280]">
+          {/* Hairline 4-Column Financial & Audit Ledger (Zero Floating KPI Cards) */}
+          <div className="grid grid-cols-1 divide-y divide-[#E5E0D5] rounded-md border border-[#E5E0D5] bg-[#FCFBF8] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+            <div className="p-4">
+              <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
                 Projected Annual Value
               </div>
-              <div className="mt-1.5 font-mono text-[23px] font-semibold tracking-tight text-[#2563EB] tabular-nums">
+              <div className="mt-1.5 font-mono text-[22px] font-semibold tracking-tight text-[#B84A27] tabular-nums">
                 {formatUsd(result.strategist.roi.annualSavingsUsd)}
-                <span className="ml-1 text-[12px] font-normal text-[#6B7280]">/yr</span>
+                <span className="ml-1 text-[12px] font-normal text-[#85827A]">/yr</span>
               </div>
-              <div className="mt-1 font-mono text-[11px] text-[#4B5563] tabular-nums">
+              <div className="mt-1 font-mono text-[11px] text-[#5A5852] tabular-nums">
                 {result.strategist.roi.roiMultiple}x ROI on{' '}
                 {formatUsd(result.strategist.roi.dealSizeAcvUsd)} ACV
               </div>
             </div>
 
-            <div className="exec-card rounded-xl p-4">
-              <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#6B7280]">
+            <div className="p-4">
+              <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
                 Payback &amp; Delay Cost
               </div>
-              <div className="mt-1.5 font-mono text-[23px] font-semibold tracking-tight text-[#111318] tabular-nums">
+              <div className="mt-1.5 font-mono text-[22px] font-semibold tracking-tight text-[#171614] tabular-nums">
                 {result.strategist.roi.paybackMonths}
-                <span className="ml-1 text-[12px] font-normal text-[#6B7280]">months</span>
+                <span className="ml-1 text-[12px] font-normal text-[#85827A]">months</span>
               </div>
-              <div className="mt-1 font-mono text-[11px] text-[#EA580C] tabular-nums">
+              <div className="mt-1 font-mono text-[11px] text-[#9A6700] tabular-nums">
                 {formatUsd(result.strategist.roi.monthlyCostOfInactionUsd)}/mo cost of inaction
               </div>
             </div>
 
-            <div className="exec-card rounded-xl p-4">
-              <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-wider text-[#6B7280]">
+            <div className="p-4">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
                 <span>Red-Team Critic Gate</span>
                 <span
                   className={`h-2 w-2 rounded-full ${
-                    result.converged ? 'bg-[#059669]' : 'bg-[#EA580C]'
+                    result.converged ? 'bg-[#2F6B4F]' : 'bg-[#9A6700]'
                   }`}
                 />
               </div>
-              <div className="mt-1.5 font-mono text-[23px] font-semibold tracking-tight text-[#059669] tabular-nums">
+              <div className="mt-1.5 font-mono text-[22px] font-semibold tracking-tight text-[#2F6B4F] tabular-nums">
                 {result.finalCritique.totalScore}
-                <span className="text-[13px] font-normal text-[#6B7280]">/100</span>
+                <span className="text-[13px] font-normal text-[#85827A]">/100</span>
               </div>
-              <div className="mt-1 font-mono text-[11px] text-[#4B5563] tabular-nums">
+              <div className="mt-1 font-mono text-[11px] text-[#5A5852] tabular-nums">
                 {result.scoreProgression.join(' → ')} · {result.finalCritique.verifiedClaimCount}/
-                {result.finalCritique.totalAuditedClaims} claims verified
+                {result.finalCritique.totalAuditedClaims} verified
               </div>
             </div>
 
-            <div className="exec-card rounded-xl p-4">
-              <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-wider text-[#6B7280]">
+            <div className="p-4">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
                 <span>Live Website Intelligence</span>
                 <span
                   className={`h-2 w-2 rounded-full ${
                     result.scout.liveFetch.reachable
-                      ? 'bg-[#059669]'
+                      ? 'bg-[#2F6B4F]'
                       : result.scout.liveFetch.status === 'blocked-ssrf'
-                        ? 'bg-[#DC2626]'
-                        : 'bg-[#9CA3AF]'
+                        ? 'bg-[#A62B2B]'
+                        : 'bg-[#85827A]'
                   }`}
                 />
               </div>
-              <div className="mt-1.5 font-mono text-[16px] font-semibold text-[#111318] tabular-nums">
+              <div className="mt-1.5 font-mono text-[15px] font-semibold text-[#171614] tabular-nums">
                 {result.scout.liveFetch.reachable
                   ? `HTTP ${result.scout.liveFetch.httpStatus} · ${result.scout.liveFetch.extractedQuotes.length} quotes`
                   : result.scout.liveFetch.status === 'blocked-ssrf'
                     ? 'SSRF Blocked'
                     : 'Structured Fallback'}
               </div>
-              <div className="mt-1 truncate font-mono text-[11px] text-[#6B7280]">
+              <div className="mt-1 truncate font-mono text-[11px] text-[#85827A]">
                 {result.scout.evidence.length} cited records · {result.metrics.totalLatencyMs}ms
               </div>
             </div>
           </div>
 
-          {/* Sub-View Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E3DC] pb-2.5">
+          {/* Hairline Sub-View Tab Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5]">
             <div className="flex flex-wrap items-center gap-1">
               {(
                 [
@@ -663,14 +635,14 @@ export function WorkspaceView({
                     key={tab.id}
                     type="button"
                     onClick={() => onSubViewChange(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] font-medium transition ${
+                    className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[13px] font-medium transition ${
                       active
-                        ? 'border-[#2563EB]/25 bg-white text-[#111318] shadow-xs'
-                        : 'border-transparent text-[#6B7280] hover:bg-white/70 hover:text-[#111318]'
+                        ? 'border-[#B84A27] text-[#171614]'
+                        : 'border-transparent text-[#85827A] hover:text-[#171614]'
                     }`}
                   >
                     <Icon
-                      className={`h-3.5 w-3.5 ${active ? 'text-[#2563EB]' : 'text-[#6B7280]'}`}
+                      className={`h-3.5 w-3.5 ${active ? 'text-[#B84A27]' : 'text-[#85827A]'}`}
                     />
                     {tab.label}
                   </button>
@@ -678,18 +650,18 @@ export function WorkspaceView({
               })}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 pb-1.5">
               {result.accountMemory.recalled && (
-                <span className="rounded-full border border-[#E5E3DC] bg-white px-2.5 py-1 font-mono text-[10.5px] text-[#4B5563]">
+                <span className="rounded border border-[#E5E0D5] bg-[#FCFBF8] px-2.5 py-1 font-mono text-[10.5px] text-[#5A5852]">
                   Memory recalled ({result.accountMemory.priorRunCount} prior)
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => onSendWebhook(result)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-white px-3 py-1.5 text-[12px] font-medium text-[#111318] shadow-xs transition hover:border-[#2563EB]/40 hover:text-[#2563EB]"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3 py-1.5 text-[12px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
               >
-                <Send className="h-3.5 w-3.5 text-[#2563EB]" />
+                <Send className="h-3.5 w-3.5 text-[#B84A27]" />
                 Send to Webhook
               </button>
             </div>
@@ -701,10 +673,10 @@ export function WorkspaceView({
               {/* Prominent Executive Revenue Charts (ROI Waterfall + Critic Convergence & Grounding) */}
               <RevenueCharts result={result} />
 
-              <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
                 {/* Left: 4 Coordinated Grounded Artifacts */}
-                <div className="exec-card rounded-xl xl:col-span-7">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEAE3] px-4 py-3">
+                <div className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF] xl:col-span-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] bg-[#FCFBF8] px-4 py-3">
                     <div className="flex flex-wrap gap-1">
                       {(
                         [
@@ -721,10 +693,10 @@ export function WorkspaceView({
                             key={c.id}
                             type="button"
                             onClick={() => setChannel(c.id)}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition ${
+                            className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-[12px] font-medium transition ${
                               active
-                                ? 'bg-[#EFF6FF] text-[#2563EB]'
-                                : 'text-[#6B7280] hover:bg-[#F7F6F2] hover:text-[#111318]'
+                                ? 'bg-[#FAF0EC] text-[#B84A27]'
+                                : 'text-[#5A5852] hover:bg-[#EAE6DC]/60 hover:text-[#171614]'
                             }`}
                           >
                             <Icon className="h-3.5 w-3.5" />
@@ -747,12 +719,12 @@ export function WorkspaceView({
                                 : result.exports.executiveMarkdownBrief;
                         copyText(channel, content);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] px-2.5 py-1 text-[11.5px] font-medium text-[#111318] transition hover:border-[#D5D2C8] hover:bg-[#ECEAE3]"
+                      className="inline-flex items-center gap-1.5 rounded border border-[#E5E0D5] bg-[#EAE6DC] px-2.5 py-1 text-[11.5px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
                     >
                       {copiedKey === channel ? (
-                        <Check className="h-3.5 w-3.5 text-[#059669]" />
+                        <Check className="h-3.5 w-3.5 text-[#2F6B4F]" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5 text-[#6B7280]" />
+                        <Copy className="h-3.5 w-3.5 text-[#5A5852]" />
                       )}
                       {copiedKey === channel ? 'Copied' : 'Copy'}
                     </button>
@@ -761,15 +733,15 @@ export function WorkspaceView({
                   <div className="p-5">
                     {channel === 'email' && (
                       <div className="space-y-4">
-                        <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] px-4 py-3">
-                          <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
+                        <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] px-4 py-3">
+                          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#85827A]">
                             Subject
                           </div>
-                          <div className="mt-0.5 text-[14.5px] font-semibold text-[#111318]">
+                          <div className="mt-0.5 text-[14.5px] font-semibold text-[#171614]">
                             {result.finalDraft.coldEmail.subject}
                           </div>
                         </div>
-                        <div className="whitespace-pre-line text-[14px] leading-[1.72] text-[#1F2937]">
+                        <div className="whitespace-pre-line text-[14px] leading-[1.72] text-[#171614]">
                           <CitedText
                             text={result.finalDraft.coldEmail.body}
                             validIds={validEvidenceIds}
@@ -777,7 +749,7 @@ export function WorkspaceView({
                             onSelect={handleSelectEvidence}
                           />
                         </div>
-                        <div className="flex items-center justify-between border-t border-[#ECEAE3] pt-3 font-mono text-[11px] text-[#6B7280]">
+                        <div className="flex items-center justify-between border-t border-[#EDE9DF] pt-3 font-mono text-[11px] text-[#85827A]">
                           <span>{result.finalDraft.wordCounts.coldEmail} words</span>
                           <span>Click any [E#] tag to inspect verified source →</span>
                         </div>
@@ -786,7 +758,7 @@ export function WorkspaceView({
 
                     {channel === 'linkedin' && (
                       <div className="space-y-4">
-                        <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-4 text-[14px] leading-[1.72] text-[#1F2937]">
+                        <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-4 text-[14px] leading-[1.72] text-[#171614]">
                           <CitedText
                             text={result.finalDraft.linkedinDm}
                             validIds={validEvidenceIds}
@@ -794,7 +766,7 @@ export function WorkspaceView({
                             onSelect={handleSelectEvidence}
                           />
                         </div>
-                        <div className="font-mono text-[11px] text-[#6B7280]">
+                        <div className="font-mono text-[11px] text-[#85827A]">
                           Day {result.finalDraft.linkedinDay} follow-up ·{' '}
                           {result.finalDraft.wordCounts.linkedinDm} words
                         </div>
@@ -804,10 +776,10 @@ export function WorkspaceView({
                     {channel === 'memo' && (
                       <div className="space-y-4">
                         <div>
-                          <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#6B7280]">
+                          <div className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
                             To: {result.finalDraft.executiveMemo.recipient}
                           </div>
-                          <h3 className="mt-1 font-serif text-[22px] leading-snug text-[#111318]">
+                          <h3 className="mt-1 font-serif text-[23px] font-normal leading-snug text-[#171614]">
                             {result.finalDraft.executiveMemo.title}
                           </h3>
                         </div>
@@ -815,13 +787,13 @@ export function WorkspaceView({
                           {result.finalDraft.executiveMemo.keyMetrics.map((m) => (
                             <div
                               key={m}
-                              className="rounded-lg border border-[#ECEAE3] bg-[#F7F6F2] px-3 py-2 font-mono text-[11px] font-medium text-[#111318]"
+                              className="rounded border border-[#E5E0D5] bg-[#FCFBF8] px-3 py-2 font-mono text-[11px] font-medium text-[#171614]"
                             >
                               {m}
                             </div>
                           ))}
                         </div>
-                        <div className="whitespace-pre-line text-[14px] leading-[1.72] text-[#1F2937]">
+                        <div className="whitespace-pre-line text-[14px] leading-[1.72] text-[#171614]">
                           <CitedText
                             text={result.finalDraft.executiveMemo.body}
                             validIds={validEvidenceIds}
@@ -833,9 +805,9 @@ export function WorkspaceView({
                     )}
 
                     {channel === 'battlecard' && (
-                      <div className="space-y-3 text-[13.5px] leading-relaxed text-[#1F2937]">
-                        <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-4">
-                          <div className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                      <div className="divide-y divide-[#EDE9DF] text-[13.5px] leading-[1.6] text-[#171614]">
+                        <div className="pb-4">
+                          <div className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
                             Executive Summary
                           </div>
                           <CitedText
@@ -845,8 +817,8 @@ export function WorkspaceView({
                             onSelect={handleSelectEvidence}
                           />
                         </div>
-                        <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-4">
-                          <div className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                        <div className="py-4">
+                          <div className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
                             Why Now
                           </div>
                           <CitedText
@@ -856,8 +828,8 @@ export function WorkspaceView({
                             onSelect={handleSelectEvidence}
                           />
                         </div>
-                        <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-4">
-                          <div className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                        <div className="py-4">
+                          <div className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
                             Competitive Trap &amp; ROI Proof
                           </div>
                           <p>
@@ -868,7 +840,7 @@ export function WorkspaceView({
                               onSelect={handleSelectEvidence}
                             />
                           </p>
-                          <p className="mt-2 text-[#4B5563]">
+                          <p className="mt-2 text-[#5A5852]">
                             <CitedText
                               text={result.finalDraft.battlecard.roiProof}
                               validIds={validEvidenceIds}
@@ -877,14 +849,14 @@ export function WorkspaceView({
                             />
                           </p>
                         </div>
-                        <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-4">
-                          <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                        <div className="pt-4">
+                          <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
                             Discovery Questions
                           </div>
                           <ul className="space-y-2 text-[13px]">
                             {result.finalDraft.battlecard.discoveryQuestions.map((q, i) => (
                               <li key={i} className="flex gap-2">
-                                <span className="font-mono font-semibold text-[#2563EB]">
+                                <span className="font-mono font-semibold text-[#B84A27]">
                                   0{i + 1}.
                                 </span>
                                 <span>
@@ -908,11 +880,11 @@ export function WorkspaceView({
                 <div className="space-y-4 xl:col-span-5">
                   {/* Live HTML Signal Card when fetched */}
                   {result.scout.liveFetch.reachable && (
-                    <div className="exec-card rounded-xl p-4">
+                    <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-4">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-[#059669]" />
-                          <span className="text-[12.5px] font-semibold text-[#111318]">
+                          <span className="h-2 w-2 rounded-full bg-[#2F6B4F]" />
+                          <span className="text-[12.5px] font-semibold text-[#171614]">
                             Live HTML Extracted from {result.scout.domain}
                           </span>
                         </div>
@@ -920,14 +892,14 @@ export function WorkspaceView({
                           href={result.scout.liveFetch.finalUrl || result.input.companyUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-full border border-[#059669]/25 bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#059669] hover:bg-[#D1FAE5]"
+                          className="inline-flex items-center gap-1 rounded border border-[#2F6B4F]/30 bg-[#EEF5F1] px-2 py-0.5 font-mono text-[10px] font-medium text-[#2F6B4F] hover:bg-[#2F6B4F] hover:text-[#FCFBF8]"
                         >
                           HTTP {result.scout.liveFetch.httpStatus}
                           <ExternalLink className="h-2.5 w-2.5" />
                         </a>
                       </div>
                       {result.scout.liveFetch.title && (
-                        <div className="mt-2 text-[12.5px] font-medium text-[#4B5563]">
+                        <div className="mt-2 text-[12.5px] font-medium text-[#5A5852]">
                           {result.scout.liveFetch.title}
                         </div>
                       )}
@@ -942,7 +914,7 @@ export function WorkspaceView({
                           .map((sig) => (
                             <span
                               key={sig}
-                              className="rounded-full border border-[#E5E3DC] bg-[#F7F6F2] px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-[#111318]"
+                              className="rounded border border-[#E5E0D5] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10.5px] text-[#171614]"
                             >
                               {sig}
                             </span>
@@ -952,12 +924,12 @@ export function WorkspaceView({
                   )}
 
                   {/* Evidence Registry [E1..E6] */}
-                  <div className="exec-card rounded-xl p-4">
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="font-serif text-[19px] leading-tight text-[#111318]">
+                  <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+                    <div className="mb-3 flex items-center justify-between border-b border-[#E5E0D5] pb-2.5">
+                      <span className="font-serif text-[20px] font-normal leading-tight text-[#171614]">
                         Verified Evidence Registry
                       </span>
-                      <span className="font-mono text-[10.5px] text-[#6B7280] tabular-nums">
+                      <span className="font-mono text-[10.5px] text-[#85827A] tabular-nums">
                         {result.scout.evidence.length} records
                       </span>
                     </div>
@@ -968,41 +940,41 @@ export function WorkspaceView({
                           <div
                             key={ev.id}
                             onClick={() => setSelectedEvidenceId(ev.id)}
-                            className={`cursor-pointer rounded-xl border p-3 transition ${
+                            className={`cursor-pointer rounded-md border p-3 transition ${
                               highlighted
-                                ? 'border-[#2563EB] bg-[#EFF6FF]/65 ring-1 ring-[#2563EB]/20'
-                                : 'border-[#ECEAE3] bg-[#F7F6F2]/75 hover:border-[#D5D2C8] hover:bg-white'
+                                ? 'border-[#B84A27] bg-[#FAF0EC]/65'
+                                : 'border-[#E5E0D5] bg-[#FFFFFF] hover:border-[#CFC8B8]'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
                                 <span
-                                  className={`rounded px-1.5 py-0.5 font-mono text-[10.5px] font-semibold ${
+                                  className={`rounded px-1.5 py-0.5 font-mono text-[10.5px] font-medium ${
                                     highlighted
-                                      ? 'bg-[#2563EB] text-white'
-                                      : 'border border-[#2563EB]/20 bg-[#EFF6FF] text-[#2563EB]'
+                                      ? 'bg-[#B84A27] text-[#FCFBF8]'
+                                      : 'border border-[#B84A27]/30 bg-[#FAF0EC] text-[#B84A27]'
                                   }`}
                                 >
                                   [{ev.id}]
                                 </span>
-                                <span className="font-mono text-[10.5px] text-[#4B5563]">
+                                <span className="font-mono text-[10.5px] text-[#5A5852]">
                                   {ev.category}
                                 </span>
                                 {ev.liveExtracted && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 font-mono text-[9.5px] font-semibold text-[#059669]">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+                                  <span className="inline-flex items-center gap-1 rounded border border-[#2F6B4F]/30 bg-[#EEF5F1] px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-[#2F6B4F]">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[#2F6B4F]" />
                                     live html
                                   </span>
                                 )}
                               </div>
-                              <span className="font-mono text-[10.5px] font-medium text-[#6B7280] tabular-nums">
+                              <span className="font-mono text-[10.5px] font-medium text-[#85827A] tabular-nums">
                                 {Math.round(ev.confidence * 100)}%
                               </span>
                             </div>
-                            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#1F2937]">
+                            <p className="mt-1.5 text-[12.5px] leading-[1.55] text-[#171614]">
                               {ev.claim}
                             </p>
-                            <div className="mt-1 font-mono text-[10px] text-[#6B7280]">
+                            <div className="mt-1 font-mono text-[10px] text-[#85827A]">
                               {ev.source}
                             </div>
                           </div>
@@ -1020,39 +992,36 @@ export function WorkspaceView({
 
           {/* 3. CLAIM AUDIT & V1 -> FINAL DIFF */}
           {activeSubView === 'audit' && (
-            <div className="space-y-4">
+            <div className="space-y-5">
               {/* 5-Dimension Weighted Rubric */}
-              <div className="exec-card rounded-xl p-5">
-                <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-serif text-[20px] leading-tight text-[#111318]">
+              <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] pb-3">
+                  <span className="font-serif text-[21px] font-normal leading-tight text-[#171614]">
                     Final Weighted Critic Rubric ({result.finalCritique.totalScore}/100)
                   </span>
-                  <span className="font-mono text-[11px] text-[#6B7280] tabular-nums">
+                  <span className="font-mono text-[11px] text-[#85827A] tabular-nums">
                     Gate ≥ {result.input.criticThreshold} · {result.finalCritique.activeBuzzwordCount} buzzword rules enforced
                   </span>
                 </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="grid grid-cols-1 divide-y divide-[#E5E0D5] rounded-md border border-[#E5E0D5] bg-[#FFFFFF] sm:grid-cols-2 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
                   {result.finalCritique.dimensions.map((d) => {
                     const pct = Math.round((d.score / Math.max(1, d.maxScore)) * 100);
                     return (
-                      <div
-                        key={d.key}
-                        className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2]/75 p-3.5"
-                      >
-                        <div className="text-[11.5px] font-medium text-[#4B5563]">{d.name}</div>
-                        <div className="mt-1.5 font-mono text-[20px] font-semibold text-[#111318] tabular-nums">
+                      <div key={d.key} className="p-3.5">
+                        <div className="text-[11.5px] font-medium text-[#5A5852]">{d.name}</div>
+                        <div className="mt-1.5 font-mono text-[20px] font-semibold text-[#171614] tabular-nums">
                           {d.score}
-                          <span className="text-[11.5px] font-normal text-[#6B7280]">
+                          <span className="text-[11.5px] font-normal text-[#85827A]">
                             /{d.maxScore}
                           </span>
                         </div>
-                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E5E3DC]">
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#EAE6DC]">
                           <div
-                            className="h-full rounded-full bg-[#2563EB]"
+                            className="h-full rounded-full bg-[#B84A27]"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <div className="mt-2 text-[11px] leading-snug text-[#6B7280]">
+                        <div className="mt-2 text-[11.5px] leading-snug text-[#85827A]">
                           {d.notes}
                         </div>
                       </div>
@@ -1062,12 +1031,12 @@ export function WorkspaceView({
               </div>
 
               {/* Sentence-Level Claim Audit Table */}
-              <div className="exec-card rounded-xl p-5">
-                <div className="mb-3.5 flex items-center justify-between">
-                  <span className="font-serif text-[20px] leading-tight text-[#111318]">
+              <div className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] bg-[#FCFBF8] px-5 py-4">
+                  <span className="font-serif text-[21px] font-normal leading-tight text-[#171614]">
                     Sentence-Level Claim-to-Evidence Audit Matrix (Final V{result.totalIterations})
                   </span>
-                  <span className="rounded-full border border-[#059669]/25 bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#059669] tabular-nums">
+                  <span className="rounded border border-[#2F6B4F]/30 bg-[#EEF5F1] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#2F6B4F] tabular-nums">
                     {result.finalCritique.verifiedClaimCount}/
                     {result.finalCritique.totalAuditedClaims} verified
                   </span>
@@ -1075,46 +1044,46 @@ export function WorkspaceView({
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[680px] border-collapse text-left text-[12.5px]">
                     <thead>
-                      <tr className="border-b border-[#E5E3DC] bg-[#F7F6F2] font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
-                        <th className="px-3 py-2.5">ID</th>
-                        <th className="px-3 py-2.5">Channel</th>
-                        <th className="px-3 py-2.5">Claim Sentence</th>
-                        <th className="px-3 py-2.5">Citations</th>
-                        <th className="px-3 py-2.5">Verdict</th>
+                      <tr className="border-b border-[#E5E0D5] bg-[#FCFBF8] font-mono text-[10px] uppercase tracking-[0.08em] text-[#85827A]">
+                        <th className="px-5 py-2.5 font-medium">ID</th>
+                        <th className="px-3 py-2.5 font-medium">Channel</th>
+                        <th className="px-3 py-2.5 font-medium">Claim Sentence</th>
+                        <th className="px-3 py-2.5 font-medium">Citations</th>
+                        <th className="px-5 py-2.5 font-medium">Verdict</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#ECEAE3]">
+                    <tbody className="divide-y divide-[#EDE9DF]">
                       {result.finalCritique.claimAudit.map((row) => (
-                        <tr key={row.id} className="transition hover:bg-[#F7F6F2]/70">
-                          <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B7280]">
+                        <tr key={row.id} className="transition hover:bg-[#FCFBF8]">
+                          <td className="px-5 py-2.5 font-mono text-[11px] text-[#85827A]">
                             {row.id}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[11px] text-[#4B5563]">
+                          <td className="px-3 py-2.5 font-mono text-[11px] text-[#5A5852]">
                             {row.channel}
                           </td>
-                          <td className="px-3 py-2.5 text-[#1F2937]">{row.claimText}</td>
-                          <td className="px-3 py-2.5 font-mono text-[11px] font-medium text-[#2563EB]">
+                          <td className="px-3 py-2.5 text-[#171614]">{row.claimText}</td>
+                          <td className="px-3 py-2.5 font-mono text-[11px] font-medium text-[#B84A27]">
                             {row.citedEvidenceIds.length
                               ? row.citedEvidenceIds.map((c) => `[${c}]`).join(' ')
                               : '—'}
                           </td>
-                          <td className="px-3 py-2.5">
+                          <td className="px-5 py-2.5">
                             <span
-                              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                              className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[10px] font-medium ${
                                 row.verdict === 'VERIFIED'
-                                  ? 'border-[#059669]/25 bg-[#ECFDF5] text-[#059669]'
+                                  ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
                                   : row.verdict === 'BUZZWORD'
-                                    ? 'border-[#EA580C]/25 bg-[#FFF7ED] text-[#EA580C]'
-                                    : 'border-[#DC2626]/25 bg-[#FEF2F2] text-[#DC2626]'
+                                    ? 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
+                                    : 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
                               }`}
                             >
                               <span
                                 className={`h-1.5 w-1.5 rounded-full ${
                                   row.verdict === 'VERIFIED'
-                                    ? 'bg-[#059669]'
+                                    ? 'bg-[#2F6B4F]'
                                     : row.verdict === 'BUZZWORD'
-                                      ? 'bg-[#EA580C]'
-                                      : 'bg-[#DC2626]'
+                                      ? 'bg-[#9A6700]'
+                                      : 'bg-[#A62B2B]'
                                 }`}
                               />
                               {row.verdict}
@@ -1127,30 +1096,30 @@ export function WorkspaceView({
                 </div>
               </div>
 
-              {/* V1 -> Final Diff (Dark Contrast Code Surface) */}
+              {/* V1 -> Final Diff (Warm Espresso Code Surface) */}
               {latestDiff && (
-                <div className="exec-card rounded-xl p-5">
+                <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 font-serif text-[20px] leading-tight text-[#111318]">
-                      <GitCompare className="h-4 w-4 text-[#2563EB]" />
+                    <div className="flex items-center gap-2 font-serif text-[21px] font-normal leading-tight text-[#171614]">
+                      <GitCompare className="h-4 w-4 text-[#B84A27]" />
                       Revision Diff (V{result.totalIterations - 1} → V{result.totalIterations})
                     </div>
-                    <div className="flex gap-3 font-mono text-[11px] text-[#4B5563] tabular-nums">
-                      <span className="text-[#059669]">+{latestDiff.summary.linesAdded} added</span>
-                      <span className="text-[#DC2626]">-{latestDiff.summary.linesRemoved} removed</span>
-                      <span className="text-[#EA580C]">{latestDiff.summary.buzzwordsRemoved} buzzwords stripped</span>
+                    <div className="flex gap-3 font-mono text-[11px] text-[#5A5852] tabular-nums">
+                      <span className="text-[#2F6B4F]">+{latestDiff.summary.linesAdded} added</span>
+                      <span className="text-[#A62B2B]">-{latestDiff.summary.linesRemoved} removed</span>
+                      <span className="text-[#9A6700]">{latestDiff.summary.buzzwordsRemoved} buzzwords stripped</span>
                     </div>
                   </div>
-                  <div className="code-surface space-y-1 rounded-xl border border-[#1F2937] bg-[#111827] p-4 font-mono text-[11.5px] leading-relaxed">
+                  <div className="code-surface space-y-1 rounded-md border border-[#2C2925] bg-[#1C1A17] p-4 font-mono text-[11.5px] leading-relaxed">
                     {latestDiff.coldEmailBody.map((line, idx) => (
                       <div
                         key={idx}
                         className={`rounded px-2 py-0.5 ${
                           line.type === 'added'
-                            ? 'bg-[#10B981]/15 text-[#A7F3D0]'
+                            ? 'bg-[#2F6B4F]/25 text-[#B7E1CD]'
                             : line.type === 'removed'
-                              ? 'bg-[#EF4444]/15 text-[#FCA5A5] line-through'
-                              : 'text-[#9CA3AF]'
+                              ? 'bg-[#A62B2B]/25 text-[#F6B8B8] line-through'
+                              : 'text-[#B5AEA2]'
                         }`}
                       >
                         {line.type === 'added' ? '+ ' : line.type === 'removed' ? '- ' : '  '}
@@ -1165,26 +1134,26 @@ export function WorkspaceView({
 
           {/* 4. COMMITTEE & ROI */}
           {activeSubView === 'committee' && (
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-              <div className="space-y-4 xl:col-span-5">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+              <div className="space-y-5 xl:col-span-5">
                 <BuyingCommitteeQuadrantChart
                   personas={result.strategist.personas}
                   runKey={result.runId}
                 />
-                <div className="exec-card rounded-xl p-5">
-                  <div className="mb-3 font-serif text-[19px] leading-tight text-[#111318]">
+                <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+                  <div className="mb-3 border-b border-[#E5E0D5] pb-2.5 font-serif text-[20px] font-normal leading-tight text-[#171614]">
                     Quantified ROI Assumptions
                   </div>
-                  <div className="space-y-2">
+                  <div className="divide-y divide-[#EDE9DF]">
                     {result.strategist.roi.assumptions.map((a) => (
                       <div
                         key={a.label}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-[#ECEAE3] bg-[#F7F6F2] px-3 py-2 text-[12px]"
+                        className="flex items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0 text-[12.5px]"
                       >
-                        <span className="text-[#4B5563]">{a.label}</span>
-                        <span className="font-mono text-[11.5px] font-semibold text-[#111318] tabular-nums">
+                        <span className="text-[#5A5852]">{a.label}</span>
+                        <span className="font-mono text-[11.5px] font-semibold text-[#171614] tabular-nums">
                           {a.value}{' '}
-                          <span className="text-[#2563EB]">[{a.sourceEvidenceId}]</span>
+                          <span className="text-[#B84A27]">[{a.sourceEvidenceId}]</span>
                         </span>
                       </div>
                     ))}
@@ -1192,42 +1161,42 @@ export function WorkspaceView({
                 </div>
               </div>
 
-              <div className="space-y-3.5 xl:col-span-7">
+              <div className="space-y-4 xl:col-span-7">
                 {result.strategist.personas.map((p) => (
-                  <div key={p.role} className="exec-card rounded-xl p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div key={p.role} className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] pb-3">
                       <div>
-                        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB]">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#B84A27]">
                           {p.role}
                         </span>
-                        <h4 className="mt-0.5 text-[15px] font-semibold text-[#111318]">
+                        <h4 className="mt-0.5 text-[15px] font-semibold text-[#171614]">
                           {p.title}
                         </h4>
                       </div>
-                      <div className="flex items-center gap-2 rounded-full border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-1 font-mono text-[11px] text-[#4B5563] tabular-nums">
+                      <div className="flex items-center gap-2 rounded border border-[#E5E0D5] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[11px] text-[#5A5852] tabular-nums">
                         <span>Power {p.powerScore}</span>
                         <span>·</span>
                         <span>Interest {p.interestScore}</span>
                         <span>·</span>
-                        <span className="font-semibold text-[#111318]">{p.stance}</span>
+                        <span className="font-semibold text-[#171614]">{p.stance}</span>
                       </div>
                     </div>
-                    <p className="mt-2.5 text-[13px] leading-relaxed text-[#1F2937]">
+                    <p className="mt-3 text-[13px] leading-[1.55] text-[#171614]">
                       {p.winTheme}
                     </p>
-                    <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {p.objectionTree.map((branch, idx) => (
                         <div
                           key={idx}
-                          className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-3 text-[12px]"
+                          className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF] p-3.5 text-[12.5px]"
                         >
-                          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#EA580C]">
+                          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9A6700]">
                             {branch.trigger}
                           </div>
-                          <div className="mt-1 font-medium text-[#111318]">
+                          <div className="mt-1 font-medium text-[#171614]">
                             “{branch.objection}”
                           </div>
-                          <div className="mt-1.5 leading-relaxed text-[#4B5563]">
+                          <div className="mt-1.5 leading-[1.5] text-[#5A5852]">
                             → {branch.rebuttal}
                           </div>
                         </div>
@@ -1241,8 +1210,8 @@ export function WorkspaceView({
 
           {/* 5. EXPORTS */}
           {activeSubView === 'exports' && (
-            <div className="exec-card rounded-xl p-5">
-              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] pb-3">
                 <div className="flex flex-wrap gap-1.5">
                   {(
                     [
@@ -1256,10 +1225,10 @@ export function WorkspaceView({
                       key={f.id}
                       type="button"
                       onClick={() => setExportFmt(f.id)}
-                      className={`rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition ${
+                      className={`rounded px-3 py-1.5 text-[12.5px] font-medium transition ${
                         exportFmt === f.id
-                          ? 'bg-[#EFF6FF] text-[#2563EB]'
-                          : 'text-[#6B7280] hover:bg-[#F7F6F2] hover:text-[#111318]'
+                          ? 'bg-[#FAF0EC] text-[#B84A27]'
+                          : 'text-[#5A5852] hover:bg-[#EAE6DC]/60 hover:text-[#171614]'
                       }`}
                     >
                       {f.label}
@@ -1281,12 +1250,12 @@ export function WorkspaceView({
                               : JSON.stringify(result, null, 2);
                       copyText(`exp-${exportFmt}`, text);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-1.5 text-[12px] font-medium text-[#111318] transition hover:border-[#D5D2C8] hover:bg-[#ECEAE3]"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3 py-1.5 text-[12px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
                   >
                     {copiedKey === `exp-${exportFmt}` ? (
-                      <Check className="h-3.5 w-3.5 text-[#059669]" />
+                      <Check className="h-3.5 w-3.5 text-[#2F6B4F]" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5 text-[#6B7280]" />
+                      <Copy className="h-3.5 w-3.5 text-[#5A5852]" />
                     )}
                     Copy
                   </button>
@@ -1320,7 +1289,7 @@ export function WorkspaceView({
                         );
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-1.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-3.5 py-1.5 text-[12px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download
@@ -1328,7 +1297,7 @@ export function WorkspaceView({
                 </div>
               </div>
 
-              <pre className="code-surface max-h-[440px] overflow-auto rounded-xl border border-[#1F2937] bg-[#111827] p-4 font-mono text-[11.5px] leading-relaxed text-[#E5E7EB]">
+              <pre className="code-surface max-h-[440px] overflow-auto rounded-md border border-[#2C2925] bg-[#1C1A17] p-4 font-mono text-[11.5px] leading-relaxed text-[#E9E4D8]">
                 {exportFmt === 'hubspot'
                   ? JSON.stringify(result.exports.hubspotDealPayload, null, 2)
                   : exportFmt === 'csv'

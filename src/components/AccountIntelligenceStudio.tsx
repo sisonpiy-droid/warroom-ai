@@ -150,8 +150,8 @@ function EvidenceBadgeButton({
 }) {
   const palette =
     tone === 'emerald'
-      ? 'border-[#059669]/25 bg-[#ECFDF5] text-[#059669] hover:border-[#059669] hover:bg-[#059669] hover:text-white'
-      : 'border-[#2563EB]/25 bg-[#EFF6FF] text-[#2563EB] hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white';
+      ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F] hover:border-[#2F6B4F] hover:bg-[#2F6B4F] hover:text-[#FCFBF8]'
+      : 'border-[#B84A27]/30 bg-[#FAF0EC] text-[#B84A27] hover:border-[#B84A27] hover:bg-[#B84A27] hover:text-[#FCFBF8]';
   return (
     <button
       type="button"
@@ -160,7 +160,7 @@ function EvidenceBadgeButton({
         openEvidenceInspector(evId);
       }}
       title={`Open Evidence Provenance Inspector for ${evId}`}
-      className={`inline-flex cursor-pointer items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold transition ${palette} ${className}`}
+      className={`inline-flex cursor-pointer items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium transition ${palette} ${className}`}
     >
       [{evId}]
     </button>
@@ -233,22 +233,22 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
     {
       key: 'upside' as const,
       short: 'Upside',
-      color: '#059669',
-      bg: '#ECFDF5',
+      color: '#2F6B4F',
+      bg: '#EEF5F1',
       month: model.scenarios.upside.paybackMonths,
     },
     {
       key: 'base' as const,
       short: 'Base',
-      color: '#2563EB',
-      bg: '#EFF6FF',
+      color: '#B84A27',
+      bg: '#FAF0EC',
       month: model.scenarios.base.paybackMonths,
     },
     {
       key: 'conservative' as const,
       short: 'Cons.',
-      color: '#64748B',
-      bg: '#F1F5F9',
+      color: '#6E695E',
+      bg: '#EAE6DC',
       month: model.scenarios.conservative.paybackMonths,
     },
   ]
@@ -297,35 +297,32 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
   const activeMonth = hoveredMonth;
 
   return (
-    <div className="exec-card rounded-2xl p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF]">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E0D5] bg-[#FCFBF8] px-5 py-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-[#2563EB]" />
-            <h3 className="font-serif text-[20px] leading-tight text-[#111318]">
-              36-Month Cumulative Net Cashflow &amp; Payback Curve
-            </h3>
-            <span className="rounded-full border border-[#2563EB]/20 bg-[#EFF6FF] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2563EB]">
-              Live Model
-            </span>
+          <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+            Cashflow Trajectory · Live Deterministic Model
           </div>
-          <p className="mt-0.5 text-[11.5px] text-[#6B7280]">
-            Real-time cumulative net cashflow across Months 0–36 with linear deployment ramp &amp; exact $0 break-even crossovers. Hover chart to inspect any month.
+          <h3 className="mt-1 font-serif text-[22px] font-normal leading-[1.12] text-[#171614]">
+            36-Month Cumulative Net Cashflow &amp; Payback Curve
+          </h3>
+          <p className="mt-0.5 text-[12px] text-[#5A5852]">
+            Linear deployment ramp with exact $0 break-even crossovers. Hover any month to inspect figures.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px]">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 py-0.5 text-[#475569] tabular-nums">
-            <span className="h-2 w-2 rounded-full bg-[#64748B]" />
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+          <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E0D5] bg-[#F5F3EC] px-2 py-0.5 text-[#5A5852] tabular-nums">
+            <span className="h-2 w-2 rounded-full bg-[#6E695E]" />
             Cons:{' '}
-            <strong>
+            <strong className="text-[#171614]">
               {model.scenarios.conservative.paybackMonths !== null
                 ? `${model.scenarios.conservative.paybackMonths}m`
                 : '>60m'}
             </strong>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/25 bg-[#EFF6FF] px-2.5 py-0.5 text-[#2563EB] tabular-nums">
-            <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
+          <span className="inline-flex items-center gap-1.5 rounded border border-[#B84A27]/30 bg-[#FAF0EC] px-2 py-0.5 text-[#B84A27] tabular-nums">
+            <span className="h-2 w-2 rounded-full bg-[#B84A27]" />
             Base:{' '}
             <strong>
               {model.scenarios.base.paybackMonths !== null
@@ -333,8 +330,8 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
                 : '>60m'}
             </strong>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#059669]/25 bg-[#ECFDF5] px-2.5 py-0.5 text-[#059669] tabular-nums">
-            <span className="h-2 w-2 rounded-full bg-[#059669]" />
+          <span className="inline-flex items-center gap-1.5 rounded border border-[#2F6B4F]/30 bg-[#EEF5F1] px-2 py-0.5 text-[#2F6B4F] tabular-nums">
+            <span className="h-2 w-2 rounded-full bg-[#2F6B4F]" />
             Upside:{' '}
             <strong>
               {model.scenarios.upside.paybackMonths !== null
@@ -345,7 +342,7 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
         </div>
       </div>
 
-      <div className="mt-3 overflow-x-auto rounded-xl border border-[#ECEAE3] bg-[#FAF9F6]/75 p-2">
+      <div className="overflow-x-auto bg-[#FCFBF8]/60 px-4 py-3">
         <svg
           viewBox={`0 0 ${w} ${h}`}
           className="block w-full min-w-[480px] select-none"
@@ -355,8 +352,8 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
         >
           <defs>
             <linearGradient id={`cf-base-area-${gradId}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2563EB" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#2563EB" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="#B84A27" stopOpacity="0.11" />
+              <stop offset="100%" stopColor="#B84A27" stopOpacity="0.01" />
             </linearGradient>
           </defs>
 
@@ -370,16 +367,16 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
                   y1={y}
                   x2={w - padR}
                   y2={y}
-                  stroke="#E5E3DC"
+                  stroke="#E5E0D5"
                   strokeDasharray="2,3"
                   strokeWidth="1"
                 />
                 <text
                   x={padL - 8}
                   y={y + 3.5}
-                  fill="#6B7280"
+                  fill="#85827A"
                   fontSize="9.5"
-                  fontFamily="var(--font-jetbrains-mono), monospace"
+                  fontFamily="var(--font-ibm-plex-mono), monospace"
                   textAnchor="end"
                 >
                   {formatAxisUsd(val)}
@@ -399,17 +396,17 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
                   y1={padT}
                   x2={x}
                   y2={h - padB}
-                  stroke={isYear ? '#DDDAD0' : '#ECEAE3'}
+                  stroke={isYear ? '#DDD8CC' : '#EDE9DF'}
                   strokeDasharray={isYear ? undefined : '2,3'}
                   strokeWidth="1"
                 />
                 <text
                   x={x}
                   y={h - 14}
-                  fill={isYear ? '#111318' : '#6B7280'}
+                  fill={isYear ? '#171614' : '#85827A'}
                   fontSize="9.5"
                   fontWeight={isYear ? '600' : '400'}
-                  fontFamily="var(--font-jetbrains-mono), monospace"
+                  fontFamily="var(--font-ibm-plex-mono), monospace"
                   textAnchor="middle"
                 >
                   {m === 0 ? 'M0' : isYear ? `M${m} (Y${m / 12})` : `M${m}`}
@@ -418,7 +415,7 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
             );
           })}
 
-          {/* Soft Base Scenario Area Fill */}
+          {/* Subtle Base Scenario Area Tint */}
           <path d={baseAreaPath} fill={`url(#cf-base-area-${gradId})`} />
 
           {/* Dashed $0 Break-Even Line */}
@@ -427,8 +424,8 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
             y1={yZero}
             x2={w - padR}
             y2={yZero}
-            stroke="#EA580C"
-            strokeWidth="1.4"
+            stroke="#9A6700"
+            strokeWidth="1.25"
             strokeDasharray="5,4"
           />
           <rect
@@ -436,18 +433,18 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
             y={breakEvenTagY}
             width="84"
             height="15"
-            rx="4"
-            fill="#FFF7ED"
-            stroke="#EA580C"
+            rx="3"
+            fill="#FDF8E8"
+            stroke="#9A6700"
             strokeOpacity="0.4"
           />
           <text
             x={w - padR - 44}
             y={breakEvenTagY + 10.5}
-            fill="#C2410C"
+            fill="#9A6700"
             fontSize="8.5"
-            fontWeight="700"
-            fontFamily="var(--font-jetbrains-mono), monospace"
+            fontWeight="600"
+            fontFamily="var(--font-ibm-plex-mono), monospace"
             textAnchor="middle"
           >
             $0 Break-Even
@@ -457,34 +454,34 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
           <path
             d={conservativePath}
             fill="none"
-            stroke="#64748B"
-            strokeWidth="2"
+            stroke="#6E695E"
+            strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
             d={upsidePath}
             fill="none"
-            stroke="#059669"
-            strokeWidth="2.2"
+            stroke="#2F6B4F"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
             d={basePath}
             fill="none"
-            stroke="#2563EB"
-            strokeWidth="2.8"
+            stroke="#B84A27"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
 
           {/* Month 36 Terminal Dots */}
-          <circle cx={xForMonth(36)} cy={yForValue(series.conservative[36])} r="3.5" fill="#64748B" />
-          <circle cx={xForMonth(36)} cy={yForValue(series.upside[36])} r="3.5" fill="#059669" />
-          <circle cx={xForMonth(36)} cy={yForValue(series.base[36])} r="4.2" fill="#2563EB" />
+          <circle cx={xForMonth(36)} cy={yForValue(series.conservative[36])} r="3.2" fill="#6E695E" />
+          <circle cx={xForMonth(36)} cy={yForValue(series.upside[36])} r="3.2" fill="#2F6B4F" />
+          <circle cx={xForMonth(36)} cy={yForValue(series.base[36])} r="4" fill="#B84A27" />
 
-          {/* Payback Crossover Markers & Labeled Pills */}
+          {/* Payback Crossover Markers & Labeled Tags */}
           {positionedMarkers.map((mk) => (
             <g key={mk.key}>
               <line
@@ -494,33 +491,33 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
                 y2={mk.pillY < yZero ? mk.pillY + mk.pillH : mk.pillY}
                 stroke={mk.color}
                 strokeWidth="1"
-                strokeOpacity="0.65"
+                strokeOpacity="0.6"
               />
               <circle
                 cx={mk.cx}
                 cy={yZero}
-                r="4.5"
+                r="4"
                 fill="#FFFFFF"
                 stroke={mk.color}
-                strokeWidth="2.4"
+                strokeWidth="2.2"
               />
               <rect
                 x={mk.pillX}
                 y={mk.pillY}
                 width={mk.pillW}
                 height={mk.pillH}
-                rx="4"
+                rx="3"
                 fill={mk.bg}
                 stroke={mk.color}
-                strokeOpacity="0.45"
+                strokeOpacity="0.4"
               />
               <text
                 x={mk.pillX + mk.pillW / 2}
                 y={mk.pillY + 12}
                 fill={mk.color}
                 fontSize="8.5"
-                fontWeight="700"
-                fontFamily="var(--font-jetbrains-mono), monospace"
+                fontWeight="600"
+                fontFamily="var(--font-ibm-plex-mono), monospace"
                 textAnchor="middle"
               >
                 {mk.label}
@@ -536,7 +533,7 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
                 y1={padT}
                 x2={xForMonth(activeMonth)}
                 y2={h - padB}
-                stroke="#2563EB"
+                stroke="#B84A27"
                 strokeWidth="1.2"
                 strokeDasharray="3,3"
                 strokeOpacity="0.7"
@@ -544,26 +541,26 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
               <circle
                 cx={xForMonth(activeMonth)}
                 cy={yForValue(series.conservative[activeMonth])}
-                r="4.5"
+                r="4"
                 fill="#FFFFFF"
-                stroke="#64748B"
-                strokeWidth="2.2"
+                stroke="#6E695E"
+                strokeWidth="2"
               />
               <circle
                 cx={xForMonth(activeMonth)}
                 cy={yForValue(series.base[activeMonth])}
-                r="5.2"
+                r="4.8"
                 fill="#FFFFFF"
-                stroke="#2563EB"
-                strokeWidth="2.6"
+                stroke="#B84A27"
+                strokeWidth="2.4"
               />
               <circle
                 cx={xForMonth(activeMonth)}
                 cy={yForValue(series.upside[activeMonth])}
-                r="4.5"
+                r="4"
                 fill="#FFFFFF"
-                stroke="#059669"
-                strokeWidth="2.2"
+                stroke="#2F6B4F"
+                strokeWidth="2"
               />
             </g>
           )}
@@ -590,26 +587,26 @@ function CumulativeCashflowPaybackChart({ model }: { model: BusinessCaseOutput }
       </div>
 
       {/* Live Cashflow Telemetry Footer */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] px-3.5 py-2 font-mono text-[11px] tabular-nums">
-        <span className="font-semibold text-[#111318]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0D5] bg-[#FCFBF8] px-5 py-2.5 font-mono text-[11px] tabular-nums">
+        <span className="font-medium text-[#171614]">
           {activeMonth !== null
             ? activeMonth === 0
               ? 'Month 0 (Initial Outlay)'
               : `Month ${activeMonth} Cumulative Net`
             : 'Month 36 Terminal Cumulative Net'}
         </span>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-[#475569]">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="text-[#5A5852]">
             Cons:{' '}
-            <strong className="text-[#111318]">
+            <strong className="text-[#171614]">
               {formatUsd(series.conservative[activeMonth ?? 36])}
             </strong>
           </span>
-          <span className="text-[#2563EB]">
+          <span className="text-[#B84A27]">
             Base:{' '}
             <strong>{formatUsd(series.base[activeMonth ?? 36])}</strong>
           </span>
-          <span className="text-[#059669]">
+          <span className="text-[#2F6B4F]">
             Upside:{' '}
             <strong>{formatUsd(series.upside[activeMonth ?? 36])}</strong>
           </span>
@@ -1136,28 +1133,26 @@ export function AccountIntelligenceStudio({
   };
 
   return (
-    <div className="space-y-6 pb-20">
-      {/* Studio Executive Header */}
-      <section className="exec-card rounded-2xl p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB]">
-                <Building2 className="h-3 w-3" />
-                Account Digital Twins &amp; Customer Business Case
-              </span>
-              <span className="rounded-full border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 py-0.5 font-mono text-[10px] uppercase text-[#6B7280]">
-                Depth: {uxLayer}
-              </span>
+    <div className="space-y-7 pb-10">
+      {/* Editorial Dossier Masthead — Directly on Warm Parchment */}
+      <header className="border-b border-[#E5E0D5] pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#85827A]">
+              <span>Executive Account Dossiers</span>
+              <span>·</span>
+              <span>Depth: {uxLayer}</span>
             </div>
-            <h1 className="mt-2 font-serif text-3xl tracking-tight text-[#111318]">
-              Account Twins, Stakeholder Verification &amp; Editable CFO Business Case
+            <h1 className="mt-2 font-serif text-[34px] font-normal leading-[1.12] tracking-[-0.01em] text-[#171614] sm:text-[40px]">
+              Account Dossiers &amp; Stakeholder Verification
             </h1>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-[#4B5563]">
+            <p className="mt-2 max-w-2xl text-[14px] leading-[1.55] text-[#5A5852]">
               Longitudinal B2B account memory with strict epistemic guardrails: every stakeholder is
-              tagged <strong>Verified</strong> vs <strong>Inferred</strong>, every business case input is
-              tagged <strong>Measured</strong> vs <strong>Hypothesis</strong>, and stale intelligence
-              (&gt;90 days) triggers mandatory refresh.
+              tagged <span className="font-medium text-[#171614]">Verified</span> vs{' '}
+              <span className="font-medium text-[#171614]">Inferred</span>, every business case input is
+              tagged <span className="font-medium text-[#171614]">Measured</span> vs{' '}
+              <span className="font-medium text-[#171614]">Hypothesis</span>, and intelligence older
+              than 90 days requires refresh.
             </p>
           </div>
 
@@ -1167,206 +1162,257 @@ export function AccountIntelligenceStudio({
                 type="button"
                 disabled={busy}
                 onClick={() => void handlePromoteActiveDossier()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#2563EB]/30 bg-[#EFF6FF] px-3.5 py-2 text-xs font-semibold text-[#2563EB] transition hover:bg-[#DBEAFE] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-2 text-[13px] font-medium text-[#171614] transition hover:bg-[#E1DCCF] disabled:opacity-50"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5 text-[#B84A27]" />
                 Sync &ldquo;{activeDossier.input.companyName}&rdquo; Dossier
               </button>
             )}
             <button
               type="button"
               onClick={() => setShowCreateForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-4 py-2 text-[13px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D]"
             >
               <Plus className="h-3.5 w-3.5" />
-              New Account Twin
+              New Account Dossier
             </button>
           </div>
         </div>
 
-        {/* Portfolio Summary Strip */}
+        {/* Horizontal Typographic Portfolio Register (Replaces 4 Boxy KPI Cards) */}
         {summary && (
-          <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#ECEAE3] pt-4 sm:grid-cols-4">
-            <div className="rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] px-3.5 py-2.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
-                Persisted Twins
+          <div className="mt-6 grid grid-cols-2 divide-y divide-[#E5E0D5] rounded-md border border-[#E5E0D5] bg-[#FCFBF8] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            <div className="px-4 py-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
+                Persisted Dossiers
               </div>
-              <div className="mt-1 font-mono text-xl font-bold text-[#111318] tabular-nums">
-                {summary.totalAccounts}
+              <div className="mt-1 flex items-baseline gap-2 font-mono text-[20px] font-semibold text-[#171614] tabular-nums">
+                <span>{summary.totalAccounts}</span>
                 {summary.staleAccountsCount > 0 && (
-                  <span className="ml-2 rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-semibold text-[#EA580C]">
+                  <span className="rounded border border-[#9A6700]/30 bg-[#FDF8E8] px-1.5 py-0.5 text-[10px] font-medium text-[#9A6700]">
                     {summary.staleAccountsCount} stale &gt;90d
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] px-3.5 py-2.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
+            <div className="px-4 py-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
                 Stakeholders Mapped
               </div>
-              <div className="mt-1 font-mono text-xl font-bold text-[#111318] tabular-nums">
-                <span className="text-[#059669]">{summary.verifiedStakeholdersCount}V</span>
-                <span className="mx-1 text-[#9CA3AF]">/</span>
-                <span className="text-[#D97706]">{summary.inferredStakeholdersCount}I</span>
+              <div className="mt-1 font-mono text-[20px] font-semibold text-[#171614] tabular-nums">
+                <span className="text-[#2F6B4F]">{summary.verifiedStakeholdersCount}V</span>
+                <span className="mx-1.5 text-[#85827A]">/</span>
+                <span className="text-[#9A6700]">{summary.inferredStakeholdersCount}I</span>
               </div>
-              <div className="text-[10.5px] text-[#6B7280]">Verified vs Inferred</div>
+              <div className="text-[11px] text-[#85827A]">Verified vs Inferred</div>
             </div>
 
-            <div className="rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] px-3.5 py-2.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
+            <div className="px-4 py-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
                 Avg Deal Risk
               </div>
               <div
-                className={`mt-1 font-mono text-xl font-bold tabular-nums ${
+                className={`mt-1 font-mono text-[20px] font-semibold tabular-nums ${
                   summary.avgDealRiskScore >= 60
-                    ? 'text-[#DC2626]'
+                    ? 'text-[#A62B2B]'
                     : summary.avgDealRiskScore >= 38
-                      ? 'text-[#EA580C]'
-                      : 'text-[#059669]'
+                      ? 'text-[#9A6700]'
+                      : 'text-[#2F6B4F]'
                 }`}
               >
                 {summary.avgDealRiskScore}/100
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] px-3.5 py-2.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
+            <div className="px-4 py-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
                 Modeled Base 3Y NPV
               </div>
-              <div className="mt-1 font-mono text-xl font-bold text-[#2563EB] tabular-nums">
+              <div className="mt-1 font-mono text-[20px] font-semibold text-[#171614] tabular-nums">
                 {formatUsd(summary.totalBaseThreeYearNpvUsd)}
               </div>
             </div>
           </div>
         )}
 
-        {/* New Account Twin Collapsible Form */}
+        {/* New Account Dossier Collapsible Intake Form */}
         {showCreateForm && (
           <form
             onSubmit={handleCreateAccount}
-            className="mt-4 space-y-3 rounded-xl border border-[#2563EB]/25 bg-[#F8FAFF] p-4"
+            className="mt-5 space-y-3.5 rounded-md border border-[#B84A27]/35 bg-[#FCFBF8] p-5"
           >
-            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#2563EB]">
-              + Create Persistent Org-Scoped Account Digital Twin
+            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#B84A27]">
+              Create Persistent Org-Scoped Account Dossier
             </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
               <input
                 type="text"
                 required
                 value={newCompany}
                 onChange={(e) => setNewCompany(e.target.value)}
                 placeholder="Company Name (e.g. Stripe)"
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#2563EB] focus:outline-none"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
               <input
                 type="text"
                 value={newDomain}
                 onChange={(e) => setNewDomain(e.target.value)}
                 placeholder="Domain (e.g. stripe.com)"
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#2563EB] focus:outline-none"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
               <input
                 type="text"
                 value={newIndustry}
                 onChange={(e) => setNewIndustry(e.target.value)}
                 placeholder="Industry"
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#2563EB] focus:outline-none"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
               <input
                 type="number"
                 value={newAcv}
                 onChange={(e) => setNewAcv(e.target.value)}
                 placeholder="Target ACV ($)"
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 font-mono text-xs text-[#111318] focus:border-[#2563EB] focus:outline-none"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] tabular-nums placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
             </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <input
                 type="text"
                 value={newSignalText}
                 onChange={(e) => setNewSignalText(e.target.value)}
                 placeholder="Optional verified buying signal (rumors/fluff are filtered automatically)"
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs text-[#111318] sm:col-span-2 focus:border-[#2563EB] focus:outline-none"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] sm:col-span-2 focus:border-[#B84A27] focus:outline-none"
               />
               <input
                 type="text"
                 value={newSignalSource}
                 onChange={(e) => setNewSignalSource(e.target.value)}
                 placeholder="Signal Source Ref (e.g. Q4 Earnings)"
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs text-[#111318] focus:border-[#2563EB] focus:outline-none"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
             </div>
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowCreateForm(false)}
-                className="rounded-lg border border-[#E5E3DC] bg-white px-3 py-1.5 text-xs text-[#4B5563]"
+                className="rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-1.5 text-[12.5px] font-medium text-[#171614] hover:bg-[#E1DCCF]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                className="rounded-md bg-[#B84A27] px-4 py-1.5 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D] disabled:opacity-50"
               >
-                Persist Account Twin
+                Persist Account Dossier
               </button>
             </div>
           </form>
         )}
 
         {/* Account Selector Ribbon */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {accounts.map((acc) => {
-            const active = selectedAccount?.id === acc.id;
-            return (
-              <button
-                key={acc.id}
-                type="button"
-                onClick={() => setSelectedId(acc.id)}
-                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-left text-xs transition ${
-                  active
-                    ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-sm'
-                    : 'border-[#E5E3DC] bg-[#FAF9F6] text-[#111318] hover:border-[#D5D2C8] hover:bg-white'
-                }`}
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    acc.staleness.isStale
-                      ? 'bg-[#EA580C]'
-                      : active
-                        ? 'bg-emerald-300'
-                        : 'bg-[#059669]'
-                  }`}
-                />
-                <span className="font-semibold">{acc.companyName}</span>
-                <span
-                  className={`font-mono text-[10px] ${
-                    active ? 'text-white/80' : 'text-[#6B7280]'
+        {accounts.length > 0 && (
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#85827A]">
+              Dossier Index
+            </span>
+            {accounts.map((acc) => {
+              const active = selectedAccount?.id === acc.id;
+              return (
+                <button
+                  key={acc.id}
+                  type="button"
+                  onClick={() => setSelectedId(acc.id)}
+                  className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-left text-[12.5px] transition ${
+                    active
+                      ? 'border-[#B84A27] bg-[#FAF0EC] font-medium text-[#B84A27]'
+                      : 'border-[#E5E0D5] bg-[#FCFBF8] text-[#5A5852] hover:border-[#CFC8B8] hover:text-[#171614]'
                   }`}
                 >
-                  Risk {acc.dealRisk.score}
-                </span>
-              </button>
-            );
-          })}
-          {!loading && accounts.length === 0 && (
-            <div className="text-xs text-[#6B7280]">
-              No Account Digital Twins in this organisation yet. Create one above or sync an active WarRoom dossier.
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      acc.staleness.isStale
+                        ? 'bg-[#9A6700]'
+                        : active
+                          ? 'bg-[#B84A27]'
+                          : 'bg-[#2F6B4F]'
+                    }`}
+                  />
+                  <span>{acc.companyName}</span>
+                  <span className="font-mono text-[10.5px] opacity-80 tabular-nums">
+                    Risk {acc.dealRisk.score}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </header>
+
+      {/* Honest Strict Empty-Workspace State */}
+      {!loading && accounts.length === 0 && (
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-7 lg:col-span-8">
+            <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#85827A]">
+              Strict Empty-Workspace Policy · Zero Fabricated Accounts
             </div>
-          )}
-        </div>
-      </section>
+            <h2 className="mt-2 font-serif text-[28px] font-normal leading-[1.12] text-[#171614]">
+              Start your first real Account Dossier
+            </h2>
+            <p className="mt-2 max-w-xl text-[14px] leading-[1.55] text-[#5A5852]">
+              WarRoom AI never pre-populates fake prospect accounts, synthetic deals, or invented
+              savings. Add a real target company domain to begin mapping verified stakeholders,
+              tracking live buying signals, and building an audit-ready CFO business case.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowCreateForm(true)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-4 py-2 text-[13px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Create First Account Dossier
+              </button>
+            </div>
+          </div>
+
+          <aside className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-6 lg:col-span-4">
+            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+              Workspace Guardrails
+            </div>
+            <dl className="mt-3 divide-y divide-[#EDE9DF] text-[13px]">
+              <div className="py-2.5 first:pt-0">
+                <dt className="font-medium text-[#171614]">Stakeholder Provenance</dt>
+                <dd className="mt-0.5 text-[12px] text-[#5A5852]">
+                  Every committee seat stays tagged Inferred until verified with a real name and source reference.
+                </dd>
+              </div>
+              <div className="py-2.5">
+                <dt className="font-medium text-[#171614]">4-Tier CFO Math</dt>
+                <dd className="mt-0.5 text-[12px] text-[#5A5852]">
+                  Conservative, Base, and Upside scenarios compute deterministically from tagged customer inputs.
+                </dd>
+              </div>
+              <div className="py-2.5 last:pb-0">
+                <dt className="font-medium text-[#171614]">90-Day Freshness Rule</dt>
+                <dd className="mt-0.5 text-[12px] text-[#5A5852]">
+                  Stale intelligence automatically raises deal risk and prompts verified re-check.
+                </dd>
+              </div>
+            </dl>
+          </aside>
+        </section>
+      )}
 
       {banner && (
         <div
-          className={`rounded-xl border px-4 py-3 text-xs font-medium ${
+          className={`rounded-md border px-4 py-3 text-[13px] font-medium ${
             banner.tone === 'ok'
-              ? 'border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]'
+              ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
               : banner.tone === 'warn'
-                ? 'border-[#D97706]/35 bg-[#FFFBEB] text-[#92400E]'
-                : 'border-[#DC2626]/35 bg-[#FEF2F2] text-[#991B1B]'
+                ? 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
+                : 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
           }`}
         >
           {banner.text}
@@ -1377,15 +1423,15 @@ export function AccountIntelligenceStudio({
         <>
           {/* Stale Intelligence Banner (>90d) */}
           {selectedAccount.staleness.refreshRequired && (
-            <div className="rounded-2xl border border-[#EA580C]/40 bg-[#FFF7ED] p-4">
+            <div className="rounded-md border border-[#9A6700]/35 bg-[#FDF8E8] p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6700]" />
                   <div>
-                    <div className="text-xs font-bold text-[#9A3412]">
+                    <div className="text-[13px] font-semibold text-[#9A6700]">
                       Stale Account Intelligence Detected ({selectedAccount.staleness.ageDays} days old &gt; 90-day policy)
                     </div>
-                    <p className="mt-0.5 text-xs text-[#9A3412]/90">
+                    <p className="mt-0.5 text-[12.5px] text-[#5A5852]">
                       {selectedAccount.staleness.reason}
                     </p>
                   </div>
@@ -1396,19 +1442,19 @@ export function AccountIntelligenceStudio({
                     value={refreshSignalText}
                     onChange={(e) => setRefreshSignalText(e.target.value)}
                     placeholder="Optional fresh signal observed..."
-                    className="rounded-lg border border-[#FDBA74] bg-white px-2.5 py-1.5 text-xs text-[#111318]"
+                    className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614]"
                   />
                   <input
                     type="text"
                     value={refreshSignalSource}
                     onChange={(e) => setRefreshSignalSource(e.target.value)}
                     placeholder="Source ref"
-                    className="w-32 rounded-lg border border-[#FDBA74] bg-white px-2.5 py-1.5 text-xs text-[#111318]"
+                    className="w-32 rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614]"
                   />
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#C2410C] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-3 py-1.5 text-[12.5px] font-medium text-[#FCFBF8] hover:bg-[#9B3B1D] disabled:opacity-50"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     Refresh Account Intel
@@ -1418,36 +1464,34 @@ export function AccountIntelligenceStudio({
             </div>
           )}
 
-          {/* Sub-Navigation Pills */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#E5E3DC] bg-white p-1 shadow-sm">
+          {/* Hairline Dossier Sub-Navigation Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E0D5]">
+            <div className="flex flex-wrap items-center gap-1">
               {([
                 { id: 'twin', label: 'Account Twin & Stakeholders', icon: Users },
                 { id: 'business_case', label: 'Editable Business Case', icon: Calculator },
                 { id: 'prep', label: 'Meeting Prep & Battlecards', icon: Swords },
                 { id: 'notes_outcomes', label: 'Meeting Notes & Deal Outcomes', icon: Trophy },
               ] as const).map((tab) => {
-                const Icon = tab.icon;
                 const active = activeTab === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                    className={`-mb-px border-b-2 px-3 py-2.5 text-[13px] transition ${
                       active
-                        ? 'bg-[#2563EB] text-white shadow-sm'
-                        : 'text-[#4B5563] hover:bg-[#F7F6F2] hover:text-[#111318]'
+                        ? 'border-[#B84A27] font-medium text-[#171614]'
+                        : 'border-transparent text-[#5A5852] hover:border-[#DDD8CC] hover:text-[#171614]'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
                     <span>{tab.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="flex items-center gap-2 font-mono text-[11px] text-[#6B7280]">
+            <div className="flex flex-wrap items-center gap-2 pb-2 font-mono text-[11px] text-[#85827A] tabular-nums">
               <span>{selectedAccount.domain}</span>
               <span>·</span>
               <span>Target ACV {formatUsd(selectedAccount.annualContractTargetUsd)}</span>
@@ -1455,8 +1499,8 @@ export function AccountIntelligenceStudio({
               <span
                 className={
                   selectedAccount.staleness.isStale
-                    ? 'font-semibold text-[#EA580C]'
-                    : 'text-[#059669]'
+                    ? 'font-semibold text-[#9A6700]'
+                    : 'font-medium text-[#2F6B4F]'
                 }
               >
                 {selectedAccount.staleness.freshnessStatus.toUpperCase()} ({selectedAccount.staleness.ageDays}d)
@@ -1469,65 +1513,61 @@ export function AccountIntelligenceStudio({
           {/* ================================================================= */}
           {activeTab === 'twin' && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              {/* Left 7 cols: Stakeholder Graph + Add/Verify */}
-              <div className="space-y-5 lg:col-span-7">
-                <div className="exec-card rounded-2xl p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEAE3] pb-3">
+              {/* Left 8 cols: Stakeholder Graph + Add/Verify */}
+              <div className="min-w-0 space-y-6 lg:col-span-8">
+                <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E0D5] px-5 py-4">
                     <div>
-                      <h2 className="text-sm font-semibold text-[#111318]">
-                        Buying Committee &amp; Stakeholder Graph ({selectedAccount.stakeholders.length})
+                      <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                        Stakeholder Provenance Ledger
+                      </div>
+                      <h2 className="mt-1 font-serif text-[24px] font-normal text-[#171614]">
+                        Buying Committee ({selectedAccount.stakeholders.length})
                       </h2>
-                      <p className="text-[11.5px] text-[#6B7280]">
-                        Unverified committee seats remain explicitly tagged <strong>Inferred</strong> until verified with a real name and source provenance.
+                      <p className="mt-0.5 text-[12.5px] text-[#5A5852]">
+                        Unverified seats remain tagged <strong className="font-medium text-[#171614]">Inferred</strong> until verified with a real name and source provenance.
                       </p>
                     </div>
-                    <div className="flex items-center gap-1.5 font-mono text-[10.5px]">
-                      <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 font-semibold text-[#059669]">
+                    <div className="flex items-center gap-2 font-mono text-[11px]">
+                      <span className="rounded border border-[#2F6B4F]/30 bg-[#EEF5F1] px-2 py-0.5 font-medium text-[#2F6B4F]">
                         {selectedAccount.dealRisk.verifiedStakeholderCount} Verified
                       </span>
-                      <span className="rounded-full bg-[#FFFBEB] px-2.5 py-0.5 font-semibold text-[#D97706]">
+                      <span className="rounded border border-[#9A6700]/30 bg-[#FDF8E8] px-2 py-0.5 font-medium text-[#9A6700]">
                         {selectedAccount.dealRisk.inferredStakeholderCount} Inferred
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-4 space-y-2.5">
+                  <div className="divide-y divide-[#EDE9DF] bg-[#FFFFFF]">
                     {selectedAccount.stakeholders.map((stk) => {
                       const isVerified = stk.verificationStatus === 'verified';
                       return (
-                        <div
-                          key={stk.id}
-                          className={`rounded-xl border p-3.5 ${
-                            isVerified
-                              ? 'border-[#D1FAE5] bg-[#FAFFFD]'
-                              : 'border-dashed border-[#FCD34D] bg-[#FFFDF7]'
-                          }`}
-                        >
+                        <div key={stk.id} className="px-5 py-4">
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div>
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-[13px] font-semibold text-[#111318]">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[14px] font-semibold text-[#171614]">
                                   {stk.name}
                                 </span>
-                                <span className="rounded-md bg-[#F3F1EA] px-2 py-0.5 font-mono text-[10px] font-medium text-[#374151]">
+                                <span className="rounded border border-[#E5E0D5] bg-[#EAE6DC]/70 px-2 py-0.5 font-mono text-[10px] font-medium text-[#5A5852]">
                                   {ROLE_LABELS[stk.role]}
                                 </span>
                                 {isVerified ? (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#059669]">
+                                  <span className="inline-flex items-center gap-1 rounded border border-[#2F6B4F]/30 bg-[#EEF5F1] px-2 py-0.5 font-mono text-[10px] font-medium text-[#2F6B4F]">
                                     <ShieldCheck className="h-3 w-3" />
                                     VERIFIED
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFBEB] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#D97706]">
+                                  <span className="inline-flex items-center gap-1 rounded border border-[#9A6700]/30 bg-[#FDF8E8] px-2 py-0.5 font-mono text-[10px] font-medium text-[#9A6700]">
                                     <HelpCircle className="h-3 w-3" />
                                     INFERRED
                                   </span>
                                 )}
                               </div>
-                              <div className="mt-0.5 text-xs text-[#4B5563]">
+                              <div className="mt-1 text-[12.5px] text-[#5A5852]">
                                 {stk.title} · Stance:{' '}
-                                <span className="font-medium capitalize">{stk.stance}</span> · Influence{' '}
-                                <span className="font-mono">{stk.influenceScore}/100</span>
+                                <span className="font-medium capitalize text-[#171614]">{stk.stance}</span> · Influence{' '}
+                                <span className="font-mono text-[#171614] tabular-nums">{stk.influenceScore}/100</span>
                               </div>
                             </div>
 
@@ -1541,7 +1581,7 @@ export function AccountIntelligenceStudio({
                                   );
                                   setVerifySource(stk.sourceRef || '');
                                 }}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[#2563EB]/30 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-[#EFF6FF]"
+                                className="inline-flex items-center gap-1 rounded-md border border-[#B84A27]/35 bg-[#FAF0EC] px-2.5 py-1 text-[11.5px] font-medium text-[#B84A27] transition hover:bg-[#B84A27] hover:text-[#FCFBF8]"
                               >
                                 <UserCheck className="h-3 w-3" />
                                 Verify with Source
@@ -1549,10 +1589,10 @@ export function AccountIntelligenceStudio({
                             )}
                           </div>
 
-                          <p className="mt-2 text-xs text-[#4B5563]">{stk.notes}</p>
+                          <p className="mt-2 text-[13px] leading-[1.5] text-[#5A5852]">{stk.notes}</p>
 
                           {(stk.sourceRef || stk.evidenceIds.length > 0) && (
-                            <div className="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-[#6B7280]">
+                            <div className="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[10.5px] text-[#85827A]">
                               {stk.sourceRef && <span>Source: {stk.sourceRef}</span>}
                               {stk.evidenceIds.map((evId) => (
                                 <EvidenceBadgeButton key={evId} evId={evId} tone="cobalt" />
@@ -1563,9 +1603,9 @@ export function AccountIntelligenceStudio({
                           {verifyingId === stk.id && (
                             <form
                               onSubmit={handleVerifyStakeholder}
-                              className="mt-3 space-y-2 rounded-lg border border-[#2563EB]/25 bg-white p-3"
+                              className="mt-3 space-y-2.5 rounded-md border border-[#B84A27]/30 bg-[#FCFBF8] p-3.5"
                             >
-                              <div className="font-mono text-[10px] font-semibold uppercase text-[#2563EB]">
+                              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#B84A27]">
                                 Promote to Verified (Requires Real Name &amp; Source Provenance)
                               </div>
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1575,7 +1615,7 @@ export function AccountIntelligenceStudio({
                                   value={verifyName}
                                   onChange={(e) => setVerifyName(e.target.value)}
                                   placeholder="Confirmed Full Name"
-                                  className="rounded-lg border border-[#D5D2C8] px-2.5 py-1.5 text-xs"
+                                  className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
                                 />
                                 <input
                                   type="text"
@@ -1583,21 +1623,21 @@ export function AccountIntelligenceStudio({
                                   value={verifySource}
                                   onChange={(e) => setVerifySource(e.target.value)}
                                   placeholder="Source Ref (e.g. Call #2, SEC Filing)"
-                                  className="rounded-lg border border-[#D5D2C8] px-2.5 py-1.5 text-xs"
+                                  className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
                                 />
                               </div>
                               <div className="flex justify-end gap-2">
                                 <button
                                   type="button"
                                   onClick={() => setVerifyingId(null)}
-                                  className="rounded-lg border border-[#E5E3DC] px-2.5 py-1 text-[11px] text-[#4B5563]"
+                                  className="rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-2.5 py-1 text-[11.5px] text-[#171614]"
                                 >
                                   Cancel
                                 </button>
                                 <button
                                   type="submit"
                                   disabled={busy}
-                                  className="rounded-lg bg-[#059669] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#047857]"
+                                  className="rounded-md bg-[#2F6B4F] px-3 py-1 text-[11.5px] font-medium text-[#FCFBF8] hover:bg-[#24553E]"
                                 >
                                   Commit Verified Provenance
                                 </button>
@@ -1612,9 +1652,9 @@ export function AccountIntelligenceStudio({
                   {/* Add Stakeholder Form */}
                   <form
                     onSubmit={handleAddStakeholder}
-                    className="mt-4 space-y-2.5 rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3.5"
+                    className="space-y-2.5 border-t border-[#E5E0D5] bg-[#FCFBF8] p-5"
                   >
-                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#85827A]">
                       + Map Buying Committee Stakeholder
                     </div>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -1623,7 +1663,7 @@ export function AccountIntelligenceStudio({
                         value={stkName}
                         onChange={(e) => setStkName(e.target.value)}
                         placeholder="Full name (blank if inferred)"
-                        className="rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                        className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                       />
                       <input
                         type="text"
@@ -1631,12 +1671,12 @@ export function AccountIntelligenceStudio({
                         value={stkTitle}
                         onChange={(e) => setStkTitle(e.target.value)}
                         placeholder="Job Title (e.g. VP Security)"
-                        className="rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                        className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                       />
                       <select
                         value={stkRole}
                         onChange={(e) => setStkRole(e.target.value as StakeholderRole)}
-                        className="rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                        className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
                       >
                         <option value="champion">Champion</option>
                         <option value="economic_buyer">Economic Buyer</option>
@@ -1648,7 +1688,7 @@ export function AccountIntelligenceStudio({
                       <select
                         value={stkStatus}
                         onChange={(e) => setStkStatus(e.target.value as 'inferred' | 'verified')}
-                        className="rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                        className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
                       >
                         <option value="inferred">Inferred (Unverified)</option>
                         <option value="verified">Verified (Requires SourceRef)</option>
@@ -1656,7 +1696,7 @@ export function AccountIntelligenceStudio({
                       <select
                         value={stkStance}
                         onChange={(e) => setStkStance(e.target.value as StakeholderStance)}
-                        className="rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                        className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
                       >
                         <option value="advocate">Stance: Advocate</option>
                         <option value="neutral">Stance: Neutral</option>
@@ -1668,7 +1708,7 @@ export function AccountIntelligenceStudio({
                         value={stkSourceRef}
                         onChange={(e) => setStkSourceRef(e.target.value)}
                         placeholder="SourceRef (required if verified)"
-                        className="rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                        className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                       />
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -1677,41 +1717,41 @@ export function AccountIntelligenceStudio({
                         value={stkNotes}
                         onChange={(e) => setStkNotes(e.target.value)}
                         placeholder="Decision priorities or discovery notes..."
-                        className="flex-1 rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                        className="flex-1 rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                       />
                       <button
                         type="submit"
                         disabled={busy}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-md bg-[#B84A27] px-3.5 py-1.5 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D] disabled:opacity-50"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Add to Graph
                       </button>
                     </div>
                   </form>
-                </div>
+                </section>
 
                 {/* Longitudinal Scraping History & Claim Audit (Operator / Advanced) */}
                 {uxLayer !== 'executive' && (
-                  <div className="exec-card rounded-2xl p-5 space-y-4">
+                  <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5 space-y-4">
                     <div>
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
+                      <h3 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#85827A]">
                         Longitudinal Signal Runs ({selectedAccount.scrapingRuns.length})
                       </h3>
-                      <div className="mt-2 space-y-2">
+                      <div className="mt-2 divide-y divide-[#EDE9DF] border-t border-[#E5E0D5]">
                         {selectedAccount.scrapingRuns.slice(0, 5).map((run) => (
                           <div
                             key={run.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#ECEAE3] bg-[#FAF9F6] px-3 py-2 text-xs"
+                            className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
                           >
                             <div>
-                              <span className="font-medium text-[#111318]">{run.summary}</span>
-                              <div className="font-mono text-[10px] text-[#6B7280]">
+                              <span className="font-medium text-[#171614]">{run.summary}</span>
+                              <div className="font-mono text-[10.5px] text-[#85827A]">
                                 {run.source} · +{run.signalsAdded} signal(s)
                                 {run.criticScore ? ` · Critic ${run.criticScore}/100` : ''}
                               </div>
                             </div>
-                            <span className="font-mono text-[10px] text-[#6B7280]">
+                            <span className="font-mono text-[10.5px] text-[#85827A]">
                               {run.runAt.slice(0, 10)}
                             </span>
                           </div>
@@ -1720,8 +1760,8 @@ export function AccountIntelligenceStudio({
                     </div>
 
                     {uxLayer === 'advanced' && (
-                      <form onSubmit={handleAuditClaim} className="space-y-2 border-t border-[#ECEAE3] pt-3">
-                        <div className="font-mono text-[10px] font-semibold uppercase text-[#2563EB]">
+                      <form onSubmit={handleAuditClaim} className="space-y-2 border-t border-[#E5E0D5] pt-4">
+                        <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#B84A27]">
                           Adversarial Account Claim Gate (Test Grounding Against Scoped Evidence)
                         </div>
                         <div className="flex gap-2">
@@ -1730,27 +1770,27 @@ export function AccountIntelligenceStudio({
                             value={auditClaimText}
                             onChange={(e) => setAuditClaimText(e.target.value)}
                             placeholder="Paste an outbound claim (e.g. 'Guaranteed 400% instant ROI [EV-FAKE-99]')..."
-                            className="flex-1 rounded-lg border border-[#D5D2C8] bg-white px-3 py-1.5 text-xs"
+                            className="flex-1 rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-1.5 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
                           />
                           <button
                             type="submit"
-                            className="rounded-lg bg-[#111318] px-3 py-1.5 text-xs font-semibold text-white"
+                            className="rounded-md bg-[#171614] px-3.5 py-1.5 text-[12.5px] font-medium text-[#FCFBF8] hover:bg-[#33302B]"
                           >
                             Audit Claim
                           </button>
                         </div>
                         {auditClaimResult && (
                           <div
-                            className={`rounded-lg border p-2.5 text-xs ${
+                            className={`rounded-md border p-3 text-xs ${
                               auditClaimResult.accepted
-                                ? 'border-[#059669]/35 bg-[#ECFDF5] text-[#065F46]'
-                                : 'border-[#DC2626]/35 bg-[#FEF2F2] text-[#991B1B]'
+                                ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+                                : 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
                             }`}
                           >
-                            <div className="font-mono text-[10px] font-bold uppercase">
+                            <div className="font-mono text-[10px] font-semibold uppercase">
                               {auditClaimResult.classification.replace(/_/g, ' ')}
                             </div>
-                            <ul className="mt-1 list-disc pl-4 text-[11px]">
+                            <ul className="mt-1 list-disc pl-4 text-[11.5px]">
                               {auditClaimResult.reasons.map((r, i) => (
                                 <li key={i}>{r}</li>
                               ))}
@@ -1767,27 +1807,31 @@ export function AccountIntelligenceStudio({
                         )}
                       </form>
                     )}
-                  </div>
+                  </section>
                 )}
               </div>
 
-              {/* Right 5 cols: Deal Risk Score + Buying Signals + Pain Hypotheses */}
-              <div className="space-y-5 lg:col-span-5">
-                <div className="exec-card rounded-2xl p-5">
-                  <div className="flex items-center justify-between border-b border-[#ECEAE3] pb-3">
-                    <div className="flex items-center gap-2">
-                      <ShieldAlert className="h-4 w-4 text-[#EA580C]" />
-                      <h2 className="text-sm font-semibold text-[#111318]">Deal Risk Engine</h2>
+              {/* Right 4 cols: Deal Risk Engine + Buying Signals + Pain Hypotheses Rail */}
+              <aside className="min-w-0 space-y-6 lg:col-span-4">
+                <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+                  <div className="flex items-center justify-between border-b border-[#E5E0D5] pb-3">
+                    <div>
+                      <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                        Risk Diagnostics
+                      </div>
+                      <h2 className="mt-0.5 font-serif text-[22px] font-normal text-[#171614]">
+                        Deal Risk Engine
+                      </h2>
                     </div>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase ${
+                      className={`rounded border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tabular-nums ${
                         selectedAccount.dealRisk.band === 'critical'
-                          ? 'bg-[#FEF2F2] text-[#DC2626]'
+                          ? 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
                           : selectedAccount.dealRisk.band === 'elevated'
-                            ? 'bg-[#FFF7ED] text-[#EA580C]'
+                            ? 'border-[#B84A27]/30 bg-[#FAF0EC] text-[#B84A27]'
                             : selectedAccount.dealRisk.band === 'moderate'
-                              ? 'bg-[#FFFBEB] text-[#D97706]'
-                              : 'bg-[#ECFDF5] text-[#059669]'
+                              ? 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
+                              : 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
                       }`}
                     >
                       {selectedAccount.dealRisk.score}/100 · {selectedAccount.dealRisk.band}
@@ -1795,88 +1839,87 @@ export function AccountIntelligenceStudio({
                   </div>
 
                   {/* Risk bar */}
-                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#ECEAE3]">
+                  <div className="mt-3.5 h-1.5 w-full overflow-hidden rounded-sm bg-[#EAE6DC]">
                     <div
-                      className={`h-full rounded-full transition-all ${
+                      className={`h-full transition-all ${
                         selectedAccount.dealRisk.score >= 70
-                          ? 'bg-[#DC2626]'
+                          ? 'bg-[#A62B2B]'
                           : selectedAccount.dealRisk.score >= 48
-                            ? 'bg-[#EA580C]'
+                            ? 'bg-[#B84A27]'
                             : selectedAccount.dealRisk.score >= 28
-                              ? 'bg-[#D97706]'
-                              : 'bg-[#059669]'
+                              ? 'bg-[#9A6700]'
+                              : 'bg-[#2F6B4F]'
                       }`}
                       style={{ width: `${selectedAccount.dealRisk.score}%` }}
                     />
                   </div>
 
-                  <div className="mt-3.5 space-y-2.5">
+                  <div className="mt-4 divide-y divide-[#EDE9DF]">
                     {selectedAccount.dealRisk.flags.length === 0 ? (
-                      <div className="rounded-xl border border-[#D1FAE5] bg-[#ECFDF5] p-3 text-xs text-[#065F46]">
+                      <div className="rounded-md border border-[#2F6B4F]/30 bg-[#EEF5F1] p-3 text-[12.5px] text-[#2F6B4F]">
                         Zero critical deal risk flags detected across stakeholders, freshness, and ROI validation.
                       </div>
                     ) : (
                       selectedAccount.dealRisk.flags.map((flag) => (
-                        <div
-                          key={flag.id}
-                          className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 text-xs"
-                        >
+                        <div key={flag.id} className="py-3 first:pt-0 last:pb-0 text-[12.5px]">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-[#111318]">{flag.title}</span>
+                            <span className="font-medium text-[#171614]">{flag.title}</span>
                             <span
-                              className={`rounded px-1.5 py-0.5 font-mono text-[9.5px] uppercase font-bold ${
+                              className={`rounded border px-1.5 py-0.5 font-mono text-[9.5px] uppercase font-medium ${
                                 flag.severity === 'high'
-                                  ? 'bg-[#FEE2E2] text-[#DC2626]'
+                                  ? 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
                                   : flag.severity === 'medium'
-                                    ? 'bg-[#FEF3C7] text-[#B45309]'
-                                    : 'bg-[#E5E7EB] text-[#4B5563]'
+                                    ? 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
+                                    : 'border-[#E5E0D5] bg-[#EAE6DC] text-[#5A5852]'
                               }`}
                             >
                               {flag.severity}
                             </span>
                           </div>
-                          <p className="mt-1 text-[11.5px] text-[#4B5563]">{flag.detail}</p>
-                          <div className="mt-1.5 text-[11px] font-medium text-[#2563EB]">
+                          <p className="mt-1 text-[12px] leading-[1.5] text-[#5A5852]">{flag.detail}</p>
+                          <div className="mt-1 text-[11.5px] font-medium text-[#2F6B4F]">
                             Mitigation: {flag.mitigation}
                           </div>
                         </div>
                       ))
                     )}
                   </div>
-                </div>
+                </section>
 
                 {/* Verified Buying Signals */}
-                <div className="exec-card rounded-2xl p-5">
-                  <div className="flex items-center justify-between border-b border-[#ECEAE3] pb-2.5">
-                    <h3 className="text-sm font-semibold text-[#111318]">
-                      Verified Buying Signals ({selectedAccount.buyingSignals.length})
-                    </h3>
+                <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+                  <div className="flex items-center justify-between border-b border-[#E5E0D5] pb-3">
+                    <div>
+                      <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                        Signal Register
+                      </div>
+                      <h3 className="mt-0.5 font-serif text-[21px] font-normal text-[#171614]">
+                        Buying Signals ({selectedAccount.buyingSignals.length})
+                      </h3>
+                    </div>
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => void handleRefreshSignals()}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 py-1 text-[11px] font-medium text-[#374151] hover:bg-white"
+                      className="inline-flex items-center gap-1 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-2.5 py-1 text-[11.5px] font-medium text-[#171614] hover:bg-[#E1DCCF]"
                     >
                       <RefreshCw className="h-3 w-3" />
                       Re-verify
                     </button>
                   </div>
-                  <div className="mt-3 space-y-2">
+                  <div className="divide-y divide-[#EDE9DF]">
                     {selectedAccount.buyingSignals.map((sig) => (
-                      <div
-                        key={sig.id}
-                        className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 text-xs"
-                      >
+                      <div key={sig.id} className="py-3 last:pb-0 text-[12.5px]">
                         <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                          <span className="rounded bg-[#EFF6FF] px-1.5 py-0.5 font-semibold uppercase text-[#2563EB]">
+                          <span className="rounded border border-[#B84A27]/30 bg-[#FAF0EC] px-1.5 py-0.5 font-medium uppercase text-[#B84A27]">
                             {sig.category.replace(/_/g, ' ')}
                           </span>
-                          <span className="text-[#6B7280]">
+                          <span className="text-[#85827A] tabular-nums">
                             {sig.observedAt.slice(0, 10)} · {sig.confidence}% conf
                           </span>
                         </div>
-                        <p className="mt-1.5 text-[#111318]">{sig.signalText}</p>
-                        <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] text-[#6B7280]">
+                        <p className="mt-1.5 leading-[1.5] text-[#171614]">{sig.signalText}</p>
+                        <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] text-[#85827A]">
                           <span>Source: {sig.sourceRef}</span>
                           {sig.evidenceId && (
                             <EvidenceBadgeButton evId={sig.evidenceId} tone="emerald" />
@@ -1885,29 +1928,31 @@ export function AccountIntelligenceStudio({
                       </div>
                     ))}
                   </div>
-                </div>
+                </section>
 
                 {/* Pain Hypotheses with Unsupported Flagging */}
-                <div className="exec-card rounded-2xl p-5">
-                  <h3 className="border-b border-[#ECEAE3] pb-2.5 text-sm font-semibold text-[#111318]">
-                    Pain Hypotheses ({selectedAccount.painHypotheses.length})
-                  </h3>
-                  <div className="mt-3 space-y-2.5">
+                <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+                  <div className="border-b border-[#E5E0D5] pb-3">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                      Hypothesis Audit
+                    </div>
+                    <h3 className="mt-0.5 font-serif text-[21px] font-normal text-[#171614]">
+                      Pain Hypotheses ({selectedAccount.painHypotheses.length})
+                    </h3>
+                  </div>
+                  <div className="divide-y divide-[#EDE9DF]">
                     {selectedAccount.painHypotheses.map((p) => (
-                      <div
-                        key={p.id}
-                        className={`rounded-xl border p-3 text-xs ${
-                          p.flaggedUnsupported
-                            ? 'border-[#FCD34D] bg-[#FFFBEB]'
-                            : 'border-[#D1FAE5] bg-[#FAFFFD]'
-                        }`}
-                      >
+                      <div key={p.id} className="py-3 last:pb-0 text-[12.5px]">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono text-[9.5px] font-bold uppercase">
+                          <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.06em]">
                             {p.flaggedUnsupported ? (
-                              <span className="text-[#B45309]">UNSUPPORTED HYPOTHESIS</span>
+                              <span className="rounded border border-[#9A6700]/30 bg-[#FDF8E8] px-1.5 py-0.5 text-[#9A6700]">
+                                UNSUPPORTED HYPOTHESIS
+                              </span>
                             ) : (
-                              <span className="text-[#059669]">{p.status.replace(/_/g, ' ')}</span>
+                              <span className="rounded border border-[#2F6B4F]/30 bg-[#EEF5F1] px-1.5 py-0.5 text-[#2F6B4F]">
+                                {p.status.replace(/_/g, ' ')}
+                              </span>
                             )}
                           </span>
                           {p.evidenceIds.length > 0 && (
@@ -1918,15 +1963,15 @@ export function AccountIntelligenceStudio({
                             </div>
                           )}
                         </div>
-                        <p className="mt-1 font-medium text-[#111318]">{p.hypothesis}</p>
+                        <p className="mt-1.5 font-medium leading-[1.5] text-[#171614]">{p.hypothesis}</p>
                         {p.flagReason && (
-                          <p className="mt-1 text-[11px] text-[#92400E]">{p.flagReason}</p>
+                          <p className="mt-1 text-[11.5px] text-[#9A6700]">{p.flagReason}</p>
                         )}
                       </div>
                     ))}
                   </div>
-                </div>
-              </div>
+                </section>
+              </aside>
             </div>
           )}
 
@@ -1934,13 +1979,13 @@ export function AccountIntelligenceStudio({
           {/* TAB 2: INTERACTIVE EDITABLE CUSTOMER BUSINESS CASE MODELLER       */}
           {/* ================================================================= */}
           {activeTab === 'business_case' && (
-            <div className="space-y-5">
+            <div className="space-y-6">
               {/* Epistemic Guardrail Disclosure Banner */}
               <div
-                className={`rounded-2xl border p-4 ${
+                className={`rounded-md border p-4 ${
                   liveBusinessCase.epistemicAudit.measuredCount === 6
-                    ? 'border-[#059669]/35 bg-[#ECFDF5]'
-                    : 'border-[#D97706]/35 bg-[#FFFBEB]'
+                    ? 'border-[#2F6B4F]/30 bg-[#EEF5F1]'
+                    : 'border-[#9A6700]/30 bg-[#FDF8E8]'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1948,12 +1993,12 @@ export function AccountIntelligenceStudio({
                     <ShieldCheck
                       className={`mt-0.5 h-4 w-4 shrink-0 ${
                         liveBusinessCase.epistemicAudit.measuredCount === 6
-                          ? 'text-[#059669]'
-                          : 'text-[#D97706]'
+                          ? 'text-[#2F6B4F]'
+                          : 'text-[#9A6700]'
                       }`}
                     />
                     <div>
-                      <div className="text-xs font-bold text-[#111318]">
+                      <div className="text-[13px] font-semibold text-[#171614]">
                         Epistemic Model Integrity:{' '}
                         <span className="font-mono">
                           {liveBusinessCase.epistemicAudit.measuredCount}/6 Measured
@@ -1964,7 +2009,7 @@ export function AccountIntelligenceStudio({
                         </span>{' '}
                         ({liveBusinessCase.epistemicAudit.measuredSharePct}% customer-grounded)
                       </div>
-                      <p className="mt-0.5 text-xs text-[#4B5563]">
+                      <p className="mt-0.5 text-[12.5px] text-[#5A5852]">
                         {liveBusinessCase.epistemicAudit.disclaimer}
                       </p>
                     </div>
@@ -1973,7 +2018,7 @@ export function AccountIntelligenceStudio({
                     type="button"
                     disabled={busy || !bcDirty}
                     onClick={() => void handleSaveBusinessCase()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8] disabled:opacity-45"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-4 py-2 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D] disabled:opacity-45"
                   >
                     <Save className="h-3.5 w-3.5" />
                     {bcDirty ? 'Save Business Case to Twin' : 'Saved to Twin'}
@@ -1982,225 +2027,271 @@ export function AccountIntelligenceStudio({
               </div>
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                {/* Left 5 cols: 6 Editable Inputs with Measured vs Hypothesis Toggles */}
-                <div className="exec-card rounded-2xl p-5 space-y-4 lg:col-span-5">
-                  <div className="border-b border-[#ECEAE3] pb-3">
-                    <h2 className="text-sm font-semibold text-[#111318]">
-                      Editable Customer Inputs (Measured vs Hypothesis)
-                    </h2>
-                    <p className="mt-0.5 text-[11.5px] text-[#6B7280]">
-                      Toggle every parameter explicitly as customer-measured or seller hypothesis. Scenarios recalculate deterministically in real time.
-                    </p>
-                  </div>
-
-                  <div className="space-y-3.5">
-                    {BUSINESS_CASE_META.map((meta) => {
-                      const field = bcDraft[meta.key];
-                      const isMeasured = field.basis === 'measured';
-                      return (
-                        <div
-                          key={meta.key}
-                          className={`rounded-xl border p-3 ${
-                            isMeasured
-                              ? 'border-[#A7F3D0] bg-[#FAFFFD]'
-                              : 'border-[#FDE68A] bg-[#FFFDF7]'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <label
-                              htmlFor={`bc-${meta.key}`}
-                              className="text-xs font-semibold text-[#111318]"
-                            >
-                              {meta.label}
-                            </label>
-                            <div className="inline-flex rounded-lg border border-[#E5E3DC] bg-white p-0.5 font-mono text-[10px]">
-                              <button
-                                type="button"
-                                onClick={() => updateBcField(meta.key, { basis: 'measured' })}
-                                className={`rounded-md px-2 py-0.5 font-semibold transition ${
-                                  isMeasured
-                                    ? 'bg-[#059669] text-white'
-                                    : 'text-[#6B7280] hover:text-[#111318]'
+                {/* Left 7 cols: Financial Statement Exhibit + 36-Month Cashflow Curve + Unit Economics */}
+                <div className="min-w-0 space-y-6 lg:col-span-7">
+                  {/* Conservative / Base / Upside Financial Statement Table */}
+                  <section className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF]">
+                    <div className="border-b border-[#E5E0D5] bg-[#FCFBF8] px-5 py-4">
+                      <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                        Deterministic Multi-Scenario Valuation · 10% WACC
+                      </div>
+                      <h2 className="mt-1 font-serif text-[23px] font-normal text-[#171614]">
+                        Conservative, Base &amp; Upside Scenarios
+                      </h2>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[480px] border-collapse text-left">
+                        <thead>
+                          <tr className="border-b border-[#E5E0D5] bg-[#FCFBF8] font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#85827A]">
+                            <th className="px-5 py-3 font-medium">Financial Metric</th>
+                            <th className="px-4 py-3 text-right font-medium">
+                              Conservative ({liveBusinessCase.scenarios.conservative.effectiveImprovementPct}%)
+                            </th>
+                            <th className="bg-[#FAF0EC]/65 px-4 py-3 text-right font-semibold text-[#B84A27]">
+                              Base ({liveBusinessCase.scenarios.base.effectiveImprovementPct}%)
+                            </th>
+                            <th className="px-5 py-3 text-right font-medium">
+                              Upside ({liveBusinessCase.scenarios.upside.effectiveImprovementPct}%)
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#EDE9DF] text-[13px]">
+                          <tr className="bg-[#FCFBF8]/50">
+                            <td className="px-5 py-3.5 font-medium text-[#171614]">3-Year NPV (10% WACC)</td>
+                            {([
+                              liveBusinessCase.scenarios.conservative,
+                              liveBusinessCase.scenarios.base,
+                              liveBusinessCase.scenarios.upside,
+                            ] as const).map((sc) => (
+                              <td
+                                key={sc.scenario}
+                                className={`px-4 py-3.5 text-right font-mono text-[15.5px] font-semibold tabular-nums ${
+                                  sc.scenario === 'base' ? 'bg-[#FAF0EC]/45' : ''
+                                } ${sc.threeYearNpvUsd >= 0 ? 'text-[#171614]' : 'text-[#A62B2B]'}`}
+                              >
+                                {formatUsd(sc.threeYearNpvUsd)}
+                              </td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <td className="px-5 py-3 text-[#5A5852]">Payback Period</td>
+                            {([
+                              liveBusinessCase.scenarios.conservative,
+                              liveBusinessCase.scenarios.base,
+                              liveBusinessCase.scenarios.upside,
+                            ] as const).map((sc) => (
+                              <td
+                                key={sc.scenario}
+                                className={`px-4 py-3 text-right font-mono font-semibold tabular-nums ${
+                                  sc.scenario === 'base' ? 'bg-[#FAF0EC]/45 text-[#B84A27]' : 'text-[#171614]'
                                 }`}
                               >
-                                Measured
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => updateBcField(meta.key, { basis: 'hypothesis' })}
-                                className={`rounded-md px-2 py-0.5 font-semibold transition ${
-                                  !isMeasured
-                                    ? 'bg-[#D97706] text-white'
-                                    : 'text-[#6B7280] hover:text-[#111318]'
-                                }`}
-                              >
-                                Hypothesis
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="mt-2 flex items-center gap-2">
-                            <input
-                              id={`bc-${meta.key}`}
-                              type="number"
-                              min={meta.min}
-                              max={meta.max}
-                              step={meta.step}
-                              value={field.value}
-                              onChange={(e) =>
-                                updateBcField(meta.key, { value: Number(e.target.value) })
-                              }
-                              className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-1.5 font-mono text-sm font-semibold text-[#111318] tabular-nums focus:border-[#2563EB] focus:outline-none"
-                            />
-                            <span className="w-16 shrink-0 font-mono text-[11px] text-[#6B7280]">
-                              {meta.unit}
-                            </span>
-                          </div>
-                          <div className="mt-1 text-[10.5px] text-[#6B7280]">{meta.helper}</div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Right 7 cols: Conservative / Base / Upside Deterministic Results */}
-                <div className="space-y-5 lg:col-span-7">
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    {([
-                      liveBusinessCase.scenarios.conservative,
-                      liveBusinessCase.scenarios.base,
-                      liveBusinessCase.scenarios.upside,
-                    ] as const).map((sc) => {
-                      const isBase = sc.scenario === 'base';
-                      return (
-                        <div
-                          key={sc.scenario}
-                          className={`rounded-2xl border p-4 ${
-                            isBase
-                              ? 'border-[#2563EB] bg-white shadow-md ring-1 ring-[#2563EB]/15'
-                              : 'border-[#E5E3DC] bg-white'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span
-                              className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${
-                                sc.scenario === 'conservative'
-                                  ? 'bg-[#F3F1EA] text-[#4B5563]'
-                                  : isBase
-                                    ? 'bg-[#EFF6FF] text-[#2563EB]'
-                                    : 'bg-[#ECFDF5] text-[#059669]'
-                              }`}
-                            >
-                              {sc.scenario}
-                            </span>
-                            <span className="font-mono text-[10px] text-[#6B7280]">
-                              {sc.effectiveImprovementPct}% uplift
-                            </span>
-                          </div>
-
-                          <div className="mt-3">
-                            <div className="font-mono text-[10px] uppercase text-[#6B7280]">
-                              3-Year NPV (10% WACC)
-                            </div>
-                            <div
-                              className={`mt-0.5 font-mono text-2xl font-bold tabular-nums ${
-                                sc.threeYearNpvUsd >= 0 ? 'text-[#111318]' : 'text-[#DC2626]'
-                              }`}
-                            >
-                              {formatUsd(sc.threeYearNpvUsd)}
-                            </div>
-                          </div>
-
-                          <div className="mt-3 space-y-1.5 border-t border-[#ECEAE3] pt-3 text-xs">
-                            <div className="flex justify-between">
-                              <span className="text-[#6B7280]">Payback Period</span>
-                              <span className="font-mono font-semibold text-[#111318] tabular-nums">
                                 {sc.paybackMonths !== null ? `${sc.paybackMonths} mo` : '>60 mo'}
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-[#6B7280]">Steady Annual Benefit</span>
-                              <span className="font-mono font-semibold text-[#059669] tabular-nums">
-                                {formatUsd(sc.steadyStateAnnualBenefitUsd)}/yr
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-[#6B7280]">Year-1 Net Value</span>
-                              <span
-                                className={`font-mono font-semibold tabular-nums ${
-                                  sc.year1NetValueUsd >= 0 ? 'text-[#111318]' : 'text-[#EA580C]'
+                              </td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <td className="px-5 py-3 text-[#5A5852]">Steady Annual Benefit</td>
+                            {([
+                              liveBusinessCase.scenarios.conservative,
+                              liveBusinessCase.scenarios.base,
+                              liveBusinessCase.scenarios.upside,
+                            ] as const).map((sc) => (
+                              <td
+                                key={sc.scenario}
+                                className={`px-4 py-3 text-right font-mono font-medium text-[#2F6B4F] tabular-nums ${
+                                  sc.scenario === 'base' ? 'bg-[#FAF0EC]/45' : ''
                                 }`}
+                              >
+                                {formatUsd(sc.steadyStateAnnualBenefitUsd)}/yr
+                              </td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <td className="px-5 py-3 text-[#5A5852]">Year-1 Net Value</td>
+                            {([
+                              liveBusinessCase.scenarios.conservative,
+                              liveBusinessCase.scenarios.base,
+                              liveBusinessCase.scenarios.upside,
+                            ] as const).map((sc) => (
+                              <td
+                                key={sc.scenario}
+                                className={`px-4 py-3 text-right font-mono font-medium tabular-nums ${
+                                  sc.scenario === 'base' ? 'bg-[#FAF0EC]/45' : ''
+                                } ${sc.year1NetValueUsd >= 0 ? 'text-[#171614]' : 'text-[#9A6700]'}`}
                               >
                                 {formatUsd(sc.year1NetValueUsd)}
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-[#6B7280]">3-Yr Net Value</span>
-                              <span className="font-mono font-semibold text-[#111318] tabular-nums">
+                              </td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <td className="px-5 py-3 text-[#5A5852]">3-Yr Net Value</td>
+                            {([
+                              liveBusinessCase.scenarios.conservative,
+                              liveBusinessCase.scenarios.base,
+                              liveBusinessCase.scenarios.upside,
+                            ] as const).map((sc) => (
+                              <td
+                                key={sc.scenario}
+                                className={`px-4 py-3 text-right font-mono font-medium text-[#171614] tabular-nums ${
+                                  sc.scenario === 'base' ? 'bg-[#FAF0EC]/45' : ''
+                                }`}
+                              >
                                 {formatUsd(sc.threeYearNetValueUsd)}
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-[#6B7280]">Ramp / Impl Cost</span>
-                              <span className="font-mono text-[#4B5563] tabular-nums">
+                              </td>
+                            ))}
+                          </tr>
+                          <tr>
+                            <td className="px-5 py-3 text-[#5A5852]">Ramp / Implementation Cost</td>
+                            {([
+                              liveBusinessCase.scenarios.conservative,
+                              liveBusinessCase.scenarios.base,
+                              liveBusinessCase.scenarios.upside,
+                            ] as const).map((sc) => (
+                              <td
+                                key={sc.scenario}
+                                className={`px-4 py-3 text-right font-mono text-[12px] text-[#5A5852] tabular-nums ${
+                                  sc.scenario === 'base' ? 'bg-[#FAF0EC]/45' : ''
+                                }`}
+                              >
                                 {sc.effectiveRampMonths}m · {formatUsd(sc.effectiveImplementationCostUsd)}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                              </td>
+                            ))}
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
 
                   {/* Interactive 36-Month Cumulative Net Cashflow & Payback Curve */}
                   <CumulativeCashflowPaybackChart model={liveBusinessCase} />
 
-                  {/* Unit Economics Card */}
-                  <div className="exec-card rounded-2xl p-5">
-                    <h3 className="text-sm font-semibold text-[#111318]">
-                      Deterministic Unit Economics (Base Case)
-                    </h3>
-                    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      <div className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3">
-                        <div className="font-mono text-[10px] uppercase text-[#6B7280]">
+                  {/* Unit Economics Register */}
+                  <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8]">
+                    <div className="border-b border-[#E5E0D5] px-5 py-3.5">
+                      <h3 className="font-serif text-[21px] font-normal text-[#171614]">
+                        Deterministic Unit Economics (Base Case)
+                      </h3>
+                    </div>
+                    <div className="grid grid-cols-2 divide-y divide-[#E5E0D5] bg-[#FFFFFF] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                      <div className="p-4">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#85827A]">
                           Annual Volume
                         </div>
-                        <div className="mt-1 font-mono text-base font-bold text-[#111318] tabular-nums">
+                        <div className="mt-1 font-mono text-[17px] font-semibold text-[#171614] tabular-nums">
                           {liveBusinessCase.unitEconomics.annualVolume.toLocaleString('en-US')}
                         </div>
                       </div>
-                      <div className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3">
-                        <div className="font-mono text-[10px] uppercase text-[#6B7280]">
+                      <div className="p-4">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#85827A]">
                           Cost / Unit Before
                         </div>
-                        <div className="mt-1 font-mono text-base font-bold text-[#111318] tabular-nums">
+                        <div className="mt-1 font-mono text-[17px] font-semibold text-[#171614] tabular-nums">
                           ${liveBusinessCase.unitEconomics.costPerUnitBeforeUsd.toFixed(2)}
                         </div>
                       </div>
-                      <div className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3">
-                        <div className="font-mono text-[10px] uppercase text-[#6B7280]">
+                      <div className="p-4">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#85827A]">
                           Cost / Unit After
                         </div>
-                        <div className="mt-1 font-mono text-base font-bold text-[#2563EB] tabular-nums">
+                        <div className="mt-1 font-mono text-[17px] font-semibold text-[#B84A27] tabular-nums">
                           ${liveBusinessCase.unitEconomics.costPerUnitAfterBaseUsd.toFixed(2)}
                         </div>
                       </div>
-                      <div className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3">
-                        <div className="font-mono text-[10px] uppercase text-[#6B7280]">
+                      <div className="p-4">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#85827A]">
                           Savings / Unit
                         </div>
-                        <div className="mt-1 font-mono text-base font-bold text-[#059669] tabular-nums">
+                        <div className="mt-1 font-mono text-[17px] font-semibold text-[#2F6B4F] tabular-nums">
                           ${liveBusinessCase.unitEconomics.savingsPerUnitBaseUsd.toFixed(2)}
                         </div>
                       </div>
                     </div>
-
-                    <div className="mt-4 rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 font-mono text-[11px] leading-relaxed text-[#4B5563]">
-                      <strong className="text-[#111318]">Formula Audit:</strong>{' '}
+                    <div className="border-t border-[#E5E0D5] px-5 py-3 font-mono text-[11px] leading-[1.55] text-[#5A5852]">
+                      <strong className="font-semibold text-[#171614]">Formula Audit:</strong>{' '}
                       {liveBusinessCase.formulaDisclosure}
                     </div>
-                  </div>
+                  </section>
                 </div>
+
+                {/* Right 5 cols: 6 Editable Inputs with Measured vs Hypothesis Toggles */}
+                <aside className="min-w-0 lg:col-span-5">
+                  <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8]">
+                    <div className="border-b border-[#E5E0D5] px-5 py-4">
+                      <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                        Editable Model Inputs
+                      </div>
+                      <h2 className="mt-1 font-serif text-[22px] font-normal text-[#171614]">
+                        Customer Parameters
+                      </h2>
+                      <p className="mt-0.5 text-[12px] text-[#5A5852]">
+                        Tag each input as customer-measured or seller hypothesis. Scenarios update deterministically.
+                      </p>
+                    </div>
+
+                    <div className="divide-y divide-[#EDE9DF] bg-[#FFFFFF]">
+                      {BUSINESS_CASE_META.map((meta) => {
+                        const field = bcDraft[meta.key];
+                        const isMeasured = field.basis === 'measured';
+                        return (
+                          <div key={meta.key} className="px-5 py-3.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <label
+                                htmlFor={`bc-${meta.key}`}
+                                className="text-[13px] font-medium text-[#171614]"
+                              >
+                                {meta.label}
+                              </label>
+                              <div className="inline-flex rounded border border-[#E5E0D5] bg-[#F5F3EC] p-0.5 font-mono text-[10px]">
+                                <button
+                                  type="button"
+                                  onClick={() => updateBcField(meta.key, { basis: 'measured' })}
+                                  className={`rounded px-2 py-0.5 font-medium transition ${
+                                    isMeasured
+                                      ? 'bg-[#2F6B4F] text-[#FCFBF8]'
+                                      : 'text-[#5A5852] hover:text-[#171614]'
+                                  }`}
+                                >
+                                  Measured
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => updateBcField(meta.key, { basis: 'hypothesis' })}
+                                  className={`rounded px-2 py-0.5 font-medium transition ${
+                                    !isMeasured
+                                      ? 'bg-[#9A6700] text-[#FCFBF8]'
+                                      : 'text-[#5A5852] hover:text-[#171614]'
+                                  }`}
+                                >
+                                  Hypothesis
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="mt-2 flex items-center gap-2">
+                              <input
+                                id={`bc-${meta.key}`}
+                                type="number"
+                                min={meta.min}
+                                max={meta.max}
+                                step={meta.step}
+                                value={field.value}
+                                onChange={(e) =>
+                                  updateBcField(meta.key, { value: Number(e.target.value) })
+                                }
+                                className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-1.5 text-right font-mono text-[13.5px] font-medium text-[#171614] tabular-nums focus:border-[#B84A27] focus:outline-none"
+                              />
+                              <span className="w-16 shrink-0 font-mono text-[11px] text-[#85827A]">
+                                {meta.unit}
+                              </span>
+                            </div>
+                            <div className="mt-1 text-[11px] text-[#85827A]">{meta.helper}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                </aside>
               </div>
             </div>
           )}
@@ -2209,36 +2300,34 @@ export function AccountIntelligenceStudio({
           {/* TAB 3: MEETING PREP BRIEF, DISCOVERY QUESTIONS & BATTLECARDS      */}
           {/* ================================================================= */}
           {activeTab === 'prep' && (
-            <div className="space-y-5">
-              <div className="exec-card rounded-2xl p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB]">
-                      Executive Meeting Prep Brief
-                    </div>
-                    <h2 className="mt-1 text-base font-semibold text-[#111318]">
-                      {selectedAccount.meetingPrep.headline}
-                    </h2>
+            <div className="space-y-6">
+              <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8]">
+                <div className="border-b border-[#E5E0D5] px-5 py-4">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                    Executive Meeting Prep Memorandum
+                  </div>
+                  <h2 className="mt-1 font-serif text-[25px] font-normal text-[#171614]">
+                    {selectedAccount.meetingPrep.headline}
+                  </h2>
+                  <div className="mt-3 rounded-md border border-[#B84A27]/30 bg-[#FAF0EC] px-4 py-3 text-[13px] text-[#171614]">
+                    <strong className="inline-flex items-center gap-1.5 font-semibold text-[#B84A27]">
+                      <Target className="h-3.5 w-3.5" />
+                      Recommended Next Step:
+                    </strong>{' '}
+                    {selectedAccount.meetingPrep.recommendedNextStep}
                   </div>
                 </div>
-                <div className="mt-3 rounded-xl border border-[#2563EB]/25 bg-[#EFF6FF] p-3.5 text-xs text-[#1E3A8A]">
-                  <strong className="inline-flex items-center gap-1.5">
-                    <Target className="h-3.5 w-3.5" />
-                    Recommended Next Step:
-                  </strong>{' '}
-                  {selectedAccount.meetingPrep.recommendedNextStep}
-                </div>
 
-                <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-                  <div className="rounded-xl border border-[#D1FAE5] bg-[#FAFFFD] p-4">
-                    <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase text-[#059669]">
+                <div className="grid grid-cols-1 divide-y divide-[#E5E0D5] bg-[#FFFFFF] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+                  <div className="p-5">
+                    <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#2F6B4F]">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Verified Facts (Safe for Executive Brief)
                     </div>
-                    <ul className="mt-2.5 space-y-2 text-xs text-[#111318]">
+                    <ul className="mt-3 divide-y divide-[#EDE9DF] text-[13px] text-[#171614]">
                       {selectedAccount.meetingPrep.verifiedFacts.map((f, idx) => (
-                        <li key={idx} className="leading-relaxed">
-                          • {f.text}{' '}
+                        <li key={idx} className="py-2.5 first:pt-0 last:pb-0 leading-[1.55]">
+                          {f.text}{' '}
                           {f.evidenceIds.map((id) => (
                             <EvidenceBadgeButton
                               key={id}
@@ -2252,68 +2341,72 @@ export function AccountIntelligenceStudio({
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-[#FDE68A] bg-[#FFFDF7] p-4">
-                    <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase text-[#B45309]">
+                  <div className="p-5">
+                    <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#9A6700]">
                       <AlertTriangle className="h-3.5 w-3.5" />
                       Open Hypotheses to Validate on Call
                     </div>
-                    <ul className="mt-2.5 space-y-2 text-xs text-[#111318]">
+                    <ul className="mt-3 divide-y divide-[#EDE9DF] text-[13px] text-[#5A5852]">
                       {selectedAccount.meetingPrep.openHypothesesToValidate.map((h, idx) => (
-                        <li key={idx} className="leading-relaxed">
-                          • {h}
+                        <li key={idx} className="py-2.5 first:pt-0 last:pb-0 leading-[1.55]">
+                          {h}
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
-              </div>
+              </section>
 
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 {/* Discovery Questions */}
-                <div className="exec-card rounded-2xl p-5">
-                  <h3 className="text-sm font-semibold text-[#111318]">
-                    Grounded Discovery Questions
-                  </h3>
-                  <ol className="mt-3 space-y-2.5 text-xs text-[#374151]">
+                <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5 lg:col-span-5">
+                  <div className="border-b border-[#E5E0D5] pb-3">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                      Call Guide
+                    </div>
+                    <h3 className="mt-0.5 font-serif text-[22px] font-normal text-[#171614]">
+                      Grounded Discovery Questions
+                    </h3>
+                  </div>
+                  <ol className="divide-y divide-[#EDE9DF] text-[13px] text-[#171614]">
                     {selectedAccount.meetingPrep.discoveryQuestions.map((q, idx) => (
-                      <li
-                        key={idx}
-                        className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 leading-relaxed"
-                      >
-                        <span className="mr-2 font-mono font-bold text-[#2563EB]">
+                      <li key={idx} className="py-3 last:pb-0 leading-[1.55]">
+                        <span className="mr-2 font-mono text-[11.5px] font-semibold text-[#B84A27]">
                           Q{idx + 1}.
                         </span>
                         {q}
                       </li>
                     ))}
                   </ol>
-                </div>
+                </section>
 
                 {/* Objection Rebuttals */}
-                <div className="exec-card rounded-2xl p-5">
-                  <h3 className="text-sm font-semibold text-[#111318]">
-                    Objection Intelligence &amp; Grounded Rebuttals
-                  </h3>
-                  <div className="mt-3 space-y-3">
+                <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5 lg:col-span-7">
+                  <div className="border-b border-[#E5E0D5] pb-3">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                      Counter-Arguments
+                    </div>
+                    <h3 className="mt-0.5 font-serif text-[22px] font-normal text-[#171614]">
+                      Objection Intelligence &amp; Grounded Rebuttals
+                    </h3>
+                  </div>
+                  <div className="divide-y divide-[#EDE9DF]">
                     {selectedAccount.objections.map((obj) => (
-                      <div
-                        key={obj.id}
-                        className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3.5 text-xs"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#111318]">{obj.objection}</span>
+                      <div key={obj.id} className="py-3.5 last:pb-0 text-[13px]">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-[#171614]">{obj.objection}</span>
                           <span
-                            className={`rounded-full px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase ${
+                            className={`rounded border px-2 py-0.5 font-mono text-[9.5px] font-medium uppercase ${
                               obj.provenanceTag === 'evidence_backed'
-                                ? 'bg-[#ECFDF5] text-[#059669]'
-                                : 'bg-[#FFFBEB] text-[#D97706]'
+                                ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+                                : 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
                             }`}
                           >
                             {obj.provenanceTag.replace(/_/g, ' ')}
                           </span>
                         </div>
-                        <p className="mt-1.5 leading-relaxed text-[#4B5563]">
-                          <strong className="text-[#111318]">Rebuttal:</strong> {obj.rebuttal}
+                        <p className="mt-1.5 leading-[1.55] text-[#5A5852]">
+                          <strong className="font-medium text-[#171614]">Rebuttal:</strong> {obj.rebuttal}
                         </p>
                         {obj.evidenceIds.length > 0 && (
                           <div className="mt-2 flex flex-wrap items-center gap-1">
@@ -2325,34 +2418,36 @@ export function AccountIntelligenceStudio({
                       </div>
                     ))}
                   </div>
-                </div>
+                </section>
               </div>
 
               {/* Competitive Battlecards */}
               {selectedAccount.battlecards.length > 0 && (
-                <div className="exec-card rounded-2xl p-5">
-                  <h3 className="text-sm font-semibold text-[#111318]">
-                    Competitive Battlecard &amp; Honest Trade-Offs
-                  </h3>
-                  <div className="mt-3 space-y-4">
+                <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8]">
+                  <div className="border-b border-[#E5E0D5] px-5 py-4">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                      Competitive Positioning
+                    </div>
+                    <h3 className="mt-0.5 font-serif text-[23px] font-normal text-[#171614]">
+                      Battlecards &amp; Honest Trade-Offs
+                    </h3>
+                  </div>
+                  <div className="divide-y divide-[#E5E0D5]">
                     {selectedAccount.battlecards.map((bc) => (
-                      <div
-                        key={bc.id}
-                        className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-4 space-y-3"
-                      >
-                        <div className="font-semibold text-sm text-[#111318]">
+                      <div key={bc.id}>
+                        <div className="border-b border-[#EDE9DF] bg-[#F5F3EC]/60 px-5 py-2.5 text-[13.5px] font-semibold text-[#171614]">
                           vs. {bc.competitor}
                         </div>
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                          <div className="rounded-lg border border-[#E5E3DC] bg-white p-3">
-                            <div className="font-mono text-[10px] font-semibold uppercase text-[#059669]">
+                        <div className="grid grid-cols-1 divide-y divide-[#E5E0D5] bg-[#FFFFFF] md:grid-cols-3 md:divide-x md:divide-y-0">
+                          <div className="p-4">
+                            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#2F6B4F]">
                               Differentiation
                             </div>
-                            <ul className="mt-1.5 space-y-1.5 text-xs text-[#374151]">
+                            <ul className="mt-2 space-y-2 text-[12.5px] leading-[1.5] text-[#171614]">
                               {bc.differentiationPoints.map((dp, i) => (
                                 <li key={i}>
-                                  • {dp.point}{' '}
-                                  <span className="font-mono text-[9.5px] uppercase text-[#6B7280]">
+                                  {dp.point}{' '}
+                                  <span className="font-mono text-[9.5px] uppercase text-[#85827A]">
                                     ({dp.status})
                                   </span>
                                   {dp.evidenceIds.map((id) => (
@@ -2367,23 +2462,23 @@ export function AccountIntelligenceStudio({
                               ))}
                             </ul>
                           </div>
-                          <div className="rounded-lg border border-[#E5E3DC] bg-white p-3">
-                            <div className="font-mono text-[10px] font-semibold uppercase text-[#2563EB]">
+                          <div className="p-4">
+                            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#B84A27]">
                               Discovery Landmines
                             </div>
-                            <ul className="mt-1.5 space-y-1.5 text-xs text-[#374151]">
+                            <ul className="mt-2 space-y-2 text-[12.5px] leading-[1.5] text-[#5A5852]">
                               {bc.landmines.map((l, i) => (
-                                <li key={i}>• {l}</li>
+                                <li key={i}>{l}</li>
                               ))}
                             </ul>
                           </div>
-                          <div className="rounded-lg border border-[#E5E3DC] bg-white p-3">
-                            <div className="font-mono text-[10px] font-semibold uppercase text-[#EA580C]">
+                          <div className="p-4">
+                            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9A6700]">
                               Honest Trade-Offs (Where Competitor Wins)
                             </div>
-                            <ul className="mt-1.5 space-y-1.5 text-xs text-[#374151]">
+                            <ul className="mt-2 space-y-2 text-[12.5px] leading-[1.5] text-[#5A5852]">
                               {bc.honestTradeoffs.map((t, i) => (
-                                <li key={i}>• {t}</li>
+                                <li key={i}>{t}</li>
                               ))}
                             </ul>
                           </div>
@@ -2391,7 +2486,7 @@ export function AccountIntelligenceStudio({
                       </div>
                     ))}
                   </div>
-                </div>
+                </section>
               )}
             </div>
           )}
@@ -2402,17 +2497,17 @@ export function AccountIntelligenceStudio({
           {activeTab === 'notes_outcomes' && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               {/* Ingest Meeting Notes */}
-              <div className="exec-card rounded-2xl p-5 space-y-4">
-                <div className="flex items-center gap-2 border-b border-[#ECEAE3] pb-3">
-                  <MessageSquarePlus className="h-4 w-4 text-[#2563EB]" />
-                  <div>
-                    <h2 className="text-sm font-semibold text-[#111318]">
-                      Ingest Discovery / Executive Meeting Notes
-                    </h2>
-                    <p className="text-[11.5px] text-[#6B7280]">
-                      Extracts measured metrics, objections &amp; next steps, refreshes staleness, and writes immutable Episodic Memory.
-                    </p>
+              <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5 space-y-4">
+                <div className="border-b border-[#E5E0D5] pb-3">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                    Episodic Call Memory
                   </div>
+                  <h2 className="mt-0.5 font-serif text-[23px] font-normal text-[#171614]">
+                    Ingest Discovery / Executive Meeting Notes
+                  </h2>
+                  <p className="mt-0.5 text-[12px] text-[#5A5852]">
+                    Extracts measured metrics, objections &amp; next steps, refreshes staleness, and writes immutable Episodic Memory.
+                  </p>
                 </div>
 
                 <form onSubmit={handleIngestMeetingNotes} className="space-y-3">
@@ -2421,14 +2516,14 @@ export function AccountIntelligenceStudio({
                       type="date"
                       value={meetingDate}
                       onChange={(e) => setMeetingDate(e.target.value)}
-                      className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                      className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
                     />
                     <input
                       type="text"
                       value={meetingAttendees}
                       onChange={(e) => setMeetingAttendees(e.target.value)}
                       placeholder="Attendees (comma-separated)"
-                      className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                      className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                     />
                   </div>
                   <textarea
@@ -2437,12 +2532,12 @@ export function AccountIntelligenceStudio({
                     value={meetingRawNotes}
                     onChange={(e) => setMeetingRawNotes(e.target.value)}
                     placeholder="Paste call notes — e.g. 'CFO confirmed current cost is $680,000/yr across 10,000 monthly workflows. Security concern on SOC-2 data residency. Next step: send conservative model by Friday.'"
-                    className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs leading-relaxed focus:border-[#2563EB] focus:outline-none"
+                    className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] leading-[1.55] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-4 py-2 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D] disabled:opacity-50"
                   >
                     <FileText className="h-3.5 w-3.5" />
                     Ingest &amp; Persist Call Intelligence
@@ -2450,49 +2545,48 @@ export function AccountIntelligenceStudio({
                 </form>
 
                 {/* Historical Notes */}
-                <div className="space-y-2.5 border-t border-[#ECEAE3] pt-3">
-                  <div className="font-mono text-[10px] font-semibold uppercase text-[#6B7280]">
+                <div className="border-t border-[#E5E0D5] pt-4">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#85827A]">
                     Recorded Meeting Notes ({selectedAccount.meetingNotes.length})
                   </div>
-                  {selectedAccount.meetingNotes.map((note) => (
-                    <div
-                      key={note.id}
-                      className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 text-xs space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between font-mono text-[10px] text-[#6B7280]">
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3" /> {note.meetingDate}
-                        </span>
-                        <span>{note.recordedBy}</span>
+                  <div className="mt-2 divide-y divide-[#EDE9DF]">
+                    {selectedAccount.meetingNotes.map((note) => (
+                      <div key={note.id} className="space-y-1.5 py-3 last:pb-0 text-[12.5px]">
+                        <div className="flex items-center justify-between font-mono text-[10.5px] text-[#85827A]">
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3" /> {note.meetingDate}
+                          </span>
+                          <span>{note.recordedBy}</span>
+                        </div>
+                        <div className="font-medium text-[#171614]">{note.summary}</div>
+                        {note.extractedMeasuredInputs.length > 0 && (
+                          <div className="text-[11.5px] text-[#2F6B4F]">
+                            <strong>Measured cues:</strong> {note.extractedMeasuredInputs.join(' · ')}
+                          </div>
+                        )}
+                        {note.extractedObjections.length > 0 && (
+                          <div className="text-[11.5px] text-[#9A6700]">
+                            <strong>Objections surfaced:</strong> {note.extractedObjections.join(' · ')}
+                          </div>
+                        )}
                       </div>
-                      <div className="font-medium text-[#111318]">{note.summary}</div>
-                      {note.extractedMeasuredInputs.length > 0 && (
-                        <div className="text-[11px] text-[#059669]">
-                          <strong>Measured cues:</strong> {note.extractedMeasuredInputs.join(' · ')}
-                        </div>
-                      )}
-                      {note.extractedObjections.length > 0 && (
-                        <div className="text-[11px] text-[#EA580C]">
-                          <strong>Objections surfaced:</strong> {note.extractedObjections.join(' · ')}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </section>
 
               {/* Record Deal Outcome (Loop E Outcome Learning) */}
-              <div className="exec-card rounded-2xl p-5 space-y-4">
-                <div className="flex items-center gap-2 border-b border-[#ECEAE3] pb-3">
-                  <Trophy className="h-4 w-4 text-[#EA580C]" />
-                  <div>
-                    <h2 className="text-sm font-semibold text-[#111318]">
-                      Log Deal Outcome (Loop E Learning &amp; Org Memory)
-                    </h2>
-                    <p className="text-[11.5px] text-[#6B7280]">
-                      Records Won / Lost / Stalled outcomes into the measured Outcome Ledger and immutable Episodic Memory for human-reviewed learning.
-                    </p>
+              <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5 space-y-4">
+                <div className="border-b border-[#E5E0D5] pb-3">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                    Loop E · Empirical Outcome Ledger
                   </div>
+                  <h2 className="mt-0.5 font-serif text-[23px] font-normal text-[#171614]">
+                    Log Deal Outcome &amp; Win-Loss Lesson
+                  </h2>
+                  <p className="mt-0.5 text-[12px] text-[#5A5852]">
+                    Records Won / Lost / Stalled outcomes into the measured Outcome Ledger and immutable Episodic Memory for human-reviewed learning.
+                  </p>
                 </div>
 
                 <form onSubmit={handleRecordOutcome} className="space-y-3">
@@ -2500,7 +2594,7 @@ export function AccountIntelligenceStudio({
                     <select
                       value={outcomeStatus}
                       onChange={(e) => setOutcomeStatus(e.target.value as DealOutcomeStatus)}
-                      className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs font-semibold"
+                      className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] font-medium text-[#171614] focus:border-[#B84A27] focus:outline-none"
                     >
                       <option value="won">Closed Won</option>
                       <option value="lost">Closed Lost</option>
@@ -2511,7 +2605,7 @@ export function AccountIntelligenceStudio({
                       value={outcomeAcv}
                       onChange={(e) => setOutcomeAcv(e.target.value)}
                       placeholder="Actual / Pipeline ACV ($)"
-                      className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 font-mono text-xs"
+                      className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] tabular-nums placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                     />
                   </div>
                   <input
@@ -2520,7 +2614,7 @@ export function AccountIntelligenceStudio({
                     value={outcomeExpected}
                     onChange={(e) => setOutcomeExpected(e.target.value)}
                     placeholder="Expected deal milestone / hypothesis"
-                    className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                    className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                   />
                   <input
                     type="text"
@@ -2528,19 +2622,19 @@ export function AccountIntelligenceStudio({
                     value={outcomeActual}
                     onChange={(e) => setOutcomeActual(e.target.value)}
                     placeholder="Observed actual deal outcome"
-                    className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                    className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                   />
                   <textarea
                     rows={2}
                     value={outcomeLesson}
                     onChange={(e) => setOutcomeLesson(e.target.value)}
                     placeholder="Win/loss lesson or correction for Organisational Memory (never auto-mutates core policies)"
-                    className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                    className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#C2410C] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#171614] px-4 py-2 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#33302B] disabled:opacity-50"
                   >
                     <Trophy className="h-3.5 w-3.5" />
                     Commit Outcome to Loop E Ledger
@@ -2548,51 +2642,50 @@ export function AccountIntelligenceStudio({
                 </form>
 
                 {/* Outcome History */}
-                <div className="space-y-2.5 border-t border-[#ECEAE3] pt-3">
-                  <div className="font-mono text-[10px] font-semibold uppercase text-[#6B7280]">
+                <div className="border-t border-[#E5E0D5] pt-4">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#85827A]">
                     Recorded Deal Outcomes ({selectedAccount.dealOutcomes.length})
                   </div>
                   {selectedAccount.dealOutcomes.length === 0 ? (
-                    <div className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 text-xs text-[#6B7280]">
+                    <p className="mt-2 text-[12px] text-[#85827A]">
                       No closed or stalled deal outcomes logged yet for this account.
-                    </div>
+                    </p>
                   ) : (
-                    selectedAccount.dealOutcomes.map((dh) => (
-                      <div
-                        key={dh.id}
-                        className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 text-xs space-y-1"
-                      >
-                        <div className="flex items-center justify-between font-mono text-[10px]">
-                          <span
-                            className={`rounded-full px-2 py-0.5 font-bold uppercase ${
-                              dh.status === 'won'
-                                ? 'bg-[#ECFDF5] text-[#059669]'
-                                : dh.status === 'lost'
-                                  ? 'bg-[#FEF2F2] text-[#DC2626]'
-                                  : 'bg-[#FFFBEB] text-[#D97706]'
-                            }`}
-                          >
-                            {dh.status}
-                          </span>
-                          <span className="text-[#6B7280]">{dh.recordedAt.slice(0, 10)}</span>
-                        </div>
-                        <div className="text-[#111318]">
-                          <strong>Actual:</strong> {dh.actualOutcome}
-                        </div>
-                        {dh.winLossLesson && (
-                          <div className="text-[#4B5563]">
-                            <strong>Lesson:</strong> {dh.winLossLesson}
+                    <div className="mt-2 divide-y divide-[#EDE9DF]">
+                      {selectedAccount.dealOutcomes.map((dh) => (
+                        <div key={dh.id} className="space-y-1 py-3 last:pb-0 text-[12.5px]">
+                          <div className="flex items-center justify-between font-mono text-[10px]">
+                            <span
+                              className={`rounded border px-2 py-0.5 font-semibold uppercase ${
+                                dh.status === 'won'
+                                  ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+                                  : dh.status === 'lost'
+                                    ? 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
+                                    : 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
+                              }`}
+                            >
+                              {dh.status}
+                            </span>
+                            <span className="text-[#85827A]">{dh.recordedAt.slice(0, 10)}</span>
                           </div>
-                        )}
-                        <div className="font-mono text-[10px] text-[#6B7280]">
-                          Outcome: {dh.outcomeRecordId}
-                          {dh.memoryRecordId ? ` · Memory: ${dh.memoryRecordId}` : ''}
+                          <div className="text-[#171614]">
+                            <strong className="font-medium">Actual:</strong> {dh.actualOutcome}
+                          </div>
+                          {dh.winLossLesson && (
+                            <div className="text-[#5A5852]">
+                              <strong className="font-medium text-[#171614]">Lesson:</strong> {dh.winLossLesson}
+                            </div>
+                          )}
+                          <div className="font-mono text-[10px] text-[#85827A]">
+                            Outcome: {dh.outcomeRecordId}
+                            {dh.memoryRecordId ? ` · Memory: ${dh.memoryRecordId}` : ''}
+                          </div>
                         </div>
-                      </div>
-                    ))
+                      ))}
+                    </div>
                   )}
                 </div>
-              </div>
+              </section>
             </div>
           )}
         </>

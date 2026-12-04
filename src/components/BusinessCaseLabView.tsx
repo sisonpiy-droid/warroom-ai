@@ -37,13 +37,13 @@ function formatUsd(val: number): string {
 function tierBadgeClass(tier: EpistemicTier): string {
   switch (tier) {
     case 'customer_provided':
-      return 'border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]';
+      return 'border-[#2F6B4F]/35 bg-[#EEF5F1] text-[#2F6B4F]';
     case 'independently_verified':
-      return 'border-[#2563EB]/30 bg-[#EFF6FF] text-[#1D4ED8]';
+      return 'border-[#171614]/25 bg-[#EAE6DC] text-[#171614]';
     case 'seller_assumption':
-      return 'border-[#D97706]/35 bg-[#FFFBEB] text-[#92400E]';
+      return 'border-[#9A6700]/35 bg-[#FDF8E8] text-[#9A6700]';
     case 'ai_hypothesis':
-      return 'border-[#7C3AED]/30 bg-[#F5F3FF] text-[#5B21B6]';
+      return 'border-[#B84A27]/35 bg-[#FAF0EC] text-[#B84A27]';
   }
 }
 
@@ -284,23 +284,24 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
   ];
 
   return (
-    <div className="space-y-6 pb-20">
-      {/* Header */}
-      <section className="exec-card rounded-2xl p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-7 pb-10">
+      {/* Editorial Masthead — Directly on Warm Parchment */}
+      <header className="border-b border-[#E5E0D5] pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB]">
-              <Calculator className="h-3 w-3" />
-              CFO-Ready Business Case Laboratory · 4-Tier Epistemic Separation
-            </span>
-            <h1 className="mt-2 font-serif text-3xl text-[#111318]">
-              Deterministic Customer ROI, Sensitivity &amp; Collaborative Prospect Share Links
+            <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#85827A]">
+              CFO Business Case Laboratory · 4-Tier Epistemic Separation
+            </div>
+            <h1 className="mt-2 font-serif text-[34px] font-normal leading-[1.12] tracking-[-0.01em] text-[#171614] sm:text-[38px]">
+              Deterministic Customer ROI &amp; CFO Financial Workbench
             </h1>
-            <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
-              Every figure is strictly labeled as <strong>Customer-Provided</strong>,{' '}
-              <strong>Independently Verified</strong>, <strong>Seller-Provided Assumption</strong>,
-              or <strong>AI-Generated Hypothesis</strong>. Blank models start at $0 savings until real
-              customer baseline data is supplied.
+            <p className="mt-2 max-w-2xl text-[14px] leading-[1.55] text-[#5A5852]">
+              Every figure is explicitly separated into{' '}
+              <span className="font-medium text-[#171614]">Customer-Provided</span>,{' '}
+              <span className="font-medium text-[#171614]">Independently Verified</span>,{' '}
+              <span className="font-medium text-[#171614]">Seller Assumption</span>, or{' '}
+              <span className="font-medium text-[#171614]">AI Hypothesis</span>. Blank models start
+              at $0 savings until real customer baseline data is supplied.
             </p>
           </div>
 
@@ -310,41 +311,46 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
                 type="button"
                 disabled={saving || !dirty}
                 onClick={() => void handleSave()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-45"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-4 py-2 text-[13px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D] disabled:opacity-45"
               >
                 <Save className="h-3.5 w-3.5" />
-                {saving ? 'Saving...' : dirty ? 'Save 4-Tier Model' : 'Saved'}
+                {saving ? 'Saving...' : dirty ? 'Save 4-Tier Model' : 'Model Saved'}
               </button>
             )}
           </div>
         </div>
 
-        {/* Account Selector */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#ECEAE3] pt-4">
-          <span className="font-mono text-[10.5px] uppercase text-[#6B7280]">Account:</span>
-          {accounts.map((acc) => (
-            <button
-              key={acc.id}
-              type="button"
-              onClick={() => setSelectedAccountId(acc.id)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
-                selectedAccount?.id === acc.id
-                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                  : 'border-[#E5E3DC] bg-[#FAF9F6] text-[#111318] hover:bg-white'
-              }`}
-            >
-              <Building2 className="h-3.5 w-3.5" />
-              {acc.companyName}
-            </button>
-          ))}
+        {/* Account Selector Hairline Strip */}
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#E5E0D5] pt-4">
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#85827A]">
+            Active Account
+          </span>
+          {accounts.map((acc) => {
+            const active = selectedAccount?.id === acc.id;
+            return (
+              <button
+                key={acc.id}
+                type="button"
+                onClick={() => setSelectedAccountId(acc.id)}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-[12.5px] transition ${
+                  active
+                    ? 'border-[#B84A27] bg-[#FAF0EC] font-medium text-[#B84A27]'
+                    : 'border-[#E5E0D5] bg-[#FCFBF8] text-[#5A5852] hover:border-[#CFC8B8] hover:text-[#171614]'
+                }`}
+              >
+                <Building2 className="h-3.5 w-3.5" />
+                {acc.companyName}
+              </button>
+            );
+          })}
           {!loading && accounts.length === 0 && (
-            <div className="flex flex-wrap items-center gap-3 text-xs text-[#4B5563]">
+            <div className="flex flex-wrap items-center gap-3 text-[13px] text-[#5A5852]">
               <span>No accounts in this workspace yet. Add a real company URL/domain first.</span>
               {onNavigateToAccounts && (
                 <button
                   type="button"
                   onClick={onNavigateToAccounts}
-                  className="rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                  className="rounded-md bg-[#B84A27] px-3 py-1 text-[12px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D]"
                 >
                   Go to Accounts
                 </button>
@@ -352,236 +358,307 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
             </div>
           )}
         </div>
-
-        {/* 4-Tier Epistemic Counter Strip */}
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          {(
-            [
-              'customer_provided',
-              'independently_verified',
-              'seller_assumption',
-              'ai_hypothesis',
-            ] as EpistemicTier[]
-          ).map((tier) => (
-            <div
-              key={tier}
-              className={`rounded-xl border px-3 py-2 text-xs ${tierBadgeClass(tier)}`}
-            >
-              <div className="font-mono text-[10px] font-bold uppercase">
-                {EPISTEMIC_TIER_META[tier].label}
-              </div>
-              <div className="mt-0.5 font-mono text-lg font-bold tabular-nums">
-                {report.epistemicAudit.counts[tier]} / {report.epistemicAudit.totalLineItems}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-3 rounded-xl border border-[#D97706]/30 bg-[#FFFBEB] p-3 text-xs text-[#92400E]">
-          <strong>CFO Readiness ({report.epistemicAudit.cfoReadinessGrade.replace(/_/g, ' ').toUpperCase()}):</strong>{' '}
-          {report.epistemicAudit.disclaimer}
-        </div>
-      </section>
+      </header>
 
       {banner && (
         <div
-          className={`rounded-xl border px-4 py-3 text-xs font-medium ${
+          className={`rounded-md border px-4 py-3 text-[13px] font-medium ${
             banner.ok
-              ? 'border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]'
-              : 'border-[#DC2626]/30 bg-[#FEF2F2] text-[#991B1B]'
+              ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+              : 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
           }`}
         >
           {banner.text}
         </div>
       )}
 
-      {/* Main 12-Col Lab Grid */}
+      {/* Asymmetric Inspect + Compare Grid: Main Editable Financial Sheet (Left 8) + Provenance, Share & Risk Rail (Right 4) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left 5 cols: Editable 4-tier line items */}
-        <div className="space-y-5 lg:col-span-5">
-          {sections.map((sec) => {
-            const fields = LAB_FIELD_ORDER.filter((k) => inputs[k].section === sec.id);
-            return (
-              <section key={sec.id} className="exec-card rounded-2xl p-5 space-y-3.5">
-                <div className="border-b border-[#ECEAE3] pb-2.5">
-                  <h2 className="text-sm font-semibold text-[#111318]">{sec.title}</h2>
-                  <p className="text-[11px] text-[#6B7280]">{sec.subtitle}</p>
+        {/* LEFT 8 COLS: Main Financial Statement Exhibit, Editable Inputs Table & 2D Sensitivity */}
+        <div className="min-w-0 space-y-6 lg:col-span-8">
+          {/* 1. Conservative / Base / Aggressive Financial Statement Table */}
+          <section className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF]">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E0D5] bg-[#FCFBF8] px-5 py-4">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                  Exhibit 01 · Deterministic Scenario Outcomes
                 </div>
-                <div className="space-y-3">
-                  {fields.map((key) => {
-                    const item = inputs[key];
-                    return (
-                      <div
-                        key={key}
-                        className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 space-y-2"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <label className="text-xs font-semibold text-[#111318]">
-                            {item.label}{' '}
-                            <span className="font-mono text-[10px] font-normal text-[#6B7280]">
-                              ({item.unit})
-                            </span>
-                          </label>
-                          <select
-                            value={item.epistemicTier}
-                            onChange={(e) =>
-                              updateLineItem(key, {
-                                epistemicTier: e.target.value as EpistemicTier,
-                              })
-                            }
-                            className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${tierBadgeClass(item.epistemicTier)}`}
-                          >
-                            <option value="customer_provided">Customer-Provided</option>
-                            <option value="independently_verified">Independently Verified</option>
-                            <option value="seller_assumption">Seller Assumption</option>
-                            <option value="ai_hypothesis">AI Hypothesis</option>
-                          </select>
-                        </div>
-
-                        <input
-                          type="number"
-                          min={0}
-                          value={item.value}
-                          onChange={(e) =>
-                            updateLineItem(key, { value: Number(e.target.value) || 0 })
-                          }
-                          className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-1.5 font-mono text-xs text-[#111318]"
-                        />
-
-                        <input
-                          type="text"
-                          value={item.sourceNote}
-                          onChange={(e) => updateLineItem(key, { sourceNote: e.target.value })}
-                          placeholder="Provenance note / evidence citation..."
-                          className="w-full rounded-lg border border-[#E5E3DC] bg-white px-2.5 py-1 text-[11px] text-[#4B5563]"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-
-          <div className="exec-card rounded-2xl p-4 flex items-center justify-between gap-3">
-            <span className="text-xs font-medium text-[#111318]">Discount Rate (WACC %)</span>
-            <input
-              type="number"
-              min={0}
-              max={35}
-              value={waccPct}
-              onChange={(e) => {
-                setWaccPct(Number(e.target.value) || 0);
-                setDirty(true);
-              }}
-              className="w-24 rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1 font-mono text-xs text-right"
-            />
-          </div>
-        </div>
-
-        {/* Right 7 cols: Scenarios, 2D Sensitivity, Risk Assumptions, Shareable Prospect Workspace */}
-        <div className="space-y-6 lg:col-span-7">
-          {/* Conservative / Base / Aggressive Outcomes */}
-          <section className="exec-card rounded-2xl p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEAE3] pb-3">
-              <h2 className="text-sm font-semibold text-[#111318]">
-                Conservative / Base / Aggressive Scenarios
-              </h2>
-              <span className="font-mono text-[10.5px] text-[#6B7280]">
-                Cost Base: {formatUsd(report.baselineSummary.addressableCostBaseUsd)}/yr (
-                {report.baselineSummary.costBaseMethod.replace(/_/g, ' ')})
-              </span>
+                <h2 className="mt-1 font-serif text-[24px] font-normal text-[#171614]">
+                  Three-Year Financial Comparison
+                </h2>
+              </div>
+              <div className="font-mono text-[11px] text-[#5A5852] tabular-nums">
+                Addressable Cost Base:{' '}
+                <strong className="font-semibold text-[#171614]">
+                  {formatUsd(report.baselineSummary.addressableCostBaseUsd)}/yr
+                </strong>{' '}
+                <span className="text-[#85827A]">
+                  ({report.baselineSummary.costBaseMethod.replace(/_/g, ' ')})
+                </span>
+              </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {(
-                [
-                  report.scenarios.conservative,
-                  report.scenarios.base,
-                  report.scenarios.aggressive,
-                ] as const
-              ).map((sc) => (
-                <div
-                  key={sc.scenario}
-                  className={`rounded-xl border p-4 ${
-                    sc.scenario === 'base'
-                      ? 'border-[#2563EB]/40 bg-[#F8FAFF]'
-                      : 'border-[#ECEAE3] bg-[#FAF9F6]'
-                  }`}
-                >
-                  <div className="font-mono text-[10px] font-bold uppercase text-[#4B5563]">
-                    {sc.scenario} ({sc.effectiveImprovementPct}%)
-                  </div>
-                  <div className="mt-1 font-mono text-2xl font-bold text-[#111318] tabular-nums">
-                    {formatUsd(sc.threeYearNetValueUsd)}
-                  </div>
-                  <div className="text-[11px] text-[#6B7280]">Net 3-Year Value</div>
-                  <dl className="mt-3 space-y-1 border-t border-[#ECEAE3] pt-2 font-mono text-[11px] tabular-nums">
-                    <div className="flex justify-between">
-                      <dt className="text-[#6B7280]">3Y ROI %</dt>
-                      <dd className="font-semibold">
-                        {sc.roiPct !== null ? `${sc.roiPct}%` : 'N/A'}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-[#6B7280]">Payback</dt>
-                      <dd className="font-semibold text-[#2563EB]">
-                        {sc.paybackMonths !== null ? `${sc.paybackMonths} mo` : 'N/A'}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-[#6B7280]">3Y NPV</dt>
-                      <dd className="font-semibold">{formatUsd(sc.threeYearNpvUsd)}</dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-[#6B7280]">3Y Cost</dt>
-                      <dd>{formatUsd(sc.threeYearTotalCostUsd)}</dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-[#6B7280]">Capacity hrs/yr</dt>
-                      <dd>{sc.annualEmployeeHoursRecovered.toLocaleString('en-US')}</dd>
-                    </div>
-                  </dl>
-                </div>
-              ))}
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[540px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[#E5E0D5] bg-[#FCFBF8] font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
+                    <th className="px-5 py-3 font-medium">Financial Metric</th>
+                    <th className="px-4 py-3 text-right font-medium">
+                      Conservative ({report.scenarios.conservative.effectiveImprovementPct}%)
+                    </th>
+                    <th className="bg-[#FAF0EC]/65 px-4 py-3 text-right font-semibold text-[#B84A27]">
+                      Base Case ({report.scenarios.base.effectiveImprovementPct}%)
+                    </th>
+                    <th className="px-5 py-3 text-right font-medium">
+                      Aggressive ({report.scenarios.aggressive.effectiveImprovementPct}%)
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EDE9DF] text-[13.5px]">
+                  <tr className="bg-[#FCFBF8]/50">
+                    <td className="px-5 py-3.5 font-medium text-[#171614]">
+                      Net 3-Year Value
+                    </td>
+                    {([report.scenarios.conservative, report.scenarios.base, report.scenarios.aggressive] as const).map(
+                      (sc) => (
+                        <td
+                          key={sc.scenario}
+                          className={`px-4 py-3.5 text-right font-mono text-[16px] font-semibold tabular-nums ${
+                            sc.scenario === 'base' ? 'bg-[#FAF0EC]/45' : ''
+                          } ${sc.threeYearNetValueUsd >= 0 ? 'text-[#171614]' : 'text-[#A62B2B]'}`}
+                        >
+                          {formatUsd(sc.threeYearNetValueUsd)}
+                        </td>
+                      )
+                    )}
+                  </tr>
+                  <tr>
+                    <td className="px-5 py-3 text-[#5A5852]">
+                      3-Year Net Present Value ({waccPct}% WACC)
+                    </td>
+                    {([report.scenarios.conservative, report.scenarios.base, report.scenarios.aggressive] as const).map(
+                      (sc) => (
+                        <td
+                          key={sc.scenario}
+                          className={`px-4 py-3 text-right font-mono text-[13px] font-medium tabular-nums ${
+                            sc.scenario === 'base' ? 'bg-[#FAF0EC]/45 text-[#171614]' : 'text-[#171614]'
+                          }`}
+                        >
+                          {formatUsd(sc.threeYearNpvUsd)}
+                        </td>
+                      )
+                    )}
+                  </tr>
+                  <tr>
+                    <td className="px-5 py-3 text-[#5A5852]">3-Year Return on Investment (ROI %)</td>
+                    {([report.scenarios.conservative, report.scenarios.base, report.scenarios.aggressive] as const).map(
+                      (sc) => (
+                        <td
+                          key={sc.scenario}
+                          className={`px-4 py-3 text-right font-mono text-[13px] font-medium tabular-nums ${
+                            sc.scenario === 'base' ? 'bg-[#FAF0EC]/45' : ''
+                          } ${sc.roiPct !== null && sc.roiPct > 0 ? 'text-[#2F6B4F]' : 'text-[#5A5852]'}`}
+                        >
+                          {sc.roiPct !== null ? `${sc.roiPct}%` : 'N/A'}
+                        </td>
+                      )
+                    )}
+                  </tr>
+                  <tr>
+                    <td className="px-5 py-3 text-[#5A5852]">Payback Period</td>
+                    {([report.scenarios.conservative, report.scenarios.base, report.scenarios.aggressive] as const).map(
+                      (sc) => (
+                        <td
+                          key={sc.scenario}
+                          className={`px-4 py-3 text-right font-mono text-[13px] font-semibold tabular-nums ${
+                            sc.scenario === 'base' ? 'bg-[#FAF0EC]/45 text-[#B84A27]' : 'text-[#171614]'
+                          }`}
+                        >
+                          {sc.paybackMonths !== null ? `${sc.paybackMonths} mo` : 'N/A'}
+                        </td>
+                      )
+                    )}
+                  </tr>
+                  <tr>
+                    <td className="px-5 py-3 text-[#5A5852]">3-Year Total Cost (Impl + Ongoing)</td>
+                    {([report.scenarios.conservative, report.scenarios.base, report.scenarios.aggressive] as const).map(
+                      (sc) => (
+                        <td
+                          key={sc.scenario}
+                          className={`px-4 py-3 text-right font-mono text-[13px] text-[#5A5852] tabular-nums ${
+                            sc.scenario === 'base' ? 'bg-[#FAF0EC]/45' : ''
+                          }`}
+                        >
+                          {formatUsd(sc.threeYearTotalCostUsd)}
+                        </td>
+                      )
+                    )}
+                  </tr>
+                  <tr>
+                    <td className="px-5 py-3 text-[#5A5852]">Annual Employee Capacity Reclaimed</td>
+                    {([report.scenarios.conservative, report.scenarios.base, report.scenarios.aggressive] as const).map(
+                      (sc) => (
+                        <td
+                          key={sc.scenario}
+                          className={`px-4 py-3 text-right font-mono text-[13px] text-[#5A5852] tabular-nums ${
+                            sc.scenario === 'base' ? 'bg-[#FAF0EC]/45' : ''
+                          }`}
+                        >
+                          {sc.annualEmployeeHoursRecovered.toLocaleString('en-US')} hrs/yr
+                        </td>
+                      )
+                    )}
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
 
-          {/* 2D Sensitivity Matrix */}
-          <section className="exec-card rounded-2xl p-5">
-            <h2 className="text-sm font-semibold text-[#111318]">
-              2D Sensitivity Matrix (Productivity Realization × Deployment Ramp)
-            </h2>
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full border-collapse text-left font-mono text-[11px] tabular-nums">
+          {/* 2. Editable 4-Tier Operating Baseline & Assumption Schedule */}
+          <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8]">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E0D5] px-5 py-4">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                  Exhibit 02 · Interactive Input Ledger
+                </div>
+                <h2 className="mt-1 font-serif text-[24px] font-normal text-[#171614]">
+                  Operating Baseline, Productivity &amp; Cost Schedule
+                </h2>
+              </div>
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="lab-wacc-input"
+                  className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#5A5852]"
+                >
+                  WACC %
+                </label>
+                <input
+                  id="lab-wacc-input"
+                  type="number"
+                  min={0}
+                  max={35}
+                  value={waccPct}
+                  onChange={(e) => {
+                    setWaccPct(Number(e.target.value) || 0);
+                    setDirty(true);
+                  }}
+                  className="w-20 rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1 text-right font-mono text-[12.5px] text-[#171614] tabular-nums focus:border-[#B84A27] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="divide-y divide-[#E5E0D5]">
+              {sections.map((sec) => {
+                const fields = LAB_FIELD_ORDER.filter((k) => inputs[k].section === sec.id);
+                return (
+                  <div key={sec.id}>
+                    <div className="border-b border-[#EDE9DF] bg-[#F5F3EC]/70 px-5 py-2.5">
+                      <h3 className="text-[13px] font-semibold text-[#171614]">{sec.title}</h3>
+                      <p className="text-[12px] text-[#5A5852]">{sec.subtitle}</p>
+                    </div>
+                    <div className="divide-y divide-[#EDE9DF] bg-[#FFFFFF]">
+                      {fields.map((key) => {
+                        const item = inputs[key];
+                        return (
+                          <div
+                            key={key}
+                            className="grid grid-cols-1 gap-3 px-5 py-3.5 sm:grid-cols-12 sm:items-start"
+                          >
+                            <div className="sm:col-span-5">
+                              <label className="block text-[13px] font-medium text-[#171614]">
+                                {item.label}{' '}
+                                <span className="font-mono text-[10.5px] font-normal text-[#85827A]">
+                                  ({item.unit})
+                                </span>
+                              </label>
+                              <input
+                                type="text"
+                                value={item.sourceNote}
+                                onChange={(e) => updateLineItem(key, { sourceNote: e.target.value })}
+                                placeholder="Provenance note / evidence citation..."
+                                className="mt-1.5 w-full rounded border border-[#EDE9DF] bg-[#FCFBF8] px-2.5 py-1 text-[11.5px] text-[#5A5852] placeholder:text-[#85827A] focus:border-[#B84A27] focus:bg-[#FFFFFF] focus:outline-none"
+                              />
+                            </div>
+                            <div className="sm:col-span-3">
+                              <input
+                                type="number"
+                                min={0}
+                                value={item.value}
+                                onChange={(e) =>
+                                  updateLineItem(key, { value: Number(e.target.value) || 0 })
+                                }
+                                className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-1.5 text-right font-mono text-[13px] font-medium text-[#171614] tabular-nums focus:border-[#B84A27] focus:outline-none"
+                              />
+                            </div>
+                            <div className="sm:col-span-4 flex sm:justify-end">
+                              <select
+                                value={item.epistemicTier}
+                                onChange={(e) =>
+                                  updateLineItem(key, {
+                                    epistemicTier: e.target.value as EpistemicTier,
+                                  })
+                                }
+                                className={`w-full sm:w-auto rounded-md border px-2.5 py-1.5 font-mono text-[10.5px] font-medium ${tierBadgeClass(item.epistemicTier)}`}
+                              >
+                                <option value="customer_provided">Customer-Provided</option>
+                                <option value="independently_verified">Independently Verified</option>
+                                <option value="seller_assumption">Seller Assumption</option>
+                                <option value="ai_hypothesis">AI Hypothesis</option>
+                              </select>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 3. 2D Sensitivity Matrix */}
+          <section className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF]">
+            <div className="border-b border-[#E5E0D5] bg-[#FCFBF8] px-5 py-4">
+              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                Exhibit 03 · Stress Test Perturbations
+              </div>
+              <h2 className="mt-1 font-serif text-[24px] font-normal text-[#171614]">
+                2D Sensitivity Matrix (Realization × Deployment Ramp)
+              </h2>
+            </div>
+            <div className="overflow-x-auto px-5 py-4">
+              <table className="w-full border-collapse text-left font-mono text-[12px] tabular-nums">
                 <thead>
-                  <tr className="border-b border-[#E5E3DC] text-[#6B7280]">
-                    <th className="py-2 pr-3">Realization \ Ramp</th>
+                  <tr className="border-b border-[#E5E0D5] text-[10.5px] uppercase text-[#85827A]">
+                    <th className="py-2.5 pr-4 font-medium">Realization \ Ramp</th>
                     {report.sensitivityMatrix.rampColumns.map((col) => (
-                      <th key={col} className="px-2 py-2 text-right">
-                        {col} mo
+                      <th key={col} className="px-3 py-2.5 text-right font-medium">
+                        {col} mo ramp
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ECEAE3]">
+                <tbody className="divide-y divide-[#EDE9DF]">
                   {report.sensitivityMatrix.rows.map((row) => (
-                    <tr key={row.multiplierLabel}>
-                      <td className="py-2 pr-3 font-semibold text-[#111318]">
+                    <tr key={row.multiplierLabel} className="hover:bg-[#FCFBF8]">
+                      <td className="py-2.5 pr-4 font-medium text-[#171614]">
                         {row.multiplierLabel}
                       </td>
                       {row.cells.map((cell) => (
-                        <td key={`${row.multiplierLabel}-${cell.rampMonths}`} className="px-2 py-2 text-right">
+                        <td
+                          key={`${row.multiplierLabel}-${cell.rampMonths}`}
+                          className="px-3 py-2.5 text-right"
+                        >
                           <div
                             className={
                               cell.threeYearNetValueUsd >= 0
-                                ? 'font-semibold text-[#059669]'
-                                : 'font-semibold text-[#DC2626]'
+                                ? 'font-semibold text-[#2F6B4F]'
+                                : 'font-semibold text-[#A62B2B]'
                             }
                           >
                             {formatUsd(cell.threeYearNetValueUsd)}
                           </div>
-                          <div className="text-[10px] text-[#6B7280]">
+                          <div className="text-[10.5px] text-[#85827A]">
                             {cell.paybackMonths !== null ? `${cell.paybackMonths}m` : 'N/A'}
                           </div>
                         </td>
@@ -592,183 +669,230 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
               </table>
             </div>
           </section>
+        </div>
 
-          {/* Generate Expiring Prospect Share Link */}
-          <section className="exec-card rounded-2xl p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEAE3] pb-3">
-              <div className="flex items-center gap-2">
-                <Link2 className="h-4 w-4 text-[#2563EB]" />
-                <h2 className="text-sm font-semibold text-[#111318]">
-                  Expiring Prospect Collaborative Business-Case Links
-                </h2>
+        {/* RIGHT 4 COLS: Epistemic Audit Rail, Expiring Share Links & Risk Register */}
+        <aside className="min-w-0 space-y-6 lg:col-span-4">
+          {/* Epistemic Audit Ledger */}
+          <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5 space-y-4">
+            <div className="border-b border-[#E5E0D5] pb-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                Epistemic Audit
               </div>
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#059669]">
-                <Lock className="h-3 w-3" />
-                HMAC-SHA256 Signed · Revocable
-              </span>
+              <h2 className="mt-1 font-serif text-[22px] font-normal text-[#171614]">
+                Four-Tier Input Provenance
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  'customer_provided',
+                  'independently_verified',
+                  'seller_assumption',
+                  'ai_hypothesis',
+                ] as EpistemicTier[]
+              ).map((tier) => (
+                <div
+                  key={tier}
+                  className={`rounded-md border px-3 py-2.5 ${tierBadgeClass(tier)}`}
+                >
+                  <div className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.05em]">
+                    {EPISTEMIC_TIER_META[tier].label}
+                  </div>
+                  <div className="mt-1 font-mono text-[18px] font-semibold tabular-nums">
+                    {report.epistemicAudit.counts[tier]}
+                    <span className="text-[12px] font-normal opacity-75">
+                      /{report.epistemicAudit.totalLineItems}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-md border border-[#9A6700]/30 bg-[#FDF8E8] p-3 text-[12px] leading-[1.5] text-[#9A6700]">
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em]">
+                CFO Readiness · {report.epistemicAudit.cfoReadinessGrade.replace(/_/g, ' ')}
+              </div>
+              <p className="mt-1 text-[#5A5852]">{report.epistemicAudit.disclaimer}</p>
+            </div>
+          </section>
+
+          {/* Expiring Prospect Share Links */}
+          <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5 space-y-4">
+            <div className="border-b border-[#E5E0D5] pb-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                  Collaborative Share
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#2F6B4F]">
+                  <Lock className="h-3 w-3" />
+                  HMAC-SHA256
+                </span>
+              </div>
+              <h2 className="mt-1 font-serif text-[22px] font-normal text-[#171614]">
+                Expiring Prospect Links
+              </h2>
             </div>
 
             {selectedAccount ? (
-              <form onSubmit={handleCreateShareLink} className="space-y-3 rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-4">
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                  <input
-                    type="text"
-                    value={prospectName}
-                    onChange={(e) => setProspectName(e.target.value)}
-                    placeholder="Prospect Name (optional)"
-                    className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-1.5 text-xs"
-                  />
-                  <input
-                    type="email"
-                    value={prospectEmail}
-                    onChange={(e) => setProspectEmail(e.target.value)}
-                    placeholder="Prospect Email (optional)"
-                    className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-1.5 text-xs"
-                  />
-                  <select
-                    value={expiresInHours}
-                    onChange={(e) => setExpiresInHours(Number(e.target.value))}
-                    className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-1.5 text-xs"
-                  >
-                    <option value={24}>Expires in 24 hours</option>
-                    <option value={72}>Expires in 3 days</option>
-                    <option value={168}>Expires in 7 days</option>
-                    <option value={336}>Expires in 14 days</option>
-                    <option value={720}>Expires in 30 days</option>
-                  </select>
-                </div>
+              <form
+                onSubmit={handleCreateShareLink}
+                className="space-y-2.5 border-b border-[#E5E0D5] pb-4"
+              >
+                <input
+                  type="text"
+                  value={prospectName}
+                  onChange={(e) => setProspectName(e.target.value)}
+                  placeholder="Prospect Name (optional)"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
+                />
+                <input
+                  type="email"
+                  value={prospectEmail}
+                  onChange={(e) => setProspectEmail(e.target.value)}
+                  placeholder="Prospect Email (optional)"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
+                />
+                <select
+                  value={expiresInHours}
+                  onChange={(e) => setExpiresInHours(Number(e.target.value))}
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-1.5 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
+                >
+                  <option value={24}>Expires in 24 hours</option>
+                  <option value={72}>Expires in 3 days</option>
+                  <option value={168}>Expires in 7 days</option>
+                  <option value={336}>Expires in 14 days</option>
+                  <option value={720}>Expires in 30 days</option>
+                </select>
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#111318]">
-                    <input
-                      type="checkbox"
-                      checked={allowProspectEdit}
-                      onChange={(e) => setAllowProspectEdit(e.target.checked)}
-                      className="accent-[#2563EB]"
-                    />
-                    <span>Allow prospect to edit customer-provided operating baseline figures</span>
-                  </label>
-                  <button
-                    type="submit"
-                    disabled={creatingShare}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
-                  >
-                    <Link2 className="h-3.5 w-3.5" />
-                    {creatingShare ? 'Signing Link...' : 'Generate Expiring Share Link'}
-                  </button>
-                </div>
+                <label className="flex cursor-pointer items-start gap-2 pt-0.5 text-[12px] text-[#5A5852]">
+                  <input
+                    type="checkbox"
+                    checked={allowProspectEdit}
+                    onChange={(e) => setAllowProspectEdit(e.target.checked)}
+                    className="mt-0.5 accent-[#B84A27]"
+                  />
+                  <span>Allow prospect to edit customer-provided operating baseline figures</span>
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={creatingShare}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#B84A27] px-4 py-2 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D] disabled:opacity-50"
+                >
+                  <Link2 className="h-3.5 w-3.5" />
+                  {creatingShare ? 'Signing Link...' : 'Generate Expiring Share Link'}
+                </button>
               </form>
             ) : (
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-[12.5px] text-[#85827A]">
                 Select or create an account first to issue expiring prospect share links.
               </p>
             )}
 
-            <div className="space-y-2">
+            <div className="divide-y divide-[#EDE9DF]">
               {shareLinks.length === 0 ? (
-                <p className="text-xs text-[#6B7280]">
+                <p className="py-1 text-[12px] text-[#85827A]">
                   No prospect share links generated for this account yet.
                 </p>
               ) : (
                 shareLinks.map((link) => (
-                  <div
-                    key={link.shareId}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 text-xs"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-semibold text-[#111318]">
-                          {link.prospectName || link.prospectEmail || link.shareId}
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase ${
-                            link.status === 'active'
-                              ? 'bg-[#ECFDF5] text-[#065F46]'
-                              : 'bg-[#FEE2E2] text-[#991B1B]'
-                          }`}
-                        >
-                          {link.status}
-                        </span>
-                        <span className="font-mono text-[10px] text-[#6B7280]">
-                          {link.allowProspectEdit ? 'Editable Baseline' : 'View Only'} ·{' '}
-                          {link.commentsCount} comment(s) · {link.revisionsCount} edit(s)
-                        </span>
-                      </div>
-                      <div className="mt-0.5 font-mono text-[10px] text-[#6B7280]">
-                        Expires {new Date(link.expiresAt).toLocaleString()}
-                      </div>
+                  <div key={link.shareId} className="space-y-2 py-3 first:pt-0 last:pb-0 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="font-medium text-[#171614]">
+                        {link.prospectName || link.prospectEmail || link.shareId}
+                      </span>
+                      <span
+                        className={`rounded border px-1.5 py-0.5 font-mono text-[9.5px] font-medium uppercase ${
+                          link.status === 'active'
+                            ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+                            : 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
+                        }`}
+                      >
+                        {link.status}
+                      </span>
+                    </div>
+                    <div className="font-mono text-[10.5px] text-[#85827A]">
+                      {link.allowProspectEdit ? 'Editable Baseline' : 'View Only'} ·{' '}
+                      {link.commentsCount} comment(s) · {link.revisionsCount} edit(s)
+                    </div>
+                    <div className="font-mono text-[10px] text-[#85827A]">
+                      Expires {new Date(link.expiresAt).toLocaleString()}
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                      {link.status === 'active' && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyLink(link)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1 text-[11px] font-medium text-[#111318] hover:bg-[#F7F6F2]"
-                          >
-                            {copiedId === link.shareId ? (
-                              <Check className="h-3 w-3 text-[#059669]" />
-                            ) : (
-                              <Copy className="h-3 w-3" />
-                            )}
-                            {copiedId === link.shareId ? 'Copied' : 'Copy Link'}
-                          </button>
-                          <a
-                            href={link.sharePath}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#2563EB]/30 bg-[#EFF6FF] px-2.5 py-1 text-[11px] font-medium text-[#2563EB] hover:bg-[#DBEAFE]"
-                          >
-                            <ExternalLink className="h-3 w-3" />
-                            Open
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => void handleRevokeShare(link.shareId)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#DC2626]/30 bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-medium text-[#DC2626] hover:bg-[#FEE2E2]"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                            Revoke
-                          </button>
-                        </>
-                      )}
-                    </div>
+                    {link.status === 'active' && (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyLink(link)}
+                          className="inline-flex items-center gap-1 rounded border border-[#E5E0D5] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#171614] hover:bg-[#EAE6DC]"
+                        >
+                          {copiedId === link.shareId ? (
+                            <Check className="h-3 w-3 text-[#2F6B4F]" />
+                          ) : (
+                            <Copy className="h-3 w-3 text-[#85827A]" />
+                          )}
+                          {copiedId === link.shareId ? 'Copied' : 'Copy'}
+                        </button>
+                        <a
+                          href={link.sharePath}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded border border-[#B84A27]/30 bg-[#FAF0EC] px-2.5 py-1 text-[11px] font-medium text-[#B84A27] hover:bg-[#B84A27] hover:text-[#FCFBF8]"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          Open
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => void handleRevokeShare(link.shareId)}
+                          className="inline-flex items-center gap-1 rounded border border-[#A62B2B]/30 bg-[#FDF2F2] px-2.5 py-1 text-[11px] font-medium text-[#A62B2B] hover:bg-[#A62B2B] hover:text-[#FCFBF8]"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          Revoke
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))
               )}
             </div>
           </section>
 
-          {/* Risk Assumptions & Pilot Hypothesis Disclosure */}
-          <section className="exec-card rounded-2xl p-5">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-[#EA580C]" />
-              <h2 className="text-sm font-semibold text-[#111318]">
-                Risk Assumptions &amp; Pilot Hypothesis Disclosure
-              </h2>
+          {/* Risk Assumptions & Validation Guardrails */}
+          <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+            <div className="flex items-center justify-between border-b border-[#E5E0D5] pb-3">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                  Governance Guardrails
+                </div>
+                <h2 className="mt-1 font-serif text-[22px] font-normal text-[#171614]">
+                  Risk Assumptions
+                </h2>
+              </div>
+              <AlertTriangle className="h-4 w-4 text-[#9A6700]" />
             </div>
-            <div className="mt-3 space-y-2">
+            <div className="divide-y divide-[#EDE9DF]">
               {report.riskAssumptions.map((risk) => (
-                <div
-                  key={risk.id}
-                  className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 text-xs"
-                >
+                <div key={risk.id} className="py-3 last:pb-0 text-[12.5px]">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[#111318]">{risk.title}</span>
-                    <span className="rounded bg-white px-2 py-0.5 font-mono text-[9.5px] uppercase text-[#4B5563]">
+                    <span className="font-medium text-[#171614]">{risk.title}</span>
+                    <span className="rounded border border-[#E5E0D5] bg-[#EAE6DC]/70 px-1.5 py-0.5 font-mono text-[9.5px] uppercase text-[#5A5852]">
                       {risk.severity}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11.5px] text-[#4B5563]">{risk.assumptionDetail}</p>
-                  <p className="mt-1 text-[11px] font-medium text-[#2563EB]">
+                  <p className="mt-1 text-[12px] leading-[1.5] text-[#5A5852]">
+                    {risk.assumptionDetail}
+                  </p>
+                  <p className="mt-1 text-[11.5px] font-medium text-[#2F6B4F]">
                     Mitigation: {risk.mitigation}
                   </p>
                 </div>
               ))}
             </div>
           </section>
-        </div>
+        </aside>
       </div>
     </div>
   );

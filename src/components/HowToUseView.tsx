@@ -209,87 +209,73 @@ export function HowToUseView({
   };
 
   return (
-    <div ref={pageRef} className="space-y-8 pb-12">
-      {/* Editorial Hero + Inline "Try It Right Now" Quick-Launch Bar */}
-      <section
-        data-gsap-reveal
-        className="exec-card relative overflow-hidden rounded-2xl p-6 sm:p-8 lg:p-10"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#2563EB]/[0.06] blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-[#EA580C]/[0.05] blur-3xl"
-        />
-
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl space-y-3.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/20 bg-[#EFF6FF] px-3 py-1 text-[11.5px] font-medium text-[#2563EB]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Executive Revenue Intelligence Studio · 7-Node Red-Team DAG</span>
+    <div ref={pageRef} className="space-y-8 pb-10">
+      {/* Editorial Masthead + Inline Quick-Launch Bar (Zero Blur Blobs, Directly on Parchment) */}
+      <header data-gsap-reveal className="border-b border-[#E5E0D5] pb-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl">
+            <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#85827A]">
+              Executive Revenue Intelligence Studio · 7-Node Red-Team DAG
             </div>
 
-            <h1 className="font-serif text-[36px] leading-[1.08] tracking-[-0.015em] text-[#111318] sm:text-[46px]">
+            <h1 className="mt-2 font-serif text-[36px] font-normal leading-[1.1] tracking-[-0.015em] text-[#171614] sm:text-[44px]">
               Turn any prospect URL into{' '}
-              <span className="italic text-[#2563EB]">verified, CFO-ready</span> outreach in
-              seconds.
+              <span className="italic text-[#B84A27]">verified, CFO-ready</span> outreach.
             </h1>
 
-            <p className="max-w-2xl text-[14.5px] leading-relaxed text-[#4B5563]">
+            <p className="mt-2.5 max-w-2xl text-[14.5px] leading-[1.55] text-[#5A5852]">
               WarRoom AI researches live websites, models the buying committee, quantifies
               ACV-scaled ROI, and enforces a deterministic Red-Team Critic loop so zero
               hallucinations or fluff ever reach your prospects.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => onNavigate('settings', { settingsSection: 'seller' })}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E5E3DC] bg-[#F7F6F2] px-4 py-2.5 text-[13px] font-medium text-[#111318] transition hover:border-[#D5D2C8] hover:bg-[#ECEAE3]"
+              className="inline-flex items-center gap-2 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-2 text-[13px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
             >
-              <Building2 className="h-4 w-4 text-[#2563EB]" />
+              <Building2 className="h-3.5 w-3.5 text-[#B84A27]" />
               Customize Business
             </button>
             <button
               type="button"
               onClick={() => onNavigate('workspace')}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#2563EB]/25 bg-[#EFF6FF] px-4 py-2.5 text-[13px] font-medium text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white"
+              className="inline-flex items-center gap-2 rounded-md border border-[#B84A27]/35 bg-[#FAF0EC] px-3.5 py-2 text-[13px] font-medium text-[#B84A27] transition hover:bg-[#B84A27] hover:text-[#FCFBF8]"
             >
-              <Layers className="h-4 w-4" />
+              <Layers className="h-3.5 w-3.5" />
               Open Workspace
             </button>
           </div>
         </div>
 
-        {/* Inline "Try It Right Now" Quick-Launch Bar */}
-        <div className="relative mt-7 rounded-2xl border border-[#E5E3DC] bg-[#F7F6F2] p-4 sm:p-5">
+        {/* Inline Quick-Launch Bar */}
+        <div className="mt-6 rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-4 sm:p-5">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#111318]">
-              <Play className="h-3.5 w-3.5 fill-[#2563EB] text-[#2563EB]" />
-              Try It Right Now — Research Any Live Company Domain
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#171614]">
+              <Play className="h-3 w-3 fill-[#B84A27] text-[#B84A27]" />
+              Research Any Live Company Domain
             </span>
-            <span className="font-mono text-[11px] text-[#6B7280]">
+            <span className="font-mono text-[11px] text-[#85827A]">
               Launches live 7-node DAG &amp; activates Workspace
             </span>
           </div>
 
           <form onSubmit={handleQuickSubmit} className="flex flex-col gap-2.5 sm:flex-row">
             <div className="relative flex-1">
-              <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+              <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#85827A]" />
               <input
                 type="text"
                 value={quickInput}
                 onChange={(e) => setQuickInput(e.target.value)}
                 placeholder="Enter any company domain or name (e.g. stripe.com, razorpay.com, linear.app)..."
-                className="w-full rounded-xl border border-[#D5D2C8] bg-white py-3 pl-10 pr-4 font-mono text-[13px] text-[#111318] placeholder-[#9CA3AF] shadow-sm transition focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] py-2.5 pl-10 pr-4 font-mono text-[13px] text-[#171614] placeholder:text-[#85827A] transition focus:border-[#B84A27] focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-6 py-3 text-[13.5px] font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#B84A27] px-5 py-2.5 text-[13px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D]"
             >
               <span>Launch Live Research</span>
               <ArrowRight className="h-4 w-4" />
@@ -298,7 +284,7 @@ export function HowToUseView({
 
           {QUICK_CHIPS.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-[11.5px] font-medium text-[#6B7280]">
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#85827A]">
               Quick target:
             </span>
             {QUICK_CHIPS.map((target) => {
@@ -308,10 +294,10 @@ export function HowToUseView({
                   key={target.companyName}
                   type="button"
                   onClick={() => onQuickLaunchTarget(target)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E3DC] bg-white px-3 py-1 text-[12px] font-medium text-[#111318] shadow-xs transition hover:border-[#2563EB] hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+                  className="inline-flex items-center gap-1.5 rounded border border-[#E5E0D5] bg-[#FFFFFF] px-2.5 py-1 text-[12px] font-medium text-[#171614] transition hover:border-[#B84A27] hover:bg-[#FAF0EC] hover:text-[#B84A27]"
                 >
                   <span>{target.companyName}</span>
-                  <span className="font-mono text-[10.5px] text-[#6B7280]">{host}</span>
+                  <span className="font-mono text-[10.5px] text-[#85827A]">{host}</span>
                 </button>
               );
             })}
@@ -319,85 +305,86 @@ export function HowToUseView({
           )}
         </div>
 
-        {/* Live Workspace Status Strip (Zero Fabricated Benchmarks) */}
-        <div className="relative mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2]/70 px-4 py-3">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
+        {/* Hairline 4-Column Status Ledger */}
+        <div className="mt-5 grid grid-cols-1 divide-y divide-[#E5E0D5] rounded-md border border-[#E5E0D5] bg-[#FCFBF8] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          <div className="px-4 py-3.5">
+            <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
               Epistemic Provenance
             </div>
-            <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-mono text-[18px] font-semibold text-[#059669]">
-                4-Tier Strict
-              </span>
+            <div className="mt-1 font-mono text-[16px] font-semibold text-[#2F6B4F]">
+              4-Tier Strict
             </div>
-            <span className="text-[11px] text-[#6B7280]">Customer · Verified · Seller · AI</span>
+            <span className="text-[11.5px] text-[#5A5852]">Customer · Verified · Seller · AI</span>
           </div>
 
-          <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2]/70 px-4 py-3">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
+          <div className="px-4 py-3.5">
+            <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
               Latest Critic Score
             </div>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-mono text-[22px] font-semibold text-[#2563EB] tabular-nums">
+              <span className="font-mono text-[20px] font-semibold text-[#B84A27] tabular-nums">
                 {latestResult ? `${latestResult.finalCritique.totalScore}/100` : '—'}
               </span>
-              <span className="text-[11px] text-[#6B7280]">
+              <span className="text-[11.5px] text-[#85827A]">
                 {latestResult ? 'latest run' : 'run an account first'}
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2]/70 px-4 py-3">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
+          <div className="px-4 py-3.5">
+            <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
               Saved Dossiers
             </div>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-mono text-[22px] font-semibold text-[#111318] tabular-nums">
+              <span className="font-mono text-[20px] font-semibold text-[#171614] tabular-nums">
                 {savedDossierCount}
               </span>
-              <span className="text-[11px] text-[#6B7280]">persisted in browser</span>
+              <span className="text-[11.5px] text-[#85827A]">persisted in browser</span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2]/70 px-4 py-3">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
+          <div className="px-4 py-3.5">
+            <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#85827A]">
               Active Workspace Setup
             </div>
-            <div className="mt-1 truncate text-[13px] font-semibold text-[#111318]">
+            <div className="mt-1 truncate text-[13.5px] font-semibold text-[#171614]">
               {sellerProfile.companyName || 'Not yet configured'}
             </div>
-            <div className="mt-0.5 flex items-center gap-2 font-mono text-[10.5px] text-[#6B7280]">
+            <div className="mt-0.5 flex items-center gap-2 font-mono text-[10.5px] text-[#85827A]">
               <span className="truncate">{toneLabel} tone</span>
               <span>·</span>
               <span>{providerLabel}</span>
             </div>
           </div>
         </div>
-      </section>
+      </header>
 
       {/* Executive Revenue Telemetry (Only shown when real run telemetry exists) */}
       {latestResult && (
-      <section data-gsap-reveal className="space-y-3">
+      <section data-gsap-reveal className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-serif text-[26px] leading-tight text-[#111318]">
+            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+              Live Run Telemetry
+            </div>
+            <h2 className="mt-1 font-serif text-[26px] font-normal leading-tight text-[#171614]">
               Latest Account Run Telemetry
             </h2>
-            <p className="mt-0.5 text-[13px] text-[#6B7280]">
+            <p className="mt-0.5 text-[13px] text-[#5A5852]">
               Live telemetry from {latestResult.input.companyName} ({latestResult.scout.domain}).
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E3DC] bg-white px-3 py-1 font-mono text-[11px] text-[#4B5563]">
+          <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E0D5] bg-[#FCFBF8] px-2.5 py-1 font-mono text-[11px] text-[#5A5852]">
             <span
               className={`h-2 w-2 rounded-full ${
-                activeProvider === 'none' ? 'bg-[#059669]' : 'bg-[#2563EB]'
+                activeProvider === 'none' ? 'bg-[#2F6B4F]' : 'bg-[#B84A27]'
               }`}
             />
             {providerLabel}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <RoiPaybackWaterfallChart
             roi={latestResult.strategist.roi}
             runKey={latestResult.runId}
@@ -416,42 +403,43 @@ export function HowToUseView({
       </section>
       )}
 
-      {/* Interactive 5-Step Getting Started Walkthrough */}
-      <section className="space-y-3.5">
-        <div data-gsap-reveal className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="font-serif text-[26px] leading-tight text-[#111318]">
-              5-Step Getting Started Playbook
-            </h2>
-            <p className="mt-0.5 text-[13px] text-[#6B7280]">
-              Follow these five steps in order — every button jumps straight to the matching studio view.
-            </p>
+      {/* Asymmetric 8/4 Playbook & Quick Reference Layout */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left 8 cols: Interactive 5-Step Getting Started Playbook */}
+        <section className="space-y-4 lg:col-span-8">
+          <div data-gsap-reveal className="flex flex-wrap items-end justify-between gap-2 border-b border-[#E5E0D5] pb-3">
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                Operating Procedure
+              </div>
+              <h2 className="mt-1 font-serif text-[26px] font-normal leading-tight text-[#171614]">
+                5-Step Getting Started Playbook
+              </h2>
+            </div>
+            <span className="font-mono text-[11px] text-[#85827A]">~2 min end-to-end setup</span>
           </div>
-          <span className="font-mono text-[11px] text-[#6B7280]">~2 min end-to-end setup</span>
-        </div>
 
-        <div className="space-y-3">
-          {WALKTHROUGH_STEPS.map((item) => (
-            <div
-              key={item.step}
-              data-gsap-reveal
-              className="exec-card exec-card-hover rounded-xl p-5"
-            >
-              <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="divide-y divide-[#E5E0D5] rounded-md border border-[#E5E0D5] bg-[#FFFFFF]">
+            {WALKTHROUGH_STEPS.map((item) => (
+              <div
+                key={item.step}
+                data-gsap-reveal
+                className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-start"
+              >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#2563EB]/25 bg-[#EFF6FF] font-mono text-[12.5px] font-semibold text-[#2563EB]">
+                  <span className="mt-0.5 font-mono text-[12px] font-semibold text-[#B84A27]">
                     {item.step}
-                  </div>
+                  </span>
                   <div className="space-y-1">
-                    <h3 className="text-[15px] font-semibold text-[#111318]">{item.title}</h3>
-                    <p className="text-[13.5px] leading-relaxed text-[#4B5563]">
+                    <h3 className="text-[14.5px] font-semibold text-[#171614]">{item.title}</h3>
+                    <p className="text-[13px] leading-[1.55] text-[#5A5852]">
                       {item.description}
                     </p>
-                    <p className="text-[12.5px] leading-relaxed text-[#6B7280]">{item.detail}</p>
+                    <p className="text-[12px] leading-[1.5] text-[#85827A]">{item.detail}</p>
                   </div>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-2 pl-13 lg:pl-0">
+                <div className="flex shrink-0 flex-wrap items-center gap-2 pl-8 sm:pl-0">
                   <button
                     type="button"
                     onClick={() =>
@@ -460,7 +448,7 @@ export function HowToUseView({
                         item.settingsSection ? { settingsSection: item.settingsSection } : undefined
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-[12.5px] font-medium text-white shadow-sm transition hover:bg-[#1D4ED8]"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-3.5 py-1.5 text-[12px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D]"
                   >
                     <span>{item.actionLabel}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -477,134 +465,132 @@ export function HowToUseView({
                             : undefined
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-[#F7F6F2] px-3.5 py-2 text-[12.5px] font-medium text-[#111318] transition hover:border-[#D5D2C8] hover:bg-[#ECEAE3]"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3 py-1.5 text-[12px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
                     >
                       <span>{item.secondaryAction.label}</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-[#6B7280]" />
+                      <ArrowRight className="h-3.5 w-3.5 text-[#85827A]" />
                     </button>
                   )}
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
 
-      {/* Capability Matrix (6 Cards) */}
-      <section className="space-y-3.5">
-        <div data-gsap-reveal>
-          <h2 className="font-serif text-[26px] leading-tight text-[#111318]">
+        {/* Right 4 cols: Keyboard Shortcuts, Mode Notes & Citations Rail */}
+        <aside data-gsap-reveal className="space-y-5 lg:col-span-4">
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+            <div className="flex items-center gap-2 border-b border-[#E5E0D5] pb-2.5 text-[13px] font-semibold text-[#171614]">
+              <Keyboard className="h-4 w-4 text-[#B84A27]" />
+              <span>Keyboard Shortcuts</span>
+            </div>
+            <div className="mt-3 divide-y divide-[#EDE9DF] text-[12.5px]">
+              <div className="flex items-center justify-between py-2 first:pt-0">
+                <span className="text-[#5A5852]">Open Command Palette</span>
+                <kbd className="inline-flex items-center gap-0.5 rounded border border-[#DDD8CC] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10.5px] text-[#171614]">
+                  <Command className="h-2.5 w-2.5" />K / Ctrl+K
+                </kbd>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="text-[#5A5852]">Navigate Results</span>
+                <kbd className="rounded border border-[#DDD8CC] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10.5px] text-[#171614]">
+                  ↑ ↓ + Enter
+                </kbd>
+              </div>
+              <div className="flex items-center justify-between py-2 last:pb-0">
+                <span className="text-[#5A5852]">Close Modal / Drawer</span>
+                <kbd className="rounded border border-[#DDD8CC] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10.5px] text-[#171614]">
+                  ESC
+                </kbd>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+            <div className="flex items-center gap-2 border-b border-[#E5E0D5] pb-2.5 text-[13px] font-semibold text-[#171614]">
+              <Cpu className="h-4 w-4 text-[#B84A27]" />
+              <span>BYOK vs. Local Deterministic Mode</span>
+            </div>
+            <ul className="mt-3 space-y-2.5 text-[12.5px] leading-[1.55] text-[#5A5852]">
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2F6B4F]" />
+                <span>
+                  <strong className="font-medium text-[#171614]">Local Heuristic</strong> runs instantly with zero
+                  API cost while performing live HTML scraping and full Red-Team auditing.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B84A27]" />
+                <span>
+                  <strong className="font-medium text-[#171614]">BYOK Live Models</strong> keep keys in{' '}
+                  <code className="rounded bg-[#EAE6DC] px-1 py-0.5 font-mono text-[11px] text-[#171614]">
+                    sessionStorage
+                  </code>{' '}
+                  only and auto-fallback on upstream errors.
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+            <div className="flex items-center gap-2 border-b border-[#E5E0D5] pb-2.5 text-[13px] font-semibold text-[#171614]">
+              <Sparkles className="h-4 w-4 text-[#B84A27]" />
+              <span>How [E#] Evidence Citations Work</span>
+            </div>
+            <p className="mt-3 text-[12.5px] leading-[1.55] text-[#5A5852]">
+              Every factual statement in generated outreach carries a clickable{' '}
+              <span className="rounded border border-[#B84A27]/30 bg-[#FAF0EC] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#B84A27]">
+                [E1]
+              </span>{' '}
+              –{' '}
+              <span className="rounded border border-[#B84A27]/30 bg-[#FAF0EC] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#B84A27]">
+                [E6]
+              </span>{' '}
+              badge linked to Scout&apos;s Verified Evidence Registry. Fabricated tags like{' '}
+              <code className="rounded border border-[#A62B2B]/30 bg-[#FDF2F2] px-1 py-0.5 font-mono text-[11px] text-[#A62B2B]">
+                [E99]
+              </code>{' '}
+              are quarantined immediately by the Critic.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      {/* Capability Ledger (2-Column Editorial Specification Sheet, Zero Icon-Box Grid) */}
+      <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8]">
+        <div data-gsap-reveal className="border-b border-[#E5E0D5] px-5 py-4">
+          <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+            System Capabilities
+          </div>
+          <h2 className="mt-1 font-serif text-[26px] font-normal leading-tight text-[#171614]">
             Built for Enterprise Revenue Teams
           </h2>
-          <p className="mt-0.5 text-[13px] text-[#6B7280]">
-            Core production capabilities wired into every single account run.
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 divide-y divide-[#EDE9DF] bg-[#FFFFFF] md:grid-cols-2 md:divide-y-0">
           {CAPABILITIES.map((cap) => {
             const Icon = cap.icon;
             return (
               <div
                 key={cap.title}
                 data-gsap-reveal
-                className="exec-card exec-card-hover rounded-xl p-5"
+                className="border-b border-[#EDE9DF] p-5 md:odd:border-r"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#2563EB]/20 bg-[#EFF6FF]">
-                    <Icon className="h-4 w-4 text-[#2563EB]" />
+                  <div className="flex items-center gap-2 text-[14px] font-semibold text-[#171614]">
+                    <Icon className="h-4 w-4 text-[#B84A27]" />
+                    <span>{cap.title}</span>
                   </div>
-                  <span className="rounded-full border border-[#E5E3DC] bg-[#F7F6F2] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#4B5563]">
+                  <span className="rounded border border-[#E5E0D5] bg-[#F5F3EC] px-2 py-0.5 font-mono text-[10px] text-[#5A5852]">
                     {cap.tag}
                   </span>
                 </div>
-                <h3 className="mt-3.5 text-[14.5px] font-semibold text-[#111318]">{cap.title}</h3>
-                <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#4B5563]">
+                <p className="mt-2 text-[12.5px] leading-[1.55] text-[#5A5852]">
                   {cap.description}
                 </p>
               </div>
             );
           })}
-        </div>
-      </section>
-
-      {/* Quick Tips & Keyboard Shortcuts */}
-      <section data-gsap-reveal className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="exec-card rounded-xl p-5">
-          <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[#111318]">
-            <Keyboard className="h-4 w-4 text-[#2563EB]" />
-            <span>Keyboard Shortcuts</span>
-          </div>
-          <div className="mt-3 space-y-2 text-[12.5px]">
-            <div className="flex items-center justify-between rounded-lg border border-[#ECEAE3] bg-[#F7F6F2] px-3 py-2">
-              <span className="text-[#4B5563]">Open Command Palette</span>
-              <kbd className="inline-flex items-center gap-0.5 rounded border border-[#E5E3DC] bg-white px-2 py-0.5 font-mono text-[11px] text-[#111318]">
-                <Command className="h-2.5 w-2.5" />K / Ctrl+K
-              </kbd>
-            </div>
-            <div className="flex items-center justify-between rounded-lg border border-[#ECEAE3] bg-[#F7F6F2] px-3 py-2">
-              <span className="text-[#4B5563]">Navigate Results</span>
-              <kbd className="rounded border border-[#E5E3DC] bg-white px-2 py-0.5 font-mono text-[11px] text-[#111318]">
-                ↑ ↓ + Enter
-              </kbd>
-            </div>
-            <div className="flex items-center justify-between rounded-lg border border-[#ECEAE3] bg-[#F7F6F2] px-3 py-2">
-              <span className="text-[#4B5563]">Close Modal / Drawer</span>
-              <kbd className="rounded border border-[#E5E3DC] bg-white px-2 py-0.5 font-mono text-[11px] text-[#111318]">
-                ESC
-              </kbd>
-            </div>
-          </div>
-        </div>
-
-        <div className="exec-card rounded-xl p-5">
-          <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[#111318]">
-            <Cpu className="h-4 w-4 text-[#2563EB]" />
-            <span>BYOK vs. Local Heuristic Mode</span>
-          </div>
-          <ul className="mt-3 space-y-2.5 text-[12.5px] leading-relaxed text-[#4B5563]">
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
-              <span>
-                <strong className="text-[#111318]">Local Heuristic</strong> runs instantly with zero
-                API cost while still performing live HTML scraping and full Red-Team auditing.
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
-              <span>
-                <strong className="text-[#111318]">BYOK Live Models</strong> (Gemini, OpenAI,
-                Anthropic) keep keys in{' '}
-                <code className="rounded bg-[#F2F0EA] px-1 py-0.5 font-mono text-[11px] text-[#111318]">
-                  sessionStorage
-                </code>{' '}
-                only and auto-fallback on upstream errors.
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="exec-card rounded-xl p-5">
-          <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[#111318]">
-            <Sparkles className="h-4 w-4 text-[#EA580C]" />
-            <span>How [E#] Evidence Citations Work</span>
-          </div>
-          <p className="mt-3 text-[12.5px] leading-relaxed text-[#4B5563]">
-            Every factual statement in generated outreach carries a clickable{' '}
-            <span className="rounded border border-[#2563EB]/25 bg-[#EFF6FF] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#2563EB]">
-              [E1]
-            </span>{' '}
-            –{' '}
-            <span className="rounded border border-[#2563EB]/25 bg-[#EFF6FF] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#2563EB]">
-              [E6]
-            </span>{' '}
-            badge linked to Scout&apos;s Verified Evidence Registry. Click any tag to inspect its
-            exact source and live HTML quote. Fabricated tags like{' '}
-            <code className="rounded bg-[#FEF2F2] px-1 py-0.5 font-mono text-[11px] text-[#DC2626]">
-              [E99]
-            </code>{' '}
-            are quarantined immediately by the Critic.
-          </p>
         </div>
       </section>
 

@@ -223,31 +223,31 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#111318]/40 px-4 pt-[13vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[#171614]/35 px-4 pt-[13vh]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[600px] overflow-hidden rounded-2xl border border-[#E5E3DC] bg-white shadow-2xl"
+        className="w-full max-w-[600px] overflow-hidden rounded-md border border-[#E5E0D5] bg-[#FCFBF8] ring-1 ring-[#DDD8CC]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 border-b border-[#ECEAE3] px-4 py-3.5">
-          <Search className="h-4 w-4 text-[#2563EB]" />
+        <div className="flex items-center gap-2.5 border-b border-[#E5E0D5] bg-[#FFFFFF] px-4 py-3.5">
+          <Search className="h-4 w-4 text-[#B84A27]" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to view, research a domain (e.g. Stripe), open dossier, or export..."
-            className="w-full bg-transparent text-[14px] text-[#111318] placeholder-[#9CA3AF] focus:outline-none"
+            placeholder="Jump to view, open saved dossier, configure models, or export..."
+            className="w-full bg-transparent text-[14px] text-[#171614] placeholder-[#85827A] focus:outline-none"
           />
-          <kbd className="rounded border border-[#E5E3DC] bg-[#F7F6F2] px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280]">
+          <kbd className="rounded border border-[#E5E0D5] bg-[#F5F3EC] px-1.5 py-0.5 font-mono text-[10px] text-[#85827A]">
             ESC
           </kbd>
         </div>
 
         <div className="max-h-[380px] overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <div className="px-3 py-8 text-center text-[13px] text-[#6B7280]">
+            <div className="px-3 py-8 text-center text-[13px] text-[#85827A]">
               No matching commands or dossiers.
             </div>
           ) : (
@@ -258,7 +258,7 @@ export function CommandPalette({
               return (
                 <div key={item.id}>
                   {item.group !== prevGroup && (
-                    <div className="px-2.5 pb-1 pt-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-[#6B7280]">
+                    <div className="px-2.5 pb-1 pt-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-[#85827A]">
                       {item.group}
                     </div>
                   )}
@@ -269,16 +269,16 @@ export function CommandPalette({
                       item.onSelect();
                       onClose();
                     }}
-                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition ${
+                    className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left transition ${
                       active
-                        ? 'bg-[#EFF6FF] text-[#111318]'
-                        : 'text-[#4B5563] hover:bg-[#F7F6F2]'
+                        ? 'bg-[#FAF0EC] text-[#171614]'
+                        : 'text-[#5A5852] hover:bg-[#F5F3EC]'
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Icon
                         className={`h-3.5 w-3.5 shrink-0 ${
-                          active ? 'text-[#2563EB]' : 'text-[#6B7280]'
+                          active ? 'text-[#B84A27]' : 'text-[#85827A]'
                         }`}
                       />
                       <span className="truncate text-[13px] font-medium">
@@ -286,10 +286,10 @@ export function CommandPalette({
                       </span>
                     </span>
                     <span className="ml-3 flex shrink-0 items-center gap-2">
-                      <span className="hidden max-w-[200px] truncate font-mono text-[11px] text-[#6B7280] sm:inline">
+                      <span className="hidden max-w-[200px] truncate font-mono text-[11px] text-[#85827A] sm:inline">
                         {item.meta}
                       </span>
-                      {active && <ArrowRight className="h-3.5 w-3.5 text-[#2563EB]" />}
+                      {active && <ArrowRight className="h-3.5 w-3.5 text-[#B84A27]" />}
                     </span>
                   </button>
                 </div>
@@ -298,9 +298,9 @@ export function CommandPalette({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#ECEAE3] bg-[#F7F6F2] px-4 py-2.5 text-[11px] text-[#6B7280]">
+        <div className="flex items-center justify-between border-t border-[#E5E0D5] bg-[#EAE6DC]/60 px-4 py-2.5 text-[11px] text-[#5A5852]">
           <span>↑↓ Navigate · ↵ Select</span>
-          <span className="font-mono">WarRoom Studio Command</span>
+          <span className="font-mono text-[#85827A]">WarRoom AI Command</span>
         </div>
       </div>
     </div>

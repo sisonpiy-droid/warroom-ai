@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Calendar,
   CheckCircle2,
   Clock,
   FileCheck2,
@@ -172,28 +171,27 @@ export function MeetingsBriefsView() {
   };
 
   return (
-    <div className="space-y-6 pb-20">
-      <section className="exec-card rounded-2xl p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-7 pb-10">
+      <header className="border-b border-[#E5E0D5] pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB]">
-              <Calendar className="h-3 w-3" />
-              Upcoming Meetings &amp; Pre-Meeting Briefs
-            </span>
-            <h1 className="mt-2 font-serif text-3xl text-[#111318]">
-              Evidence-Backed Pre-Meeting Briefs from Authorised Calendar Events
+            <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#85827A]">
+              Calendar Intelligence · Pre-Meeting Preparation
+            </div>
+            <h1 className="mt-2 font-serif text-[34px] font-normal leading-[1.12] tracking-[-0.01em] text-[#171614] sm:text-[38px]">
+              Evidence-Backed Pre-Meeting Briefs
             </h1>
-            <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
+            <p className="mt-2 max-w-2xl text-[14px] leading-[1.55] text-[#5A5852]">
               Starts genuinely empty — zero fake meetings. Ingest an authorised Google Calendar or
               Microsoft Outlook Calendar event payload to assemble verified account evidence,
               verified-vs-inferred attendee mapping, discovery questions, and gated CRM sync.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => void loadAll()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#374151] hover:bg-white"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-2 text-[13px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh
@@ -201,7 +199,7 @@ export function MeetingsBriefsView() {
             <button
               type="button"
               onClick={() => setShowForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-4 py-2 text-[13px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D]"
             >
               <Plus className="h-3.5 w-3.5" />
               Ingest Calendar Event &amp; Build Brief
@@ -209,27 +207,27 @@ export function MeetingsBriefsView() {
           </div>
         </div>
 
-        <div className="mt-4 rounded-xl border border-[#D97706]/30 bg-[#FFFBEB] p-3 text-xs text-[#92400E]">
-          <strong>Pilot Hypothesis Disclosure:</strong> Meeting-prep time reduction (e.g. 2h → 15m)
-          is tracked strictly as a pilot hypothesis to validate via real logged outcomes in Deal
-          Intelligence — never claimed as a guaranteed saving.
+        <div className="mt-5 rounded-md border border-[#9A6700]/30 bg-[#FDF8E8] px-4 py-3 text-[12.5px] leading-[1.5] text-[#5A5852]">
+          <strong className="font-medium text-[#9A6700]">Pilot Hypothesis Disclosure:</strong>{' '}
+          Meeting-prep time reduction (e.g. 2h → 15m) is tracked strictly as a pilot hypothesis to
+          validate via real logged outcomes in Deal Intelligence — never claimed as a guaranteed saving.
         </div>
 
         {showForm && (
           <form
             onSubmit={handleGenerateBrief}
-            className="mt-4 space-y-3 rounded-xl border border-[#2563EB]/25 bg-[#F8FAFF] p-4"
+            className="mt-5 space-y-3 rounded-md border border-[#B84A27]/35 bg-[#FCFBF8] p-5"
           >
-            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#2563EB]">
+            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#B84A27]">
               Ingest Authorised Calendar Event Payload
             </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <select
                 value={provider}
                 onChange={(e) =>
                   setProvider(e.target.value as 'google_calendar' | 'outlook_calendar')
                 }
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
               >
                 <option value="google_calendar">Google Calendar Event</option>
                 <option value="outlook_calendar">Microsoft Outlook Calendar Event</option>
@@ -237,7 +235,7 @@ export function MeetingsBriefsView() {
               <select
                 value={accountId}
                 onChange={(e) => setAccountId(e.target.value)}
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
               >
                 <option value="">Auto-match by attendee domain (or unlinked)</option>
                 {accounts.map((a) => (
@@ -250,24 +248,24 @@ export function MeetingsBriefsView() {
                 type="datetime-local"
                 value={scheduledStart}
                 onChange={(e) => setScheduledStart(e.target.value)}
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 font-mono text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
               />
             </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <input
                 type="text"
                 required
                 value={meetingTitle}
                 onChange={(e) => setMeetingTitle(e.target.value)}
                 placeholder="Meeting title (e.g. CFO Business Case Review)"
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
               <input
                 type="text"
                 value={attendeesCsv}
                 onChange={(e) => setAttendeesCsv(e.target.value)}
                 placeholder="Attendees (comma-separated: Name <email@company.com>, ...)"
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
             </div>
             <textarea
@@ -275,34 +273,34 @@ export function MeetingsBriefsView() {
               value={agendaNotes}
               onChange={(e) => setAgendaNotes(e.target.value)}
               placeholder="Optional meeting agenda or customer email context..."
-              className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+              className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="rounded-lg border border-[#E5E3DC] bg-white px-3 py-1.5 text-xs text-[#4B5563]"
+                className="rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-1.5 text-[12.5px] font-medium text-[#171614] hover:bg-[#E1DCCF]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                className="rounded-md bg-[#B84A27] px-4 py-1.5 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D] disabled:opacity-50"
               >
                 {busy ? 'Building Brief...' : 'Generate Pre-Meeting Brief'}
               </button>
             </div>
           </form>
         )}
-      </section>
+      </header>
 
       {banner && (
         <div
-          className={`rounded-xl border px-4 py-3 text-xs font-medium ${
+          className={`rounded-md border px-4 py-3 text-[13px] font-medium ${
             banner.ok
-              ? 'border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]'
-              : 'border-[#DC2626]/30 bg-[#FEF2F2] text-[#991B1B]'
+              ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+              : 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
           }`}
         >
           {banner.text}
@@ -310,47 +308,51 @@ export function MeetingsBriefsView() {
       )}
 
       {loading ? (
-        <div className="exec-card rounded-2xl p-8 text-center text-xs text-[#6B7280]">
+        <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-8 text-center text-[13px] text-[#85827A]">
           Loading pre-meeting briefs...
         </div>
       ) : briefs.length === 0 ? (
-        <div className="exec-card rounded-2xl border-dashed p-10 text-center">
-          <Calendar className="mx-auto h-8 w-8 text-[#9CA3AF]" />
-          <h2 className="mt-3 font-serif text-2xl text-[#111318]">
+        <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-8">
+          <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#85827A]">
+            Strict Empty-Workspace State
+          </div>
+          <h2 className="mt-2 font-serif text-[26px] font-normal text-[#171614]">
             No Upcoming Meetings or Briefs Yet
           </h2>
-          <p className="mx-auto mt-1.5 max-w-lg text-xs text-[#4B5563]">
+          <p className="mt-1.5 max-w-xl text-[13.5px] leading-[1.55] text-[#5A5852]">
             Your workspace starts genuinely empty with zero fabricated meetings. Connect Google
             Calendar / Microsoft Outlook in Integrations or ingest an authorised calendar event
             above to generate your first evidence-backed brief.
           </p>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {briefs.map((brief) => (
-            <article key={brief.id} className="exec-card rounded-2xl p-6 space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#ECEAE3] pb-3.5">
+            <article key={brief.id} className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8]">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5E0D5] px-5 py-4">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
-                    <span className="rounded-full bg-[#EFF6FF] px-2 py-0.5 font-semibold uppercase text-[#2563EB]">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px]">
+                    <span className="rounded border border-[#E5E0D5] bg-[#EAE6DC] px-2 py-0.5 font-medium uppercase text-[#171614]">
                       {brief.provider.replace(/_/g, ' ')}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[#6B7280]">
+                    <span className="inline-flex items-center gap-1 text-[#85827A]">
                       <Clock className="h-3 w-3" />
                       {new Date(brief.scheduledStart).toLocaleString()}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 font-bold uppercase ${
+                      className={`rounded border px-2 py-0.5 font-semibold uppercase ${
                         brief.approvalStatus === 'approved'
-                          ? 'bg-[#ECFDF5] text-[#065F46]'
-                          : 'bg-[#FFFBEB] text-[#92400E]'
+                          ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+                          : 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
                       }`}
                     >
                       {brief.approvalStatus}
                     </span>
                   </div>
-                  <h2 className="mt-1.5 font-serif text-2xl text-[#111318]">{brief.meetingTitle}</h2>
-                  <p className="text-xs text-[#4B5563]">{brief.headline}</p>
+                  <h2 className="mt-2 font-serif text-[26px] font-normal text-[#171614]">
+                    {brief.meetingTitle}
+                  </h2>
+                  <p className="mt-0.5 text-[13px] text-[#5A5852]">{brief.headline}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -359,7 +361,7 @@ export function MeetingsBriefsView() {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleApproveBrief(brief.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#047857]"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[#2F6B4F] px-3.5 py-1.5 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#24553E]"
                     >
                       <FileCheck2 className="h-3.5 w-3.5" />
                       Approve Brief for CRM Sync
@@ -374,7 +376,7 @@ export function MeetingsBriefsView() {
                             [brief.id]: e.target.value as 'salesforce' | 'hubspot',
                           }))
                         }
-                        className="rounded-lg border border-[#D5D2C8] bg-white px-2 py-1 text-xs"
+                        className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12px] text-[#171614]"
                       >
                         <option value="hubspot">HubSpot</option>
                         <option value="salesforce">Salesforce</option>
@@ -386,13 +388,13 @@ export function MeetingsBriefsView() {
                           setSyncOppId((p) => ({ ...p, [brief.id]: e.target.value }))
                         }
                         placeholder="CRM Deal/Opp ID"
-                        className="w-36 rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1 font-mono text-xs"
+                        className="w-36 rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-[12px] text-[#171614]"
                       />
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => void handleSyncToCrm(brief)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                        className="inline-flex items-center gap-1 rounded-md bg-[#B84A27] px-3 py-1.5 text-[12px] font-medium text-[#FCFBF8] hover:bg-[#9B3B1D]"
                       >
                         <Send className="h-3 w-3" />
                         Sync to CRM
@@ -402,94 +404,102 @@ export function MeetingsBriefsView() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                {/* Attendees Mapping */}
-                <div className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-4 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#111318]">
-                    <Users className="h-3.5 w-3.5 text-[#2563EB]" />
+              {/* Asymmetric 7/5 Brief Layout */}
+              <div className="grid grid-cols-1 divide-y divide-[#E5E0D5] bg-[#FFFFFF] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+                {/* Left 7 cols: Talking Points & Discovery Questions */}
+                <div className="space-y-5 p-5 lg:col-span-7">
+                  <div>
+                    <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#2F6B4F]">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Evidence-Grounded Talking Points
+                    </div>
+                    <ul className="mt-2.5 divide-y divide-[#EDE9DF] text-[13px] text-[#171614]">
+                      {brief.executiveTalkingPoints.map((pt, i) => (
+                        <li key={i} className="py-2 first:pt-0 last:pb-0 leading-[1.55]">
+                          {pt}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {brief.tailoredDiscoveryQuestions.length > 0 && (
+                    <div className="border-t border-[#E5E0D5] pt-4">
+                      <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
+                        Discovery Questions to Validate Open Hypotheses
+                      </div>
+                      <ol className="mt-2.5 divide-y divide-[#EDE9DF] text-[13px] text-[#5A5852]">
+                        {brief.tailoredDiscoveryQuestions.map((q, i) => (
+                          <li key={i} className="py-2 first:pt-0 last:pb-0 leading-[1.55]">
+                            <span className="mr-2 font-mono text-[11px] font-semibold text-[#B84A27]">
+                              Q{i + 1}.
+                            </span>
+                            {q}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                </div>
+
+                {/* Right 5 cols: Attendees Mapping & CRM Sync Log */}
+                <div className="space-y-4 bg-[#FCFBF8] p-5 lg:col-span-5">
+                  <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
+                    <Users className="h-3.5 w-3.5 text-[#B84A27]" />
                     Calendar Attendee Verification ({brief.attendeeMapping.length})
                   </div>
                   {brief.attendeeMapping.length === 0 ? (
-                    <p className="text-xs text-[#6B7280]">No external attendees listed on event.</p>
+                    <p className="text-[12.5px] text-[#85827A]">No external attendees listed on event.</p>
                   ) : (
-                    <div className="space-y-1.5">
+                    <div className="divide-y divide-[#EDE9DF]">
                       {brief.attendeeMapping.map((att, i) => (
-                        <div
-                          key={`${att.email}-${i}`}
-                          className="rounded-lg border border-[#E5E3DC] bg-white p-2.5 text-xs"
-                        >
+                        <div key={`${att.email}-${i}`} className="py-2.5 first:pt-0 last:pb-0 text-[12.5px]">
                           <div className="flex flex-wrap items-center justify-between gap-1">
-                            <span className="font-semibold text-[#111318]">
-                              {att.name} <span className="font-mono text-[10px] text-[#6B7280]">({att.email})</span>
+                            <span className="font-medium text-[#171614]">
+                              {att.name}{' '}
+                              <span className="font-mono text-[10.5px] text-[#85827A]">
+                                ({att.email})
+                              </span>
                             </span>
                             <span
-                              className={`rounded-full px-2 py-0.5 font-mono text-[9.5px] font-bold uppercase ${
+                              className={`rounded border px-1.5 py-0.5 font-mono text-[9.5px] font-medium uppercase ${
                                 att.verificationStatus === 'verified'
-                                  ? 'bg-[#ECFDF5] text-[#065F46]'
-                                  : 'bg-[#FFFBEB] text-[#92400E]'
+                                  ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+                                  : 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
                               }`}
                             >
                               {att.verificationStatus.replace(/_/g, ' ')}
                             </span>
                           </div>
-                          <div className="mt-0.5 text-[11px] text-[#4B5563]">
+                          <div className="mt-0.5 text-[11.5px] text-[#5A5852]">
                             {att.role} · {att.sourceNote}
                           </div>
                         </div>
                       ))}
                     </div>
                   )}
-                </div>
 
-                {/* Executive Talking Points & Discovery Questions */}
-                <div className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-4 space-y-3">
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#111318]">
-                      <ShieldCheck className="h-3.5 w-3.5 text-[#059669]" />
-                      Evidence-Grounded Talking Points
-                    </div>
-                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-[#374151]">
-                      {brief.executiveTalkingPoints.map((pt, i) => (
-                        <li key={i}>{pt}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {brief.tailoredDiscoveryQuestions.length > 0 && (
-                    <div className="border-t border-[#ECEAE3] pt-2.5">
-                      <div className="text-xs font-semibold text-[#111318]">
-                        Discovery Questions to Validate Open Hypotheses
+                  {brief.crmSyncHistory.length > 0 && (
+                    <div className="border-t border-[#E5E0D5] pt-3.5 text-xs">
+                      <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
+                        CRM Sync Audit Log
                       </div>
-                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-[#4B5563]">
-                        {brief.tailoredDiscoveryQuestions.map((q, i) => (
-                          <li key={i}>{q}</li>
+                      <div className="mt-2 space-y-1.5">
+                        {brief.crmSyncHistory.map((h, i) => (
+                          <div key={i} className="flex items-center gap-2">
+                            {h.status === 'synced' ? (
+                              <CheckCircle2 className="h-3.5 w-3.5 text-[#2F6B4F]" />
+                            ) : (
+                              <ShieldAlert className="h-3.5 w-3.5 text-[#9A6700]" />
+                            )}
+                            <span className="font-mono text-[10.5px] uppercase text-[#171614]">{h.provider}</span>
+                            <span className="text-[#5A5852]">{h.message}</span>
+                          </div>
                         ))}
-                      </ul>
+                      </div>
                     </div>
                   )}
                 </div>
               </div>
-
-              {brief.crmSyncHistory.length > 0 && (
-                <div className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 text-xs">
-                  <div className="font-mono text-[10px] font-semibold uppercase text-[#6B7280]">
-                    CRM Sync Audit Log
-                  </div>
-                  <div className="mt-1.5 space-y-1">
-                    {brief.crmSyncHistory.map((h, i) => (
-                      <div key={i} className="flex items-center gap-2">
-                        {h.status === 'synced' ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#059669]" />
-                        ) : (
-                          <ShieldAlert className="h-3.5 w-3.5 text-[#D97706]" />
-                        )}
-                        <span className="font-mono text-[10.5px] uppercase">{h.provider}</span>
-                        <span className="text-[#374151]">{h.message}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </article>
           ))}
         </div>

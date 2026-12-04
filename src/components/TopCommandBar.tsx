@@ -73,16 +73,16 @@ export function TopCommandBar({
 
   return (
     <>
-      {/* Top Floating Executive Navigation Bar */}
-      <div className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
-        <header className="mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-2 rounded-2xl border border-[#E5E3DC] bg-white/95 px-3 shadow-nav backdrop-blur-md sm:px-4">
-          {/* Left: Mobile Toggle + Brand */}
-          <div className="flex min-w-0 shrink-0 items-center gap-2.5">
+      {/* Slim, Quiet Sticky Boardroom Header */}
+      <header className="sticky top-0 z-40 border-b border-[#E5E0D5] bg-[#FCFBF8]">
+        <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6">
+          {/* Left: Mobile Toggle + Serif Brand Wordmark */}
+          <div className="flex min-w-0 shrink-0 items-center gap-3">
             <button
               type="button"
               onClick={onOpenMobileNav}
               aria-label="Open navigation menu"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] text-[#111318] transition hover:bg-[#ECEAE3] xl:hidden"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E5E0D5] bg-[#F5F3EC] text-[#171614] transition hover:bg-[#EAE6DC] xl:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -90,41 +90,29 @@ export function TopCommandBar({
             <button
               type="button"
               onClick={() => onSelectView('accounts')}
-              className="group flex min-w-0 items-center gap-2.5 text-left"
+              className="group flex min-w-0 items-baseline gap-2.5 text-left"
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2563EB] text-white shadow-sm transition group-hover:bg-[#1D4ED8]">
-                <svg viewBox="0 0 18 18" className="h-4 w-4" fill="none">
-                  <path
-                    d="M2.5 4.5L5.8 13.5L9 6.5L12.2 13.5L15.5 4.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-              <div className="min-w-0 leading-tight">
-                <div className="flex items-center gap-1.5">
-                  <span className="truncate text-[14px] font-semibold tracking-[-0.02em] text-[#111318]">
-                    {displayWorkspace}
-                  </span>
-                  <span className="hidden rounded-full border border-[#E5E3DC] bg-[#F7F6F2] px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-[#6B7280] sm:inline">
-                    Studio
-                  </span>
-                </div>
-                {companyName && companyName !== displayWorkspace && (
-                  <div className="hidden max-w-[136px] truncate text-[10.5px] text-[#6B7280] sm:block">
-                    {companyName}
-                  </div>
-                )}
-              </div>
+              <span className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2 w-2 shrink-0 rounded-[2px] bg-[#B84A27] transition-colors group-hover:bg-[#9B3B1D]"
+                />
+                <span className="truncate font-serif text-[22px] font-normal leading-none tracking-[-0.01em] text-[#171614]">
+                  {displayWorkspace}
+                </span>
+              </span>
+              {companyName && companyName !== displayWorkspace && (
+                <span className="hidden max-w-[140px] truncate border-l border-[#E5E0D5] pl-2.5 font-mono text-[10.5px] text-[#85827A] sm:inline">
+                  {companyName}
+                </span>
+              )}
             </button>
           </div>
 
-          {/* Center: Clean Horizontal Executive Navigation Pills */}
+          {/* Center: Minimal Horizontal Hairline Tab Bar */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-0.5 rounded-xl border border-[#ECEAE3] bg-[#F7F6F2]/90 p-1 xl:flex"
+            className="hidden h-14 min-w-0 items-stretch gap-1 overflow-x-auto xl:flex"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeView === item.id;
@@ -140,19 +128,19 @@ export function TopCommandBar({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectView(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-medium transition whitespace-nowrap ${
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-[13px] transition ${
                     isActive
-                      ? 'bg-[#2563EB] text-white shadow-sm'
-                      : 'text-[#4B5563] hover:bg-white hover:text-[#111318]'
+                      ? 'border-[#B84A27] font-medium text-[#171614]'
+                      : 'border-transparent font-normal text-[#5A5852] hover:border-[#DDD8CC] hover:text-[#171614]'
                   }`}
                 >
                   <span>{item.shortLabel}</span>
                   {badge !== null && (
                     <span
-                      className={`rounded-full px-1.5 py-0.5 font-mono text-[9.5px] leading-none tabular-nums ${
+                      className={`rounded px-1.5 py-0.5 font-mono text-[10px] leading-none tabular-nums ${
                         isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-[#E5E3DC]/80 text-[#4B5563]'
+                          ? 'bg-[#FAF0EC] text-[#B84A27]'
+                          : 'bg-[#EAE6DC] text-[#5A5852]'
                       }`}
                     >
                       {badge}
@@ -163,16 +151,16 @@ export function TopCommandBar({
             })}
           </nav>
 
-          {/* Right: Search Cmd+K + Export + Active Model */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Right: Quiet Cmd+K Search + Export + Engine Status */}
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={onOpenPalette}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] px-2.5 py-1.5 text-[12px] text-[#4B5563] transition hover:border-[#D5D2C8] hover:bg-white hover:text-[#111318]"
+              className="inline-flex items-center gap-2 rounded-md border border-[#E5E0D5] bg-[#F5F3EC] px-2.5 py-1.5 text-[12px] text-[#5A5852] transition hover:border-[#CFC8B8] hover:bg-[#EAE6DC] hover:text-[#171614]"
             >
-              <Search className="h-3.5 w-3.5 text-[#6B7280]" />
+              <Search className="h-3.5 w-3.5 text-[#85827A]" />
               <span className="hidden md:inline">Search</span>
-              <kbd className="inline-flex items-center gap-0.5 rounded border border-[#E5E3DC] bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280]">
+              <kbd className="inline-flex items-center gap-0.5 rounded border border-[#DDD8CC] bg-[#FCFBF8] px-1.5 py-0.5 font-mono text-[10px] text-[#85827A]">
                 <Command className="h-2.5 w-2.5" />K
               </kbd>
             </button>
@@ -182,9 +170,9 @@ export function TopCommandBar({
                 type="button"
                 onClick={onQuickExportMarkdown}
                 title="Download Executive Markdown Brief"
-                className="hidden items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#111318] transition hover:border-[#D5D2C8] hover:bg-[#F7F6F2] sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#FCFBF8] px-2.5 py-1.5 text-[12px] font-medium text-[#171614] transition hover:border-[#CFC8B8] hover:bg-[#EAE6DC] sm:inline-flex"
               >
-                <Download className="h-3.5 w-3.5 text-[#2563EB]" />
+                <Download className="h-3.5 w-3.5 text-[#B84A27]" />
                 <span className="hidden 2xl:inline">Export Brief</span>
               </button>
             )}
@@ -193,18 +181,18 @@ export function TopCommandBar({
               type="button"
               onClick={onOpenModels}
               title={`Active Engine: ${providerLabel} (${activeModel})`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-white px-2.5 py-1.5 text-[11.5px] font-medium text-[#111318] transition hover:border-[#2563EB]/40 hover:bg-[#EFF6FF]/60"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#FCFBF8] px-2.5 py-1.5 font-mono text-[11px] text-[#5A5852] transition hover:border-[#CFC8B8] hover:text-[#171614]"
             >
               <span
-                className={`h-2 w-2 rounded-full ${
-                  activeProvider === 'none' ? 'bg-[#059669]' : 'bg-[#2563EB]'
+                className={`h-1.5 w-1.5 rounded-full ${
+                  activeProvider === 'none' ? 'bg-[#2F6B4F]' : 'bg-[#B84A27]'
                 }`}
               />
               <span className="hidden sm:inline">{providerLabel}</span>
             </button>
           </div>
-        </header>
-      </div>
+        </div>
+      </header>
 
       {/* Mobile / Tablet Slide-Over Drawer */}
       {mobileNavOpen && (
@@ -215,41 +203,35 @@ export function TopCommandBar({
           aria-label="Navigation menu"
         >
           <div
-            className="fixed inset-0 bg-[#111318]/35 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#171614]/35"
             onClick={onCloseMobileNav}
           />
-          <aside className="relative z-10 flex h-full w-[290px] max-w-[85vw] flex-col border-r border-[#E5E3DC] bg-white shadow-2xl">
-            <div className="flex h-14 items-center justify-between border-b border-[#ECEAE3] px-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2563EB] text-white">
-                  <svg viewBox="0 0 18 18" className="h-3.5 w-3.5" fill="none">
-                    <path
-                      d="M2.5 4.5L5.8 13.5L9 6.5L12.2 13.5L15.5 4.5"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
+          <aside className="relative z-10 flex h-full w-[292px] max-w-[85vw] flex-col border-r border-[#E5E0D5] bg-[#FCFBF8]">
+            <div className="flex h-14 items-center justify-between border-b border-[#E5E0D5] px-4">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="h-2 w-2 shrink-0 rounded-[2px] bg-[#B84A27]" />
                 <div className="min-w-0">
-                  <div className="truncate text-[13.5px] font-semibold text-[#111318]">
+                  <div className="truncate font-serif text-[20px] font-normal leading-none text-[#171614]">
                     {displayWorkspace}
                   </div>
-                  <div className="truncate text-[10.5px] text-[#6B7280]">{companyName}</div>
+                  {companyName && companyName !== displayWorkspace && (
+                    <div className="mt-0.5 truncate font-mono text-[10px] text-[#85827A]">
+                      {companyName}
+                    </div>
+                  )}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onCloseMobileNav}
                 aria-label="Close navigation menu"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6B7280] transition hover:bg-[#F7F6F2] hover:text-[#111318]"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[#85827A] transition hover:bg-[#EAE6DC] hover:text-[#171614]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+            <nav className="flex-1 divide-y divide-[#EDE9DF] overflow-y-auto px-3 py-2">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeView === item.id;
@@ -268,26 +250,26 @@ export function TopCommandBar({
                       onSelectView(item.id);
                       onCloseMobileNav();
                     }}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition ${
+                    className={`flex w-full items-center justify-between px-2.5 py-3 text-left text-[13.5px] transition ${
                       isActive
-                        ? 'bg-[#2563EB] text-white shadow-sm'
-                        : 'text-[#4B5563] hover:bg-[#F7F6F2] hover:text-[#111318]'
+                        ? 'bg-[#FAF0EC] font-medium text-[#B84A27]'
+                        : 'text-[#5A5852] hover:bg-[#F5F3EC] hover:text-[#171614]'
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
                       <Icon
                         className={`h-4 w-4 ${
-                          isActive ? 'text-white' : 'text-[#6B7280]'
+                          isActive ? 'text-[#B84A27]' : 'text-[#85827A]'
                         }`}
                       />
                       <span>{item.label}</span>
                     </span>
                     {badge !== null && (
                       <span
-                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] tabular-nums ${
+                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
                           isActive
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#ECEAE3] text-[#4B5563]'
+                            ? 'bg-[#B84A27]/15 text-[#B84A27]'
+                            : 'bg-[#EAE6DC] text-[#5A5852]'
                         }`}
                       >
                         {badge}
@@ -298,25 +280,25 @@ export function TopCommandBar({
               })}
             </nav>
 
-            <div className="border-t border-[#ECEAE3] p-3">
+            <div className="border-t border-[#E5E0D5] p-3">
               <button
                 type="button"
                 onClick={() => {
                   onOpenModels();
                   onCloseMobileNav();
                 }}
-                className="flex w-full items-center gap-2.5 rounded-xl border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2.5 text-left transition hover:bg-[#ECEAE3]"
+                className="flex w-full items-center gap-2.5 rounded-md border border-[#E5E0D5] bg-[#F5F3EC] px-3 py-2.5 text-left transition hover:bg-[#EAE6DC]"
               >
                 <span
                   className={`h-2 w-2 shrink-0 rounded-full ${
-                    activeProvider === 'none' ? 'bg-[#059669]' : 'bg-[#2563EB]'
+                    activeProvider === 'none' ? 'bg-[#2F6B4F]' : 'bg-[#B84A27]'
                   }`}
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[12px] font-medium text-[#111318]">
+                  <div className="truncate text-[12px] font-medium text-[#171614]">
                     {providerLabel}
                   </div>
-                  <div className="truncate font-mono text-[10px] text-[#6B7280]">
+                  <div className="truncate font-mono text-[10px] text-[#85827A]">
                     {activeModel}
                   </div>
                 </div>

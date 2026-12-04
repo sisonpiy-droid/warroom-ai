@@ -202,7 +202,7 @@ export function AppSidebar({
     return (
       <>
         {/* Brand Header */}
-        <div className="flex h-12 items-center justify-between border-b border-white/[0.06] px-3">
+        <div className="flex h-12 items-center justify-between border-b border-[#E5E0D5] px-3">
           <button
             type="button"
             onClick={() => {
@@ -211,29 +211,19 @@ export function AppSidebar({
             }}
             className="flex min-w-0 items-center gap-2.5 overflow-hidden text-left"
           >
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#5e6ad2] text-white">
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none">
-                <path
-                  d="M2.5 4.2L5.3 12L8 5.8L10.7 12L13.5 4.2"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+            <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#B84A27]" />
             {!isCompact && (
               <div className="min-w-0">
                 <div className="flex items-baseline gap-1.5 truncate">
-                  <span className="truncate text-[13px] font-semibold tracking-[-0.015em] text-[#f7f8f8]">
+                  <span className="truncate font-serif text-[18px] font-normal leading-none text-[#171614]">
                     {displayWorkspace}
                   </span>
-                  <span className="shrink-0 font-mono text-[10px] text-[#62666d] tabular-nums">
+                  <span className="shrink-0 font-mono text-[10px] text-[#85827A] tabular-nums">
                     v3
                   </span>
                 </div>
                 {companyName && companyName !== displayWorkspace && (
-                  <div className="truncate text-[10px] text-[#62666d]">{companyName}</div>
+                  <div className="truncate text-[10px] text-[#85827A]">{companyName}</div>
                 )}
               </div>
             )}
@@ -244,7 +234,7 @@ export function AppSidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close navigation drawer"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[#8a8f98] transition hover:bg-[#222428] hover:text-[#f7f8f8]"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[#85827A] transition hover:bg-[#EAE6DC] hover:text-[#171614]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -253,7 +243,7 @@ export function AppSidebar({
               type="button"
               onClick={onToggleCollapse}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#62666d] transition hover:bg-[#222428] hover:text-[#d0d6e0]"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#85827A] transition hover:bg-[#EAE6DC] hover:text-[#171614]"
             >
               {collapsed ? (
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -269,7 +259,7 @@ export function AppSidebar({
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
               {!isCompact && (
-                <div className="mb-1.5 px-2.5 text-[10px] font-medium uppercase tracking-[0.06em] text-[#62666d]">
+                <div className="mb-1.5 px-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-[#85827A]">
                   {group.title}
                 </div>
               )}
@@ -293,31 +283,25 @@ export function AppSidebar({
                         if (isMobileDrawer) onCloseMobile();
                       }}
                       title={isCompact ? item.label : undefined}
-                      className={`group relative flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] font-medium transition ${
+                      className={`group flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition ${
                         isActive
-                          ? 'bg-white/[0.07] text-[#f7f8f8]'
-                          : 'text-[#8a8f98] hover:bg-[#222428]/70 hover:text-[#d0d6e0]'
+                          ? 'bg-[#FAF0EC] font-medium text-[#B84A27]'
+                          : 'text-[#5A5852] hover:bg-[#EAE6DC]/70 hover:text-[#171614]'
                       }`}
                     >
-                      {isActive && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute bottom-1 left-0 top-1 w-[2.5px] rounded-r-full bg-[#7170ff]"
-                        />
-                      )}
                       <span className="flex items-center gap-2.5 truncate">
                         <Icon
                           className={`h-3.5 w-3.5 shrink-0 ${
                             isActive
-                              ? 'text-[#7170ff]'
-                              : 'text-[#62666d] group-hover:text-[#8a8f98]'
+                              ? 'text-[#B84A27]'
+                              : 'text-[#85827A] group-hover:text-[#5A5852]'
                           }`}
                         />
                         {!isCompact && <span className="truncate">{item.label}</span>}
                       </span>
 
                       {!isCompact && badge !== null && (
-                        <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-[#8a8f98] tabular-nums">
+                        <span className="rounded bg-[#EAE6DC] px-1.5 py-0.5 font-mono text-[10px] text-[#5A5852] tabular-nums">
                           {badge}
                         </span>
                       )}
@@ -330,7 +314,7 @@ export function AppSidebar({
         </nav>
 
         {/* Bottom Engine Status Trigger */}
-        <div className="border-t border-white/[0.06] p-2">
+        <div className="border-t border-[#E5E0D5] p-2">
           <button
             type="button"
             onClick={() => {
@@ -338,24 +322,24 @@ export function AppSidebar({
               if (isMobileDrawer) onCloseMobile();
             }}
             title={`Active Engine: ${providerLabel} (${activeModel})`}
-            className="flex w-full items-center gap-2 rounded-md border border-white/[0.06] bg-white/[0.02] px-2.5 py-1.5 text-left transition hover:bg-[#222428]"
+            className="flex w-full items-center gap-2 rounded-md border border-[#E5E0D5] bg-[#F5F3EC] px-2.5 py-1.5 text-left transition hover:bg-[#EAE6DC]"
           >
             <span
               className={`h-2 w-2 shrink-0 rounded-full ${
-                activeProvider === 'none' ? 'bg-[#10b981]' : 'bg-[#7170ff]'
+                activeProvider === 'none' ? 'bg-[#2F6B4F]' : 'bg-[#B84A27]'
               }`}
             />
             {!isCompact ? (
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[11px] font-medium text-[#d0d6e0]">
+                <div className="truncate text-[11px] font-medium text-[#171614]">
                   {providerLabel}
                 </div>
-                <div className="truncate font-mono text-[10px] text-[#62666d] tabular-nums">
+                <div className="truncate font-mono text-[10px] text-[#85827A] tabular-nums">
                   {activeModel}
                 </div>
               </div>
             ) : (
-              <Cpu className="h-3.5 w-3.5 text-[#8a8f98]" />
+              <Cpu className="h-3.5 w-3.5 text-[#85827A]" />
             )}
           </button>
         </div>
@@ -367,7 +351,7 @@ export function AppSidebar({
     <>
       {/* Desktop Sticky Sidebar */}
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-white/[0.07] bg-[#0f1011] transition-[width] duration-150 md:flex ${
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-[#E5E0D5] bg-[#FCFBF8] transition-[width] duration-150 md:flex ${
           collapsed ? 'w-[58px]' : 'w-[236px]'
         }`}
       >
@@ -383,10 +367,10 @@ export function AppSidebar({
           aria-label="Navigation menu"
         >
           <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#171614]/35"
             onClick={onCloseMobile}
           />
-          <aside className="relative z-10 flex h-full w-[264px] max-w-[82vw] flex-col border-r border-white/[0.08] bg-[#0f1011] shadow-2xl">
+          <aside className="relative z-10 flex h-full w-[264px] max-w-[82vw] flex-col border-r border-[#E5E0D5] bg-[#FCFBF8]">
             {renderSidebarBody(true)}
           </aside>
         </div>

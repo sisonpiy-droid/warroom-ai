@@ -135,52 +135,57 @@ export function PoliciesPromptsView({
       : promptOverrides[activePromptTab] ?? spec.defaultSystemPrompt;
 
   return (
-    <div className="space-y-5 pb-10">
-      <div className="exec-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-5">
-        <div>
-          <h2 className="font-serif text-[26px] leading-tight text-[#111318]">
-            Critic Policies &amp; System Prompts
-          </h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
-            Customize live Critic scoring weights, banned buzzword enforcement, and inspect exact agent system prompts sent to POST /api/run.
-          </p>
-        </div>
+    <div className="space-y-6 pb-10">
+      <header className="border-b border-[#E5E0D5] pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#85827A]">
+              Governance Rules · Rubric Weights &amp; Prompts
+            </div>
+            <h1 className="mt-2 font-serif text-[34px] font-normal leading-[1.12] tracking-[-0.01em] text-[#171614] sm:text-[38px]">
+              Critic Policies &amp; System Prompts
+            </h1>
+            <p className="mt-1.5 text-[14px] leading-[1.55] text-[#5A5852]">
+              Customize live Critic scoring weights, banned buzzword enforcement, and inspect exact agent system prompts sent to POST /api/run.
+            </p>
+          </div>
 
-        <div className="flex items-center gap-2.5">
-          {savedNotice && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#059669]/25 bg-[#ECFDF5] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#059669]">
-              <Check className="h-3.5 w-3.5" />
-              Policy active
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={handleResetPolicy}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] px-3.5 py-2 text-[12.5px] font-medium text-[#111318] transition hover:border-[#D5D2C8] hover:bg-[#ECEAE3]"
-          >
-            <RotateCcw className="h-3.5 w-3.5 text-[#4B5563]" />
-            Reset Defaults
-          </button>
+          <div className="flex items-center gap-2.5">
+            {savedNotice && (
+              <span className="inline-flex items-center gap-1 rounded border border-[#2F6B4F]/30 bg-[#EEF5F1] px-2.5 py-1 font-mono text-[11px] font-medium text-[#2F6B4F]">
+                <Check className="h-3.5 w-3.5" />
+                Policy active
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleResetPolicy}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-2 text-[12.5px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-[#5A5852]" />
+              Reset Defaults
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        {/* Left: Critic Rubric Weights & Buzzwords (6 cols) */}
-        <div className="space-y-4 xl:col-span-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        {/* Left: Critic Rubric Weights & Buzzwords (5 cols) */}
+        <div className="space-y-5 xl:col-span-5">
           {/* Weights Card */}
-          <div className="exec-card rounded-xl p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="font-serif text-[20px] leading-tight text-[#111318]">
-                Critic Rubric Dimension Weights
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+            <div className="mb-4 flex items-center justify-between border-b border-[#E5E0D5] pb-3">
+              <span className="font-serif text-[22px] font-normal leading-tight text-[#171614]">
+                Critic Rubric Weights
               </span>
               <span
-                className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+                className={`rounded border px-2 py-0.5 font-mono text-[10.5px] font-medium tabular-nums ${
                   weightSum === 100
-                    ? 'border-[#059669]/25 bg-[#ECFDF5] text-[#059669]'
-                    : 'border-[#EA580C]/25 bg-[#FFF7ED] text-[#EA580C]'
+                    ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+                    : 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
                 }`}
               >
-                Sum: {weightSum} {weightSum !== 100 ? '(auto-normalized to 100)' : '/ 100'}
+                Sum: {weightSum} {weightSum !== 100 ? '(auto-norm 100)' : '/ 100'}
               </span>
             </div>
 
@@ -191,11 +196,11 @@ export function PoliciesPromptsView({
                 return (
                   <div key={item.key} className="space-y-1">
                     <div className="flex items-center justify-between text-[12.5px]">
-                      <span className="font-semibold text-[#111318]">{item.label}</span>
-                      <span className="font-mono text-[11.5px] font-semibold text-[#2563EB] tabular-nums">
+                      <span className="font-semibold text-[#171614]">{item.label}</span>
+                      <span className="font-mono text-[11.5px] font-semibold text-[#B84A27] tabular-nums">
                         {rawVal} pts
                         {weightSum !== 100 && (
-                          <span className="ml-1 font-normal text-[#6B7280]">(eff. {effectiveVal})</span>
+                          <span className="ml-1 font-normal text-[#85827A]">(eff. {effectiveVal})</span>
                         )}
                       </span>
                     </div>
@@ -206,9 +211,9 @@ export function PoliciesPromptsView({
                       step={5}
                       value={rawVal}
                       onChange={(e) => handleWeightChange(item.key, Number(e.target.value))}
-                      className="w-full accent-[#2563EB]"
+                      className="w-full accent-[#B84A27]"
                     />
-                    <p className="text-[11.5px] text-[#6B7280]">{item.desc}</p>
+                    <p className="text-[11.5px] text-[#5A5852]">{item.desc}</p>
                   </div>
                 );
               })}
@@ -216,12 +221,12 @@ export function PoliciesPromptsView({
           </div>
 
           {/* Banned Buzzwords Policy */}
-          <div className="exec-card rounded-xl p-5">
-            <div className="mb-3.5 flex items-center justify-between">
-              <span className="font-serif text-[20px] leading-tight text-[#111318]">
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+            <div className="mb-3.5 flex items-center justify-between border-b border-[#E5E0D5] pb-3">
+              <span className="font-serif text-[22px] font-normal leading-tight text-[#171614]">
                 Banned Buzzword List
               </span>
-              <span className="font-mono text-[11px] font-medium text-[#6B7280] tabular-nums">
+              <span className="font-mono text-[11px] font-medium text-[#85827A] tabular-nums">
                 {resolved.activeBuzzwords.length} active rules
               </span>
             </div>
@@ -232,11 +237,11 @@ export function PoliciesPromptsView({
                 value={newBuzzword}
                 onChange={(e) => setNewBuzzword(e.target.value)}
                 placeholder="Add custom banned phrase (e.g. hypergrowth, rockstar)..."
-                className="flex-1 rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-[12.5px] text-[#111318] placeholder-[#9CA3AF] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                className="flex-1 rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
               <button
                 type="submit"
-                className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+                className="inline-flex items-center gap-1 rounded-md bg-[#B84A27] px-3.5 py-2 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add
@@ -245,20 +250,20 @@ export function PoliciesPromptsView({
 
             {(policy.customBannedBuzzwords || []).length > 0 && (
               <div className="mb-4">
-                <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB]">
+                <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#B84A27]">
                   Custom Rules
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {(policy.customBannedBuzzwords || []).map((w) => (
                     <span
                       key={w}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#2563EB]/30 bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#2563EB]"
+                      className="inline-flex items-center gap-1 rounded border border-[#B84A27]/35 bg-[#FAF0EC] px-2 py-0.5 font-mono text-[11px] font-medium text-[#B84A27]"
                     >
                       {w}
                       <button
                         type="button"
                         onClick={() => handleRemoveCustom(w)}
-                        className="text-[#2563EB]/70 hover:text-[#1D4ED8]"
+                        className="text-[#B84A27]/75 hover:text-[#9B3B1D]"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -268,7 +273,7 @@ export function PoliciesPromptsView({
               </div>
             )}
 
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
               Default Policy Corpus (click to toggle)
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -279,10 +284,10 @@ export function PoliciesPromptsView({
                     key={word}
                     type="button"
                     onClick={() => toggleDefaultBuzzword(word)}
-                    className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium transition ${
+                    className={`rounded border px-2 py-0.5 font-mono text-[11px] font-medium transition ${
                       disabled
-                        ? 'border-[#ECEAE3] bg-transparent text-[#9CA3AF] line-through'
-                        : 'border-[#E5E3DC] bg-[#F7F6F2] text-[#111318] hover:border-[#2563EB]/40 hover:bg-white'
+                        ? 'border-[#EDE9DF] bg-transparent text-[#85827A] line-through'
+                        : 'border-[#E5E0D5] bg-[#FFFFFF] text-[#171614] hover:border-[#B84A27]/40 hover:bg-[#FAF0EC]'
                     }`}
                   >
                     {word}
@@ -293,22 +298,22 @@ export function PoliciesPromptsView({
           </div>
         </div>
 
-        {/* Right: System Prompt Inspector & Override Editor (6 cols) */}
-        <div className="exec-card rounded-xl p-5 xl:col-span-6">
-          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-serif text-[20px] leading-tight text-[#111318]">
+        {/* Right: System Prompt Inspector & Override Editor (7 cols) */}
+        <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5 xl:col-span-7">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] pb-3">
+            <span className="font-serif text-[22px] font-normal leading-tight text-[#171614]">
               Agent System Prompt Inspector
             </span>
-            <div className="flex gap-1 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-0.5">
+            <div className="flex gap-1 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] p-0.5">
               {(['strategist', 'writer', 'critic'] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setActivePromptTab(tab)}
-                  className={`rounded-md px-3 py-1 text-[12px] font-medium capitalize transition ${
+                  className={`rounded px-3 py-1 text-[12px] font-medium capitalize transition ${
                     activePromptTab === tab
-                      ? 'bg-[#2563EB] text-white shadow-xs'
-                      : 'text-[#4B5563] hover:bg-white hover:text-[#111318]'
+                      ? 'bg-[#B84A27] text-[#FCFBF8]'
+                      : 'text-[#5A5852] hover:text-[#171614]'
                   }`}
                 >
                   {tab}
@@ -317,16 +322,16 @@ export function PoliciesPromptsView({
             </div>
           </div>
 
-          <div className="mb-3.5 rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-semibold text-[#111318]">{spec.name}</span>
-              <span className="rounded-full border border-[#E5E3DC] bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-[#4B5563]">
+          <div className="mb-4 rounded-md border border-[#E5E0D5] bg-[#FFFFFF] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13.5px] font-semibold text-[#171614]">{spec.name}</span>
+              <span className="rounded border border-[#E5E0D5] bg-[#F5F3EC] px-2 py-0.5 font-mono text-[10px] font-medium text-[#5A5852]">
                 {spec.nodeLabel}
               </span>
             </div>
-            <p className="mt-1 text-[12.5px] text-[#4B5563]">{spec.roleDescription}</p>
-            <div className="mt-2 font-mono text-[10.5px] text-[#6B7280]">
-              Output contract: <span className="font-medium text-[#111318]">{spec.outputContract}</span>
+            <p className="mt-1 text-[12.5px] leading-[1.5] text-[#5A5852]">{spec.roleDescription}</p>
+            <div className="mt-2 font-mono text-[10.5px] text-[#85827A]">
+              Output contract: <span className="font-medium text-[#171614]">{spec.outputContract}</span>
             </div>
           </div>
 
@@ -342,10 +347,10 @@ export function PoliciesPromptsView({
               });
               flashSaved();
             }}
-            className="code-surface w-full rounded-xl border border-[#1F2937] bg-[#111827] p-4 font-mono text-[11.5px] leading-relaxed text-[#E5E7EB] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25"
+            className="code-surface w-full rounded-md border border-[#2C2925] bg-[#1C1A17] p-4 font-mono text-[11.5px] leading-relaxed text-[#E9E4D8] focus:border-[#B84A27] focus:outline-none"
           />
 
-          <div className="mt-3 flex items-center justify-between text-[11.5px] text-[#6B7280]">
+          <div className="mt-3 flex items-center justify-between text-[12px] text-[#85827A]">
             <span>
               {activePromptTab === 'critic'
                 ? 'Critic gate logic is deterministically enforced via weights & buzzword rules on the left.'
@@ -360,7 +365,7 @@ export function PoliciesPromptsView({
                   onChangePromptOverrides(next);
                   flashSaved();
                 }}
-                className="font-medium text-[#2563EB] hover:underline"
+                className="font-medium text-[#B84A27] hover:underline"
               >
                 Restore default
               </button>

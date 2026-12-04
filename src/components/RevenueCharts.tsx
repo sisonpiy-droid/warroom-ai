@@ -45,32 +45,32 @@ export function RoiPaybackWaterfallChart({
       label: 'Target ACV',
       sub: 'Annual Investment',
       value: roi.dealSizeAcvUsd,
-      color: '#334155',
-      tint: '#F1F5F9',
+      color: '#5A5852',
+      tint: '#EAE6DC',
     },
     {
       id: 'yr1',
       label: 'Year-1 Savings',
       sub: 'Projected Annual Value',
       value: roi.annualSavingsUsd,
-      color: '#2563EB',
-      tint: '#EFF6FF',
+      color: '#B84A27',
+      tint: '#FAF0EC',
     },
     {
       id: 'npv3',
       label: '3-Year Net Value',
       sub: 'Compounded NPV',
       value: roi.threeYearNpvUsd,
-      color: '#059669',
-      tint: '#ECFDF5',
+      color: '#2F6B4F',
+      tint: '#EEF5F1',
     },
     {
       id: 'inaction',
       label: 'Qtr Delay Cost',
       sub: 'Cost of 90-Day Wait',
       value: roi.quarterlyCostOfInactionUsd,
-      color: '#EA580C',
-      tint: '#FFF7ED',
+      color: '#9A6700',
+      tint: '#FDF8E8',
     },
   ];
 
@@ -84,26 +84,26 @@ export function RoiPaybackWaterfallChart({
   return (
     <div
       ref={containerRef}
-      className="exec-card rounded-xl p-5"
+      className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF] p-5"
     >
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2 border-b border-[#EDE9DF] pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="font-serif text-[20px] leading-tight text-[#111318]">
+            <h3 className="font-serif text-[21px] font-normal leading-tight text-[#171614]">
               ROI &amp; Payback Waterfall
             </h3>
-            <span className="rounded-full border border-[#EA580C]/25 bg-[#FFF7ED] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#EA580C] tabular-nums">
+            <span className="rounded border border-[#B84A27]/30 bg-[#FAF0EC] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[#B84A27] tabular-nums">
               {roi.roiMultiple}x ROI
             </span>
           </div>
-          <p className="mt-0.5 text-[12px] text-[#6B7280]">
+          <p className="mt-0.5 text-[12px] text-[#85827A]">
             {subtitle ||
               `${roi.confidenceBand} business case · Payback in ${roi.paybackMonths} months`}
           </p>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="rounded-full border border-[#2563EB]/20 bg-[#EFF6FF] px-2.5 py-1 font-mono text-[11px] font-medium text-[#2563EB] tabular-nums">
+          <span className="rounded border border-[#E5E0D5] bg-[#FCFBF8] px-2.5 py-1 font-mono text-[11px] font-medium text-[#171614] tabular-nums">
             Payback: {roi.paybackMonths} mo
           </span>
         </div>
@@ -127,16 +127,16 @@ export function RoiPaybackWaterfallChart({
                   y1={y}
                   x2="444"
                   y2={y}
-                  stroke={frac === 0 ? '#D5D2C8' : '#ECEAE3'}
+                  stroke={frac === 0 ? '#DDD8CC' : '#EDE9DF'}
                   strokeDasharray={frac === 0 ? undefined : '3,3'}
                   strokeWidth="1"
                 />
                 <text
                   x="46"
                   y={y + 3.5}
-                  fill="#6B7280"
+                  fill="#85827A"
                   fontSize="9.5"
-                  fontFamily="var(--font-jetbrains-mono), monospace"
+                  fontFamily="var(--font-ibm-plex-mono), monospace"
                   textAnchor="end"
                 >
                   {formatCompactUsd(tickVal)}
@@ -168,7 +168,7 @@ export function RoiPaybackWaterfallChart({
                     y={chartTop - 6}
                     width={barWidth + 16}
                     height={chartHeight + 10}
-                    rx="8"
+                    rx="4"
                     fill={bar.tint}
                     opacity="0.75"
                   />
@@ -180,7 +180,7 @@ export function RoiPaybackWaterfallChart({
                   y={y}
                   width={barWidth}
                   height={h}
-                  rx="6"
+                  rx="3"
                   fill={bar.color}
                   fillOpacity={hoveredId && !isHovered ? 0.55 : 0.94}
                 />
@@ -189,10 +189,10 @@ export function RoiPaybackWaterfallChart({
                 <text
                   x={x + barWidth / 2}
                   y={y - 7}
-                  fill="#111318"
+                  fill="#171614"
                   fontSize="10.5"
                   fontWeight="600"
-                  fontFamily="var(--font-jetbrains-mono), monospace"
+                  fontFamily="var(--font-ibm-plex-mono), monospace"
                   textAnchor="middle"
                 >
                   {formatCompactUsd(bar.value)}
@@ -202,10 +202,10 @@ export function RoiPaybackWaterfallChart({
                 <text
                   x={x + barWidth / 2}
                   y={chartBottom + 16}
-                  fill="#111318"
+                  fill="#171614"
                   fontSize="10"
                   fontWeight="500"
-                  fontFamily="var(--font-inter), sans-serif"
+                  fontFamily="var(--font-source-sans), sans-serif"
                   textAnchor="middle"
                 >
                   {bar.label}
@@ -213,9 +213,9 @@ export function RoiPaybackWaterfallChart({
                 <text
                   x={x + barWidth / 2}
                   y={chartBottom + 29}
-                  fill="#6B7280"
+                  fill="#85827A"
                   fontSize="8.5"
-                  fontFamily="var(--font-inter), sans-serif"
+                  fontFamily="var(--font-source-sans), sans-serif"
                   textAnchor="middle"
                 >
                   {bar.sub}
@@ -227,12 +227,12 @@ export function RoiPaybackWaterfallChart({
       </div>
 
       {/* Interactive Footer Strip */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEAE3] pt-3 text-[11.5px]">
-        <span className="text-[#4B5563]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#EDE9DF] pt-3 text-[12px]">
+        <span className="text-[#5A5852]">
           {activeBar ? (
             <>
-              <strong className="text-[#111318]">{activeBar.label}:</strong>{' '}
-              <span className="font-mono font-semibold text-[#111318] tabular-nums">
+              <strong className="font-medium text-[#171614]">{activeBar.label}:</strong>{' '}
+              <span className="font-mono font-semibold text-[#171614] tabular-nums">
                 {formatUsd(activeBar.value)}
               </span>{' '}
               ({activeBar.sub})
@@ -240,13 +240,13 @@ export function RoiPaybackWaterfallChart({
           ) : (
             <>
               Monthly inaction burn:{' '}
-              <span className="font-mono font-semibold text-[#EA580C] tabular-nums">
+              <span className="font-mono font-semibold text-[#9A6700] tabular-nums">
                 {formatUsd(roi.monthlyCostOfInactionUsd)}/mo
               </span>
             </>
           )}
         </span>
-        <span className="font-mono text-[10.5px] text-[#6B7280] tabular-nums">
+        <span className="font-mono text-[11px] text-[#85827A] tabular-nums">
           Net 3Y: {formatUsd(roi.threeYearNpvUsd)}
         </span>
       </div>
@@ -328,34 +328,34 @@ export function CriticConvergenceAndGroundingCard({
   const verifiedOffset = circumference * (1 - groundingPct / 100);
 
   return (
-    <div ref={containerRef} className="exec-card rounded-xl p-5">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+    <div ref={containerRef} className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF] p-5">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2 border-b border-[#EDE9DF] pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="font-serif text-[20px] leading-tight text-[#111318]">
+            <h3 className="font-serif text-[21px] font-normal leading-tight text-[#171614]">
               Critic Convergence &amp; Grounding
             </h3>
             {scoreLift > 0 && (
-              <span className="rounded-full border border-[#059669]/25 bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#059669] tabular-nums">
+              <span className="rounded border border-[#2F6B4F]/30 bg-[#EEF5F1] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[#2F6B4F] tabular-nums">
                 +{scoreLift} pts lift
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-[12px] text-[#6B7280]">
+          <p className="mt-0.5 text-[12px] text-[#85827A]">
             Red-Team verification curve vs. ≥{threshold} policy threshold &amp; claim audit ring
           </p>
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-medium ${
+          className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[10.5px] font-medium ${
             converged
-              ? 'border-[#059669]/25 bg-[#ECFDF5] text-[#059669]'
-              : 'border-[#EA580C]/25 bg-[#FFF7ED] text-[#EA580C]'
+              ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+              : 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
           }`}
         >
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              converged ? 'bg-[#059669]' : 'bg-[#EA580C]'
+              converged ? 'bg-[#2F6B4F]' : 'bg-[#9A6700]'
             }`}
           />
           {converged ? 'Gate Passed' : 'Bounded Cap'}
@@ -373,8 +373,8 @@ export function CriticConvergenceAndGroundingCard({
           >
             <defs>
               <linearGradient id={`area-${gradId}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#2563EB" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#2563EB" stopOpacity="0.01" />
+                <stop offset="0%" stopColor="#B84A27" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#B84A27" stopOpacity="0.01" />
               </linearGradient>
             </defs>
 
@@ -388,15 +388,15 @@ export function CriticConvergenceAndGroundingCard({
                     y1={y}
                     x2={w - padR}
                     y2={y}
-                    stroke="#ECEAE3"
+                    stroke="#EDE9DF"
                     strokeWidth="1"
                   />
                   <text
                     x={padL - 8}
                     y={y + 3.5}
-                    fill="#6B7280"
+                    fill="#85827A"
                     fontSize="9"
-                    fontFamily="var(--font-jetbrains-mono), monospace"
+                    fontFamily="var(--font-ibm-plex-mono), monospace"
                     textAnchor="end"
                   >
                     {val}
@@ -411,7 +411,7 @@ export function CriticConvergenceAndGroundingCard({
               y1={thresholdY}
               x2={w - padR}
               y2={thresholdY}
-              stroke="#EA580C"
+              stroke="#9A6700"
               strokeWidth="1.25"
               strokeDasharray="4,3"
             />
@@ -420,18 +420,18 @@ export function CriticConvergenceAndGroundingCard({
               y={thresholdY - 16}
               width="54"
               height="13"
-              rx="3"
-              fill="#FFF7ED"
-              stroke="#EA580C"
+              rx="2"
+              fill="#FDF8E8"
+              stroke="#9A6700"
               strokeOpacity="0.35"
             />
             <text
               x={padL + 31}
               y={thresholdY - 7}
-              fill="#EA580C"
+              fill="#9A6700"
               fontSize="8"
               fontWeight="600"
-              fontFamily="var(--font-jetbrains-mono), monospace"
+              fontFamily="var(--font-ibm-plex-mono), monospace"
               textAnchor="middle"
             >
               Gate {threshold}
@@ -446,8 +446,8 @@ export function CriticConvergenceAndGroundingCard({
                 data-gsap-stroke
                 d={linePath}
                 fill="none"
-                stroke="#2563EB"
-                strokeWidth="2.5"
+                stroke="#B84A27"
+                strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -469,16 +469,16 @@ export function CriticConvergenceAndGroundingCard({
                     cy={c.y}
                     r={isHov ? 6.5 : 5}
                     fill="#FFFFFF"
-                    stroke={passed ? '#059669' : '#2563EB'}
-                    strokeWidth="2.5"
+                    stroke={passed ? '#2F6B4F' : '#B84A27'}
+                    strokeWidth="2.4"
                   />
                   <text
                     x={c.x}
                     y={c.y - 10}
-                    fill="#111318"
+                    fill="#171614"
                     fontSize="10"
                     fontWeight="600"
-                    fontFamily="var(--font-jetbrains-mono), monospace"
+                    fontFamily="var(--font-ibm-plex-mono), monospace"
                     textAnchor="middle"
                   >
                     {c.score}
@@ -486,9 +486,9 @@ export function CriticConvergenceAndGroundingCard({
                   <text
                     x={c.x}
                     y={h - 8}
-                    fill="#6B7280"
+                    fill="#85827A"
                     fontSize="9.5"
-                    fontFamily="var(--font-jetbrains-mono), monospace"
+                    fontFamily="var(--font-ibm-plex-mono), monospace"
                     textAnchor="middle"
                   >
                     {c.label}
@@ -500,7 +500,7 @@ export function CriticConvergenceAndGroundingCard({
         </div>
 
         {/* Right: Animated Claim Grounding Donut Ring (5 cols) */}
-        <div className="flex flex-col items-center justify-center rounded-xl border border-[#ECEAE3] bg-[#F7F6F2]/75 px-3 py-4 sm:col-span-5">
+        <div className="flex flex-col items-center justify-center rounded-md border border-[#E5E0D5] bg-[#FCFBF8] px-3 py-4 sm:col-span-5">
           <div className="relative flex items-center justify-center">
             <svg width="108" height="108" viewBox="0 0 108 108" className="-rotate-90">
               <circle
@@ -508,7 +508,7 @@ export function CriticConvergenceAndGroundingCard({
                 cy="54"
                 r={donutR}
                 fill="none"
-                stroke="#E5E3DC"
+                stroke="#E5E0D5"
                 strokeWidth="9"
               />
               <circle
@@ -519,7 +519,7 @@ export function CriticConvergenceAndGroundingCard({
                 cy="54"
                 r={donutR}
                 fill="none"
-                stroke={groundingPct === 100 ? '#059669' : '#2563EB'}
+                stroke={groundingPct === 100 ? '#2F6B4F' : '#B84A27'}
                 strokeWidth="9"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
@@ -527,10 +527,10 @@ export function CriticConvergenceAndGroundingCard({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="font-mono text-[20px] font-semibold leading-none text-[#111318] tabular-nums">
+              <span className="font-mono text-[20px] font-semibold leading-none text-[#171614] tabular-nums">
                 {groundingPct}%
               </span>
-              <span className="mt-1 font-mono text-[9px] uppercase tracking-wider text-[#6B7280]">
+              <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#85827A]">
                 Verified
               </span>
             </div>
@@ -538,20 +538,20 @@ export function CriticConvergenceAndGroundingCard({
 
           <div className="mt-3 w-full space-y-1.5 text-[11px]">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[#4B5563]">
-                <span className="h-2 w-2 rounded-full bg-[#059669]" />
+              <span className="inline-flex items-center gap-1.5 text-[#5A5852]">
+                <span className="h-2 w-2 rounded-full bg-[#2F6B4F]" />
                 Final Verified
               </span>
-              <span className="font-mono font-semibold text-[#111318] tabular-nums">
+              <span className="font-mono font-semibold text-[#171614] tabular-nums">
                 {verifiedClaims}/{totalClaims}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[#4B5563]">
-                <span className="h-2 w-2 rounded-full bg-[#EA580C]" />
+              <span className="inline-flex items-center gap-1.5 text-[#5A5852]">
+                <span className="h-2 w-2 rounded-full bg-[#9A6700]" />
                 V1 Quarantined
               </span>
-              <span className="font-mono font-semibold text-[#EA580C] tabular-nums">
+              <span className="font-mono font-semibold text-[#9A6700] tabular-nums">
                 {quarantinedV1} healed
               </span>
             </div>
@@ -576,22 +576,22 @@ const ROLE_STYLES: Record<
   { color: string; fillSoft: string; short: string; badgeClass: string }
 > = {
   Champion: {
-    color: '#059669',
-    fillSoft: '#ECFDF5',
+    color: '#2F6B4F',
+    fillSoft: '#EEF5F1',
     short: 'CH',
-    badgeClass: 'border-[#059669]/25 bg-[#ECFDF5] text-[#059669]',
+    badgeClass: 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]',
   },
   'Economic Buyer': {
-    color: '#2563EB',
-    fillSoft: '#EFF6FF',
+    color: '#B84A27',
+    fillSoft: '#FAF0EC',
     short: 'EB',
-    badgeClass: 'border-[#2563EB]/25 bg-[#EFF6FF] text-[#2563EB]',
+    badgeClass: 'border-[#B84A27]/30 bg-[#FAF0EC] text-[#B84A27]',
   },
   'Technical Blocker': {
-    color: '#EA580C',
-    fillSoft: '#FFF7ED',
+    color: '#9A6700',
+    fillSoft: '#FDF8E8',
     short: 'TB',
-    badgeClass: 'border-[#EA580C]/25 bg-[#FFF7ED] text-[#EA580C]',
+    badgeClass: 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]',
   },
 };
 
@@ -612,17 +612,17 @@ export function BuyingCommitteeQuadrantChart({
     personas.find((p) => p.role === selectedRole) ?? personas[0] ?? null;
 
   return (
-    <div ref={containerRef} className="exec-card rounded-xl p-5">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+    <div ref={containerRef} className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF] p-5">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2 border-b border-[#EDE9DF] pb-3">
         <div>
-          <h3 className="font-serif text-[20px] leading-tight text-[#111318]">
+          <h3 className="font-serif text-[21px] font-normal leading-tight text-[#171614]">
             Buying Committee Power × Interest
           </h3>
-          <p className="mt-0.5 text-[12px] text-[#6B7280]">
+          <p className="mt-0.5 text-[12px] text-[#85827A]">
             Hover or click any stakeholder bubble to inspect win theme &amp; objection risk
           </p>
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
+        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#85827A]">
           2×2 Stakeholder Map
         </span>
       </div>
@@ -634,26 +634,26 @@ export function BuyingCommitteeQuadrantChart({
         aria-label="Buying Committee 2x2 Power vs Interest Quadrant Plot"
       >
         {/* Quadrants */}
-        <rect x="44" y="14" width="182" height="98" fill="#FFFBEB" stroke="#E5E3DC" />
-        <rect x="226" y="14" width="182" height="98" fill="#EFF6FF" stroke="#E5E3DC" />
-        <rect x="44" y="112" width="182" height="98" fill="#F7F6F2" stroke="#E5E3DC" />
-        <rect x="226" y="112" width="182" height="98" fill="#ECFDF5" stroke="#E5E3DC" />
+        <rect x="44" y="14" width="182" height="98" fill="#FDF8E8" stroke="#E5E0D5" />
+        <rect x="226" y="14" width="182" height="98" fill="#FAF0EC" stroke="#E5E0D5" />
+        <rect x="44" y="112" width="182" height="98" fill="#F5F3EC" stroke="#E5E0D5" />
+        <rect x="226" y="112" width="182" height="98" fill="#EEF5F1" stroke="#E5E0D5" />
 
         {/* Crosshairs */}
-        <line x1="226" y1="14" x2="226" y2="210" stroke="#CBD5E1" strokeDasharray="4,3" />
-        <line x1="44" y1="112" x2="408" y2="112" stroke="#CBD5E1" strokeDasharray="4,3" />
+        <line x1="226" y1="14" x2="226" y2="210" stroke="#DDD8CC" strokeDasharray="4,3" />
+        <line x1="44" y1="112" x2="408" y2="112" stroke="#DDD8CC" strokeDasharray="4,3" />
 
         {/* Quadrant Labels */}
-        <text x="54" y="30" fill="#92400E" fontSize="8.5" fontWeight="600" fontFamily="var(--font-jetbrains-mono), monospace">
+        <text x="54" y="30" fill="#9A6700" fontSize="8.5" fontWeight="600" fontFamily="var(--font-ibm-plex-mono), monospace">
           KEEP SATISFIED
         </text>
-        <text x="236" y="30" fill="#1D4ED8" fontSize="8.5" fontWeight="600" fontFamily="var(--font-jetbrains-mono), monospace">
+        <text x="236" y="30" fill="#B84A27" fontSize="8.5" fontWeight="600" fontFamily="var(--font-ibm-plex-mono), monospace">
           MANAGE CLOSELY
         </text>
-        <text x="54" y="128" fill="#6B7280" fontSize="8.5" fontWeight="600" fontFamily="var(--font-jetbrains-mono), monospace">
+        <text x="54" y="128" fill="#85827A" fontSize="8.5" fontWeight="600" fontFamily="var(--font-ibm-plex-mono), monospace">
           MONITOR
         </text>
-        <text x="236" y="128" fill="#047857" fontSize="8.5" fontWeight="600" fontFamily="var(--font-jetbrains-mono), monospace">
+        <text x="236" y="128" fill="#2F6B4F" fontSize="8.5" fontWeight="600" fontFamily="var(--font-ibm-plex-mono), monospace">
           KEEP INFORMED
         </text>
 
@@ -661,9 +661,9 @@ export function BuyingCommitteeQuadrantChart({
         <text
           x="16"
           y="112"
-          fill="#6B7280"
+          fill="#85827A"
           fontSize="8.5"
-          fontFamily="var(--font-jetbrains-mono), monospace"
+          fontFamily="var(--font-ibm-plex-mono), monospace"
           textAnchor="middle"
           transform="rotate(-90 16 112)"
         >
@@ -672,9 +672,9 @@ export function BuyingCommitteeQuadrantChart({
         <text
           x="226"
           y="232"
-          fill="#6B7280"
+          fill="#85827A"
           fontSize="8.5"
-          fontFamily="var(--font-jetbrains-mono), monospace"
+          fontFamily="var(--font-ibm-plex-mono), monospace"
           textAnchor="middle"
         >
           INTEREST / ENGAGEMENT →
@@ -719,7 +719,7 @@ export function BuyingCommitteeQuadrantChart({
                 fill={style.color}
                 fontSize="10"
                 fontWeight="700"
-                fontFamily="var(--font-jetbrains-mono), monospace"
+                fontFamily="var(--font-ibm-plex-mono), monospace"
                 textAnchor="middle"
               >
                 {style.short}
@@ -730,7 +730,7 @@ export function BuyingCommitteeQuadrantChart({
       </svg>
 
       {/* Legend Selector Pills */}
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-2.5 flex flex-wrap gap-2">
         {personas.map((p) => {
           const style = ROLE_STYLES[p.role] || ROLE_STYLES['Economic Buyer'];
           const isSelected = activePersona?.role === p.role;
@@ -740,10 +740,10 @@ export function BuyingCommitteeQuadrantChart({
               type="button"
               onMouseEnter={() => setSelectedRole(p.role)}
               onClick={() => setSelectedRole(p.role)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] font-medium transition ${
                 isSelected
                   ? style.badgeClass
-                  : 'border-[#E5E3DC] bg-[#F7F6F2] text-[#4B5563] hover:border-[#D5D2C8]'
+                  : 'border-[#E5E0D5] bg-[#FCFBF8] text-[#5A5852] hover:border-[#CFC8B8]'
               }`}
             >
               <span
@@ -761,21 +761,21 @@ export function BuyingCommitteeQuadrantChart({
 
       {/* Interactive Tooltip Inspector Card */}
       {activePersona && (
-        <div className="mt-3 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] p-3 text-[12px]">
+        <div className="mt-3 rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-3.5 text-[12.5px]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-[#111318]">
+            <span className="font-semibold text-[#171614]">
               {activePersona.title}
             </span>
-            <span className="font-mono text-[10.5px] text-[#4B5563] tabular-nums">
-              Stance: <strong className="text-[#111318]">{activePersona.stance}</strong> · Power{' '}
+            <span className="font-mono text-[10.5px] text-[#5A5852] tabular-nums">
+              Stance: <strong className="font-medium text-[#171614]">{activePersona.stance}</strong> · Power{' '}
               {activePersona.powerScore} · Interest {activePersona.interestScore}
             </span>
           </div>
-          <p className="mt-1.5 text-[#4B5563]">
-            <span className="font-medium text-[#111318]">Win Theme:</span> {activePersona.winTheme}
+          <p className="mt-1.5 text-[#5A5852]">
+            <span className="font-medium text-[#171614]">Win Theme:</span> {activePersona.winTheme}
           </p>
-          <p className="mt-1 text-[11.5px] text-[#6B7280]">
-            <span className="font-medium text-[#EA580C]">Likely Objection:</span> “
+          <p className="mt-1 text-[12px] text-[#85827A]">
+            <span className="font-medium text-[#9A6700]">Likely Objection:</span> “
             {activePersona.likelyObjection}”
           </p>
         </div>

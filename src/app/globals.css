@@ -4,64 +4,82 @@
 
 :root {
   --font-instrument-serif: 'Instrument Serif', Georgia, Cambria, serif;
+  --font-source-sans: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  --font-ibm-plex-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
-    background-color: #F7F6F2;
-    color: #111318;
+    background-color: #F5F3EC;
+    color: #171614;
     color-scheme: light;
-    font-feature-settings: 'cv01', 'ss03';
   }
 
   body {
-    background-color: #F7F6F2;
-    color: #111318;
-    font-feature-settings: 'cv01', 'ss03';
+    background-color: #F5F3EC;
+    color: #171614;
+    font-family: var(--font-source-sans);
+    line-height: 1.55;
   }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-serif {
+  font-family: var(--font-instrument-serif);
+  font-weight: 400;
+  line-height: 1.12;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+/* Warm Ivory Boardroom Sheet — crisp 1px rule, zero drop shadows */
 .exec-card {
+  background-color: #FCFBF8;
+  border: 1px solid #E5E0D5;
+}
+
+.exec-sheet {
   background-color: #FFFFFF;
-  border: 1px solid #E5E3DC;
-  box-shadow: 0 1px 2px rgba(17, 19, 24, 0.04), 0 8px 24px -12px rgba(17, 19, 24, 0.06);
+  border: 1px solid #E5E0D5;
 }
 
 .exec-card-hover {
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .exec-card-hover:hover {
-  border-color: #D5D2C8;
-  box-shadow: 0 2px 6px rgba(17, 19, 24, 0.06), 0 14px 32px -12px rgba(17, 19, 24, 0.09);
+  border-color: #CFC8B8;
 }
 
-/* Warm-ivory light scrollbars */
+/* Warm Parchment scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F7F6F2;
+  background: #F5F3EC;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D5D2C8;
-  border-radius: 4px;
+  background: #D6CFC1;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B8B4A8;
+  background: #B9B1A0;
 }
 
-/* Dark contrast scrollbars for code/JSON inspector blocks */
+/* Warm espresso contrast scrollbars for code/JSON inspector blocks */
 .code-surface::-webkit-scrollbar-track {
-  background: #111827;
+  background: #1C1A17;
 }
 .code-surface::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(245, 243, 236, 0.2);
 }
 
 @keyframes fadeSlideIn {
@@ -76,5 +94,5 @@
 }
 
 .animate-step {
-  animation: fadeSlideIn 0.2s ease-out forwards;
+  animation: fadeSlideIn 0.18s ease-out forwards;
 }

@@ -91,14 +91,14 @@ function downloadFile(filename: string, content: string, mime: string) {
 
 const WARROOM_PLATFORM_THEME: PlatformTheme = {
   mode: 'light',
-  accentBg: 'bg-[#2563EB]',
-  accentText: 'text-white',
-  accentBorder: 'border-[#2563EB]',
-  panelBg: 'bg-[#FFFFFF]/95',
-  cardBg: 'bg-[#FAF9F6]',
-  borderColor: 'border-[#E5E3DC]',
-  primaryText: 'text-[#111318]',
-  mutedText: 'text-[#6B7280]',
+  accentBg: 'bg-[#B84A27]',
+  accentText: 'text-[#FCFBF8]',
+  accentBorder: 'border-[#B84A27]',
+  panelBg: 'bg-[#FCFBF8]',
+  cardBg: 'bg-[#F5F3EC]',
+  borderColor: 'border-[#E5E0D5]',
+  primaryText: 'text-[#171614]',
+  mutedText: 'text-[#85827A]',
 };
 
 // Strict Empty-Workspace Data Policy (Section 3): ZERO pre-populated fake target companies.
@@ -563,7 +563,7 @@ export default function WarRoomV3App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F6F2] text-[#111318]">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F5F3EC] text-[#171614]">
       <TopCommandBar
         activeView={activeView}
         onSelectView={setActiveView}
@@ -582,7 +582,7 @@ export default function WarRoomV3App() {
         onOpenModels={handleOpenModelSettings}
       />
 
-      <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 pt-6 pb-24 sm:px-6 lg:pt-8 lg:pb-24">
+      <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 pt-7 pb-24 sm:px-6 lg:pt-9 lg:pb-24">
         {activeView === 'guide' && (
           <HowToUseView
             sellerProfile={sellerProfile}
@@ -627,7 +627,10 @@ export default function WarRoomV3App() {
         )}
 
         {activeView === 'business_case' && (
-          <BusinessCaseLabView key={`bc-${activeOrgId}`} />
+          <BusinessCaseLabView
+            key={`bc-${activeOrgId}`}
+            onNavigateToAccounts={() => setActiveView('accounts')}
+          />
         )}
 
         {activeView === 'winloss' && (

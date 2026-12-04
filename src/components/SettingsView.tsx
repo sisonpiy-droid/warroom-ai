@@ -206,48 +206,55 @@ export function SettingsView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6 pb-10">
       {/* Header + Sub-nav */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E5E3DC] bg-white p-4">
-        <div>
-          <h2 className="text-[15px] font-semibold text-[#111318]">Workspace Settings</h2>
-          <p className="mt-0.5 text-[12px] text-[#4B5563]">
-            Customize WarRoom for your own business in 10 seconds, export/import config JSON, or connect BYOK AI models.
-          </p>
-        </div>
+      <header className="border-b border-[#E5E0D5] pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#85827A]">
+              Workspace Configuration · Seller Profile &amp; Models
+            </div>
+            <h1 className="mt-2 font-serif text-[34px] font-normal leading-[1.12] tracking-[-0.01em] text-[#171614] sm:text-[38px]">
+              Workspace Settings
+            </h1>
+            <p className="mt-1.5 text-[14px] leading-[1.55] text-[#5A5852]">
+              Customize WarRoom for your own business, export or import workspace JSON, or connect BYOK AI models.
+            </p>
+          </div>
 
-        <div className="flex gap-1 rounded-md border border-[#E5E3DC] bg-[#F7F6F2] p-0.5">
-          <button
-            type="button"
-            onClick={() => setSection('seller')}
-            className={`inline-flex items-center gap-1.5 rounded px-3 py-1 text-[12px] font-medium transition ${
-              section === 'seller'
-                ? 'bg-[#EFECE4] text-[#111318]'
-                : 'text-[#4B5563] hover:text-[#374151]'
-            }`}
-          >
-            <Building2 className="h-3.5 w-3.5 text-[#2563EB]" />
-            Your Business / Seller Profile
-          </button>
-          <button
-            type="button"
-            onClick={() => setSection('models')}
-            className={`inline-flex items-center gap-1.5 rounded px-3 py-1 text-[12px] font-medium transition ${
-              section === 'models'
-                ? 'bg-[#EFECE4] text-[#111318]'
-                : 'text-[#4B5563] hover:text-[#374151]'
-            }`}
-          >
-            <Cpu className="h-3.5 w-3.5 text-[#2563EB]" />
-            AI Models (BYOK)
-          </button>
+          <div className="flex gap-1 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] p-0.5">
+            <button
+              type="button"
+              onClick={() => setSection('seller')}
+              className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-[12.5px] font-medium transition ${
+                section === 'seller'
+                  ? 'bg-[#FCFBF8] text-[#171614]'
+                  : 'text-[#5A5852] hover:text-[#171614]'
+              }`}
+            >
+              <Building2 className="h-3.5 w-3.5 text-[#B84A27]" />
+              Your Business / Seller Profile
+            </button>
+            <button
+              type="button"
+              onClick={() => setSection('models')}
+              className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-[12.5px] font-medium transition ${
+                section === 'models'
+                  ? 'bg-[#FCFBF8] text-[#171614]'
+                  : 'text-[#5A5852] hover:text-[#171614]'
+              }`}
+            >
+              <Cpu className="h-3.5 w-3.5 text-[#B84A27]" />
+              AI Models (BYOK)
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
       {/* MODELS SECTION */}
       {section === 'models' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {PROVIDER_CARDS.map((card) => {
               const selected = draftLlm.provider === card.id;
               return (
@@ -255,20 +262,20 @@ export function SettingsView({
                   key={card.id}
                   type="button"
                   onClick={() => handleSelectProvider(card.id)}
-                  className={`rounded-lg border p-4 text-left transition ${
+                  className={`rounded-md border p-5 text-left transition ${
                     selected
-                      ? 'border-[#7170ff] bg-[#FAF9F6]'
-                      : 'border-[#E5E3DC] bg-white hover:bg-[#FAF9F6]/70'
+                      ? 'border-[#B84A27] bg-[#FAF0EC]/60'
+                      : 'border-[#E5E0D5] bg-[#FCFBF8] hover:border-[#CFC8B8]'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-[13px] font-medium text-[#111318]">
-                      <Cpu className={`h-3.5 w-3.5 ${selected ? 'text-[#2563EB]' : 'text-[#6B7280]'}`} />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex items-center gap-2 text-[14px] font-semibold text-[#171614]">
+                      <Cpu className={`h-3.5 w-3.5 ${selected ? 'text-[#B84A27]' : 'text-[#85827A]'}`} />
                       {card.title}
                     </span>
-                    <span className="font-mono text-[10px] text-[#4B5563]">{card.model}</span>
+                    <span className="font-mono text-[10.5px] text-[#5A5852]">{card.model}</span>
                   </div>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-[#4B5563]">
+                  <p className="mt-2 text-[12.5px] leading-[1.55] text-[#5A5852]">
                     {card.description}
                   </p>
                 </button>
@@ -276,10 +283,10 @@ export function SettingsView({
             })}
           </div>
 
-          <div className="rounded-lg border border-[#E5E3DC] bg-white p-4 space-y-4">
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="space-y-4 rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
+                <label className="mb-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
                   Model Identifier
                 </label>
                 <input
@@ -287,13 +294,13 @@ export function SettingsView({
                   value={draftLlm.model || DEFAULT_MODELS[draftLlm.provider]}
                   disabled={draftLlm.provider === 'none'}
                   onChange={(e) => setDraftLlm({ ...draftLlm, model: e.target.value })}
-                  className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 font-mono text-[12px] text-[#111318] focus:border-[#7170ff] focus:outline-none disabled:opacity-60"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none disabled:bg-[#F5F3EC] disabled:opacity-65"
                 />
               </div>
 
               {draftLlm.provider !== 'none' && (
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
+                  <label className="mb-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
                     API Key (Session Memory Only — Never Persisted to Disk)
                   </label>
                   <div className="relative">
@@ -308,12 +315,12 @@ export function SettingsView({
                             ? 'sk-ant-...'
                             : 'sk-...'
                       }
-                      className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] py-2 pl-3 pr-9 font-mono text-[12px] text-[#111318] placeholder-[#62666d] focus:border-[#7170ff] focus:outline-none"
+                      className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] py-2 pl-3 pr-9 font-mono text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowKey((v) => !v)}
-                      className="absolute right-2.5 top-2.5 text-[#6B7280] hover:text-[#374151]"
+                      className="absolute right-2.5 top-2.5 text-[#85827A] hover:text-[#171614]"
                     >
                       {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     </button>
@@ -324,7 +331,7 @@ export function SettingsView({
 
             {draftLlm.provider === 'openai' && (
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
+                <label className="mb-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
                   Custom OpenAI-Compatible Base URL (optional)
                 </label>
                 <input
@@ -332,30 +339,30 @@ export function SettingsView({
                   value={draftLlm.baseUrl || ''}
                   onChange={(e) => setDraftLlm({ ...draftLlm, baseUrl: e.target.value })}
                   placeholder="https://openrouter.ai/api/v1"
-                  className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 font-mono text-[12px] text-[#111318] placeholder-[#62666d] focus:border-[#7170ff] focus:outline-none"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                 />
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E0D5] pt-4">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={testing}
                   onClick={handleTestConnectivity}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E3DC] bg-[#F3F1EA] px-3.5 py-2 text-[12px] font-medium text-[#111318] hover:bg-[#EFECE4] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-2 text-[12.5px] font-medium text-[#171614] hover:bg-[#E1DCCF] disabled:opacity-50"
                 >
                   {testing ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Wifi className="h-3.5 w-3.5 text-[#2563EB]" />
+                    <Wifi className="h-3.5 w-3.5 text-[#B84A27]" />
                   )}
                   Test Connection
                 </button>
                 <button
                   type="button"
                   onClick={handleSaveModels}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#2563EB] px-4 py-2 text-[12px] font-medium text-white hover:bg-[#1D4ED8]"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-4 py-2 text-[12.5px] font-medium text-[#FCFBF8] hover:bg-[#9B3B1D]"
                 >
                   {savedFlag === 'models' ? (
                     <Check className="h-3.5 w-3.5" />
@@ -366,23 +373,29 @@ export function SettingsView({
                 </button>
               </div>
 
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-[#6B7280]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#10b981]" />
+              <span className="inline-flex items-center gap-1.5 text-[12px] text-[#5A5852]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#2F6B4F]" />
                 Keys live in sessionStorage &amp; per-request headers only
               </span>
             </div>
 
             {testResult && (
-              <div className="flex items-center justify-between gap-3 rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3.5 py-2.5 text-[12px]">
-                <div className="flex items-center gap-2 text-[#374151]">
+              <div
+                className={`flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 text-[12.5px] ${
+                  testResult.ok
+                    ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+                    : 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
+                }`}
+              >
+                <div className="flex items-center gap-2">
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      testResult.ok ? 'bg-[#10b981]' : 'bg-[#ef4444]'
+                      testResult.ok ? 'bg-[#2F6B4F]' : 'bg-[#A62B2B]'
                     }`}
                   />
                   <span>{testResult.message}</span>
                 </div>
-                <span className="font-mono text-[11px] text-[#6B7280] tabular-nums">
+                <span className="font-mono text-[11px] tabular-nums">
                   HTTP {testResult.httpStatus} · {testResult.latencyMs}ms
                 </span>
               </div>
@@ -393,17 +406,17 @@ export function SettingsView({
 
       {/* SELLER PROFILE SECTION */}
       {section === 'seller' && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {SELLER_TEMPLATES.length > 0 && (
-          <div className="rounded-lg border border-[#E5E3DC] bg-white p-4">
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
-                <span className="text-[13px] font-semibold text-[#111318]">
+                <Sparkles className="h-3.5 w-3.5 text-[#B84A27]" />
+                <span className="text-[13.5px] font-semibold text-[#171614]">
                   Workspace Templates
                 </span>
               </div>
-              <span className="font-mono text-[11px] text-[#6B7280]">
+              <span className="font-mono text-[11px] text-[#85827A]">
                 Optional — edit any field below
               </span>
             </div>
@@ -418,20 +431,20 @@ export function SettingsView({
                     key={tpl.id}
                     type="button"
                     onClick={() => handleApplyTemplate(tpl.id)}
-                    className={`rounded-lg border p-3.5 text-left transition ${
+                    className={`rounded-md border p-3.5 text-left transition ${
                       isSelected
-                        ? 'border-[#7170ff] bg-[#FAF9F6]'
-                        : 'border-[#E5E3DC] bg-[#F7F6F2] hover:border-white/[0.14]'
+                        ? 'border-[#B84A27] bg-[#FAF0EC]/65'
+                        : 'border-[#E5E0D5] bg-[#FFFFFF] hover:border-[#CFC8B8]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[13px] font-semibold text-[#111318]">{tpl.label}</span>
-                      <span className="rounded border border-[#E5E3DC] bg-[#F3F1EA] px-1.5 py-0.5 font-mono text-[10px] text-[#4B5563]">
+                      <span className="text-[13px] font-semibold text-[#171614]">{tpl.label}</span>
+                      <span className="rounded border border-[#E5E0D5] bg-[#F5F3EC] px-1.5 py-0.5 font-mono text-[10px] text-[#5A5852]">
                         {tpl.profile.outreachTone}
                       </span>
                     </div>
-                    <div className="mt-1 font-mono text-[10px] text-[#2563EB]">{tpl.industry}</div>
-                    <p className="mt-1.5 text-[12px] leading-relaxed text-[#4B5563]">
+                    <div className="mt-1 font-mono text-[10px] text-[#B84A27]">{tpl.industry}</div>
+                    <p className="mt-1.5 text-[12px] leading-[1.5] text-[#5A5852]">
                       {tpl.tagline}
                     </p>
                   </button>
@@ -444,12 +457,12 @@ export function SettingsView({
           {/* Seller Identity & Pitch Form */}
           <form
             onSubmit={handleSaveSeller}
-            className="space-y-4 rounded-lg border border-[#E5E3DC] bg-white p-4"
+            className="space-y-5 rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5"
           >
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
-                  Workspace Display Name (Sidebar Header)
+                <label className="mb-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
+                  Workspace Display Name
                 </label>
                 <input
                   type="text"
@@ -458,13 +471,13 @@ export function SettingsView({
                     setDraftSeller({ ...draftSeller, workspaceName: e.target.value })
                   }
                   placeholder="e.g. Acme GTM WarRoom"
-                  className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 text-[13px] text-[#111318] placeholder-[#62666d] focus:border-[#7170ff] focus:outline-none"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
-                  Your Company Name (Used in Outreach Sign-Off)
+                <label className="mb-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
+                  Your Company Name
                 </label>
                 <input
                   type="text"
@@ -473,12 +486,12 @@ export function SettingsView({
                     setDraftSeller({ ...draftSeller, companyName: e.target.value })
                   }
                   placeholder="e.g. Acme Revenue Cloud"
-                  className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 text-[13px] text-[#111318] placeholder-[#62666d] focus:border-[#7170ff] focus:outline-none"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
+                <label className="mb-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
                   Your Product / Service Name
                 </label>
                 <input
@@ -488,13 +501,13 @@ export function SettingsView({
                     setDraftSeller({ ...draftSeller, sellerProduct: e.target.value })
                   }
                   placeholder="e.g. Enterprise API Governance"
-                  className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 text-[13px] text-[#111318] placeholder-[#62666d] focus:border-[#7170ff] focus:outline-none"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
+              <label className="mb-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
                 Verified Seller Value Proposition (Quantified Numbers Permitted in Outreach)
               </label>
               <textarea
@@ -503,16 +516,16 @@ export function SettingsView({
                 onChange={(e) =>
                   setDraftSeller({ ...draftSeller, sellerValueProp: e.target.value })
                 }
-                className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] p-3 text-[13px] text-[#111318] focus:border-[#7170ff] focus:outline-none"
+                className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] p-3 text-[13px] leading-[1.55] text-[#171614] focus:border-[#B84A27] focus:outline-none"
               />
             </div>
 
             {/* Outreach Tone Selector */}
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium text-[#4B5563]">
+              <label className="mb-2 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
                 Outreach Tone (Adapts Cold Email, LinkedIn DM &amp; Executive Memo)
               </label>
-              <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 {TONE_OPTIONS.map((tone) => {
                   const selected = draftSeller.outreachTone === tone.id;
                   return (
@@ -520,19 +533,19 @@ export function SettingsView({
                       key={tone.id}
                       type="button"
                       onClick={() => setDraftSeller({ ...draftSeller, outreachTone: tone.id })}
-                      className={`rounded-md border p-3 text-left transition ${
+                      className={`rounded-md border p-3.5 text-left transition ${
                         selected
-                          ? 'border-[#7170ff] bg-[#FAF9F6]'
-                          : 'border-[#E5E3DC] bg-[#F7F6F2] hover:border-white/[0.14]'
+                          ? 'border-[#B84A27] bg-[#FAF0EC]/65'
+                          : 'border-[#E5E0D5] bg-[#FFFFFF] hover:border-[#CFC8B8]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[12.5px] font-semibold text-[#111318]">
+                        <span className="text-[13px] font-semibold text-[#171614]">
                           {tone.label}
                         </span>
-                        <span className="font-mono text-[10px] text-[#2563EB]">{tone.badge}</span>
+                        <span className="font-mono text-[10px] text-[#B84A27]">{tone.badge}</span>
                       </div>
-                      <p className="mt-1 text-[11.5px] leading-relaxed text-[#4B5563]">
+                      <p className="mt-1.5 text-[12px] leading-[1.5] text-[#5A5852]">
                         {tone.description}
                       </p>
                     </button>
@@ -543,7 +556,7 @@ export function SettingsView({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
+                <label className="mb-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
                   Default Target Persona
                 </label>
                 <input
@@ -552,12 +565,12 @@ export function SettingsView({
                   onChange={(e) =>
                     setDraftSeller({ ...draftSeller, defaultPersona: e.target.value })
                   }
-                  className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 text-[12px] text-[#111318] focus:border-[#7170ff] focus:outline-none"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
+                <label className="mb-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
                   Default Deal ACV (USD)
                 </label>
                 <input
@@ -572,12 +585,12 @@ export function SettingsView({
                       defaultAcvUsd: Number(e.target.value) || 140000,
                     })
                   }
-                  className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 font-mono text-[12px] text-[#111318] focus:border-[#7170ff] focus:outline-none"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] tabular-nums focus:border-[#B84A27] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
+                <label className="mb-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
                   Default Critic Gate
                 </label>
                 <input
@@ -594,12 +607,12 @@ export function SettingsView({
                       ),
                     })
                   }
-                  className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 font-mono text-[12px] text-[#111318] focus:border-[#7170ff] focus:outline-none"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] tabular-nums focus:border-[#B84A27] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-[#4B5563]">
+                <label className="mb-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#85827A]">
                   Default Max Retries
                 </label>
                 <select
@@ -610,7 +623,7 @@ export function SettingsView({
                       defaultMaxRetries: Number(e.target.value),
                     })
                   }
-                  className="w-full rounded-md border border-[#E5E3DC] bg-[#F7F6F2] px-3 py-2 font-mono text-[12px] text-[#111318] focus:border-[#7170ff] focus:outline-none"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
                 >
                   <option value={1}>1 (Single-Shot)</option>
                   <option value={2}>2 (Single-Pass Critic)</option>
@@ -619,13 +632,13 @@ export function SettingsView({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEAE3] pt-3">
-              <span className="text-[11.5px] text-[#6B7280]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0D5] pt-4">
+              <span className="text-[12px] text-[#85827A]">
                 Saved automatically in browser localStorage and applied to all Workspace &amp; Batch runs.
               </span>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#2563EB] px-4 py-2 text-[12px] font-medium text-white transition hover:bg-[#1D4ED8]"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-4 py-2 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D]"
               >
                 {savedFlag === 'seller' ? (
                   <Check className="h-3.5 w-3.5" />
@@ -638,13 +651,13 @@ export function SettingsView({
           </form>
 
           {/* Workspace Config Portability (Export / Import / Reset) */}
-          <div className="rounded-lg border border-[#E5E3DC] bg-white p-4">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <h3 className="text-[13px] font-semibold text-[#111318]">
+                <h3 className="font-serif text-[20px] font-normal text-[#171614]">
                   Workspace Configuration Portability
                 </h3>
-                <p className="mt-0.5 text-[12px] text-[#4B5563]">
+                <p className="mt-0.5 text-[12.5px] text-[#5A5852]">
                   Share or back up your Seller Profile, Critic rubric weights, prompt overrides, and webhook settings as JSON (excludes API keys).
                 </p>
               </div>
@@ -653,18 +666,18 @@ export function SettingsView({
                 <button
                   type="button"
                   onClick={onExportWorkspaceConfig}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-1.5 text-[12px] font-medium text-[#111318] transition hover:bg-[#EFECE4]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3 py-1.5 text-[12px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
                 >
-                  <Download className="h-3.5 w-3.5 text-[#2563EB]" />
+                  <Download className="h-3.5 w-3.5 text-[#B84A27]" />
                   Export Config JSON
                 </button>
 
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-1.5 text-[12px] font-medium text-[#111318] transition hover:bg-[#EFECE4]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3 py-1.5 text-[12px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
                 >
-                  <Upload className="h-3.5 w-3.5 text-[#2563EB]" />
+                  <Upload className="h-3.5 w-3.5 text-[#B84A27]" />
                   Import Config JSON
                 </button>
                 <input
@@ -679,7 +692,7 @@ export function SettingsView({
                   <button
                     type="button"
                     onClick={onResetOnboarding}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E3DC] bg-white px-3 py-1.5 text-[12px] font-medium text-[#4B5563] transition hover:border-[#2563EB]/40 hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#FFFFFF] px-3 py-1.5 text-[12px] font-medium text-[#5A5852] transition hover:border-[#B84A27]/40 hover:bg-[#FAF0EC] hover:text-[#B84A27]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Reset Onboarding
@@ -689,7 +702,7 @@ export function SettingsView({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-1.5 text-[12px] font-medium text-[#4B5563] transition hover:border-[#ef4444]/40 hover:bg-[#ef4444]/10 hover:text-[#111318]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#FFFFFF] px-3 py-1.5 text-[12px] font-medium text-[#5A5852] transition hover:border-[#A62B2B]/40 hover:bg-[#FDF2F2] hover:text-[#A62B2B]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Reset Defaults
@@ -699,15 +712,15 @@ export function SettingsView({
 
             {configNotice && (
               <div
-                className={`mt-3 flex items-center gap-2 rounded-md border px-3 py-2 text-[12px] ${
+                className={`mt-3 flex items-center gap-2 rounded-md border px-3 py-2 text-[12.5px] ${
                   configNotice.ok
-                    ? 'border-[#10b981]/30 bg-[#10b981]/10 text-[#374151]'
-                    : 'border-[#ef4444]/30 bg-[#ef4444]/10 text-[#111318]'
+                    ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+                    : 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
                 }`}
               >
                 <span
                   className={`h-2 w-2 rounded-full ${
-                    configNotice.ok ? 'bg-[#10b981]' : 'bg-[#ef4444]'
+                    configNotice.ok ? 'bg-[#2F6B4F]' : 'bg-[#A62B2B]'
                   }`}
                 />
                 <span>{configNotice.text}</span>

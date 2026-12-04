@@ -1,36 +1,21 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
-  title: 'WarRoom AI — Executive Revenue Intelligence Studio',
+  title: 'WarRoom AI — Executive Revenue Intelligence & CFO Business Case Studio',
   description:
-    'Enterprise multi-agent account intelligence, live website signal extraction, buying committee modeling, and bounded red-team claim verification.',
+    'Boardroom-grade account intelligence, live website signal extraction, verified stakeholder mapping, and 4-tier deterministic CFO business cases.',
   openGraph: {
     title: 'WarRoom AI — Executive Revenue Intelligence Studio',
     description:
-      '7-node parallel account research & bounded Red-Team Critic loop with 99.7% claim grounding, live HTML intelligence, and CRM exports.',
+      '7-node parallel account research, 4-tier CFO Business Case Lab, expiring HMAC prospect links, and bounded Red-Team claim verification.',
     type: 'website',
     siteName: 'WarRoom AI',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'WarRoom AI — Executive Revenue Intelligence Studio',
-    description: 'Bounded Red-Team Critic GTM agentic loop built for enterprise revenue teams.',
+    description: 'Bounded Red-Team Critic GTM & CFO Business Case studio for enterprise revenue teams.',
   },
 };
 
@@ -40,19 +25,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#F7F6F2] text-[#111318] font-sans antialiased selection:bg-[#2563EB]/15 selection:text-[#111318]">
+      <body className="min-h-screen overflow-x-hidden bg-[#F5F3EC] text-[#171614] font-sans antialiased selection:bg-[#B84A27]/15 selection:text-[#171614]">
         {children}
       </body>
     </html>

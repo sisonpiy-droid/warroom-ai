@@ -3,11 +3,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   CheckCircle2,
-  ClipboardList,
   Plus,
   RefreshCw,
   ShieldCheck,
-  Trophy,
 } from 'lucide-react';
 import { BusinessImpactCard } from '@/components/BusinessImpactCard';
 import type { AccountDigitalTwinView, StakeholderRole } from '@/lib/agent/businessCaseModel';
@@ -171,29 +169,29 @@ export function WinLossLearningView() {
   };
 
   return (
-    <div className="space-y-6 pb-20">
-      <section className="exec-card rounded-2xl p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-7 pb-10">
+      <header className="border-b border-[#E5E0D5] pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2563EB]">
-              <Trophy className="h-3 w-3" />
-              Deal Intelligence &amp; Win-Loss Learning Loop
-            </span>
-            <h1 className="mt-2 font-serif text-3xl text-[#111318]">
+            <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#85827A]">
+              Deal Intelligence · Win-Loss Learning Loop
+            </div>
+            <h1 className="mt-2 font-serif text-[34px] font-normal leading-[1.12] tracking-[-0.01em] text-[#171614] sm:text-[38px]">
               Documented Win-Loss Retrospectives &amp; Empirical Outcomes
             </h1>
-            <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
+            <p className="mt-2 max-w-2xl text-[14px] leading-[1.55] text-[#5A5852]">
               Capture incorrect initial hypotheses, missing stakeholders, recurring objections,
               effective discovery questions, and unsupported business-case assumptions. Generates
-              retrospective learning briefs for <strong>human review</strong> — scoring models are
+              retrospective learning briefs for{' '}
+              <span className="font-medium text-[#171614]">human review</span> — scoring models are
               never auto-mutated without offline evaluation.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => void loadData()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-[#374151] hover:bg-white"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-2 text-[13px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh
@@ -201,7 +199,7 @@ export function WinLossLearningView() {
             <button
               type="button"
               onClick={() => setShowForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#B84A27] px-4 py-2 text-[13px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D]"
             >
               <Plus className="h-3.5 w-3.5" />
               Log Documented Deal Outcome
@@ -209,8 +207,8 @@ export function WinLossLearningView() {
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#059669]/30 bg-[#ECFDF5] px-3.5 py-2.5 text-xs text-[#065F46]">
-          <ShieldCheck className="h-4 w-4 shrink-0" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-md border border-[#2F6B4F]/30 bg-[#EEF5F1] px-4 py-3 text-[12.5px] leading-[1.5] text-[#2F6B4F]">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             <strong>Governance Invariant:</strong>{' '}
             {brief?.governanceInvariant ||
@@ -221,9 +219,9 @@ export function WinLossLearningView() {
         {showForm && (
           <form
             onSubmit={handleSubmit}
-            className="mt-4 space-y-3 rounded-xl border border-[#2563EB]/25 bg-[#F8FAFF] p-4"
+            className="mt-5 space-y-3 rounded-md border border-[#B84A27]/35 bg-[#FCFBF8] p-5"
           >
-            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#2563EB]">
+            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#B84A27]">
               Record Documented Win-Loss Learning (5 Diagnostic Dimensions)
             </div>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-4">
@@ -234,7 +232,7 @@ export function WinLossLearningView() {
                   const found = accounts.find((a) => a.id === e.target.value);
                   if (found) setCompanyName(found.companyName);
                 }}
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
               >
                 <option value="">Select Account (or enter below)</option>
                 {accounts.map((a) => (
@@ -249,12 +247,12 @@ export function WinLossLearningView() {
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="Account Company Name"
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
               <select
                 value={dealStatus}
                 onChange={(e) => setDealStatus(e.target.value as WinLossDealStatus)}
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
               >
                 <option value="won">Closed Won</option>
                 <option value="lost">Closed Lost</option>
@@ -266,7 +264,7 @@ export function WinLossLearningView() {
                 value={actualAcvUsd}
                 onChange={(e) => setActualAcvUsd(e.target.value)}
                 placeholder="Actual ACV USD (optional)"
-                className="rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 font-mono text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] tabular-nums placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
             </div>
 
@@ -276,7 +274,7 @@ export function WinLossLearningView() {
                 value={incorrectHypothesesText}
                 onChange={(e) => setIncorrectHypothesesText(e.target.value)}
                 placeholder="1. Incorrect initial hypotheses (one per line)..."
-                className="rounded-lg border border-[#D5D2C8] bg-white p-2.5 text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] p-2.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2">
@@ -285,12 +283,12 @@ export function WinLossLearningView() {
                     value={missingStakeholderTitle}
                     onChange={(e) => setMissingStakeholderTitle(e.target.value)}
                     placeholder="2. Missing stakeholder title (e.g. CISO)"
-                    className="rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                    className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                   />
                   <select
                     value={missingStakeholderRole}
                     onChange={(e) => setMissingStakeholderRole(e.target.value as StakeholderRole)}
-                    className="rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                    className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
                   >
                     <option value="economic_buyer">Economic Buyer</option>
                     <option value="blocker">Blocker</option>
@@ -303,7 +301,7 @@ export function WinLossLearningView() {
                   value={missingStakeholderImpact}
                   onChange={(e) => setMissingStakeholderImpact(e.target.value)}
                   placeholder="Impact of missing this stakeholder..."
-                  className="w-full rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                  className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                 />
               </div>
             </div>
@@ -315,14 +313,14 @@ export function WinLossLearningView() {
                   value={objectionText}
                   onChange={(e) => setObjectionText(e.target.value)}
                   placeholder="3. Recurring objection encountered..."
-                  className="flex-1 rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                  className="flex-1 rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                 />
                 <select
                   value={objectionOutcome}
                   onChange={(e) =>
                     setObjectionOutcome(e.target.value as 'overcome' | 'unresolved')
                   }
-                  className="rounded-lg border border-[#D5D2C8] bg-white px-2 py-1.5 text-xs"
+                  className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2 py-1.5 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
                 >
                   <option value="unresolved">Unresolved</option>
                   <option value="overcome">Overcome</option>
@@ -333,7 +331,7 @@ export function WinLossLearningView() {
                 value={discoveryQuestion}
                 onChange={(e) => setDiscoveryQuestion(e.target.value)}
                 placeholder="4. Effective discovery question that surfaced real truth..."
-                className="rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
               />
             </div>
 
@@ -341,7 +339,7 @@ export function WinLossLearningView() {
               <select
                 value={unsupportedField}
                 onChange={(e) => setUnsupportedField(e.target.value)}
-                className="rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
               >
                 <option value="currentAnnualOperatingCostUsd">5. BC Field: Annual Operating Cost</option>
                 <option value="productivityImprovementPct">5. BC Field: Productivity Improvement %</option>
@@ -354,7 +352,7 @@ export function WinLossLearningView() {
                 value={unsupportedFinding}
                 onChange={(e) => setUnsupportedFinding(e.target.value)}
                 placeholder="Why business-case assumption proved unsupported..."
-                className="rounded-lg border border-[#D5D2C8] bg-white px-2.5 py-1.5 text-xs sm:col-span-2"
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] sm:col-span-2 focus:border-[#B84A27] focus:outline-none"
               />
             </div>
 
@@ -362,152 +360,170 @@ export function WinLossLearningView() {
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="rounded-lg border border-[#E5E3DC] bg-white px-3 py-1.5 text-xs text-[#4B5563]"
+                className="rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-1.5 text-[12.5px] font-medium text-[#171614] hover:bg-[#E1DCCF]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                className="rounded-md bg-[#B84A27] px-4 py-1.5 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D] disabled:opacity-50"
               >
                 {busy ? 'Recording...' : 'Save Documented Outcome'}
               </button>
             </div>
           </form>
         )}
-      </section>
+      </header>
 
       {banner && (
         <div
-          className={`rounded-xl border px-4 py-3 text-xs font-medium ${
+          className={`rounded-md border px-4 py-3 text-[13px] font-medium ${
             banner.ok
-              ? 'border-[#059669]/30 bg-[#ECFDF5] text-[#065F46]'
-              : 'border-[#DC2626]/30 bg-[#FEF2F2] text-[#991B1B]'
+              ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+              : 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
           }`}
         >
           {banner.text}
         </div>
       )}
 
-      {/* Retrospective Learning Brief */}
-      {brief && (
-        <section className="exec-card rounded-2xl p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEAE3] pb-3">
-            <div className="flex items-center gap-2">
-              <ClipboardList className="h-4 w-4 text-[#2563EB]" />
-              <h2 className="text-sm font-semibold text-[#111318]">
-                Retrospective Learning Brief for Human Review ({brief.totalDealsAnalyzed} Deal(s))
-              </h2>
+      {/* Asymmetric 8/4 Retrospective & Proposals Layout */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left 8 cols: Logged Win-Loss Outcomes */}
+        <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] lg:col-span-8">
+          <div className="border-b border-[#E5E0D5] px-5 py-4">
+            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+              Deal Retrospective Register
             </div>
-            <span className="font-mono text-[10px] text-[#059669]">
-              autoMutatedScoringModels: false
-            </span>
+            <h2 className="mt-1 font-serif text-[24px] font-normal text-[#171614]">
+              Documented Win-Loss Outcomes ({records.length})
+            </h2>
           </div>
 
-          <p className="text-xs leading-relaxed text-[#374151]">{brief.executiveSummary}</p>
-
-          {brief.proposalsForHumanReview.length > 0 && (
-            <div className="space-y-2">
-              <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
-                Proposals Awaiting Human Review (Zero Auto-Applied Changes)
-              </div>
-              {brief.proposalsForHumanReview.map((p) => (
-                <div
-                  key={p.id}
-                  className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-3 text-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold uppercase text-[#2563EB]">
-                      {p.area.replace(/_/g, ' ')}
-                    </span>
-                    <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 font-mono text-[9.5px] font-semibold text-[#92400E]">
-                      {p.status.replace(/_/g, ' ')}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[#111318]">{p.recommendation}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* Logged Win-Loss Records */}
-      <section className="exec-card rounded-2xl p-6 space-y-3">
-        <h2 className="text-sm font-semibold text-[#111318]">
-          Documented Win-Loss Outcomes ({records.length})
-        </h2>
-        {loading ? (
-          <p className="text-xs text-[#6B7280]">Loading win-loss records...</p>
-        ) : records.length === 0 ? (
-          <p className="text-xs text-[#6B7280]">
-            No documented deal outcomes recorded yet in this organisation.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {records.map((rec) => (
-              <div
-                key={rec.id}
-                className="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-4 text-xs space-y-2"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-[#111318]">{rec.companyName}</span>
-                    <span className="rounded-full bg-[#EFF6FF] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#2563EB]">
-                      {rec.dealStatus.replace(/_/g, ' ')}
-                    </span>
-                    <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] text-[#4B5563]">
-                      {rec.reviewStatus.replace(/_/g, ' ')}
-                    </span>
-                  </div>
-                  {rec.reviewStatus === 'pending_human_review' && (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleReviewDecision(rec.id, 'reviewed_approved')}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#059669] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#047857]"
-                      >
-                        <CheckCircle2 className="h-3 w-3" />
-                        Mark Reviewed
-                      </button>
+          <div className="bg-[#FFFFFF]">
+            {loading ? (
+              <p className="p-5 text-[13px] text-[#85827A]">Loading win-loss records...</p>
+            ) : records.length === 0 ? (
+              <p className="p-6 text-[13px] text-[#5A5852]">
+                No documented deal outcomes recorded yet in this organisation.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#EDE9DF]">
+                {records.map((rec) => (
+                  <div key={rec.id} className="space-y-2 px-5 py-4 text-[13px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-[#171614]">{rec.companyName}</span>
+                        <span
+                          className={`rounded border px-2 py-0.5 font-mono text-[10px] font-medium uppercase ${
+                            rec.dealStatus === 'won'
+                              ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+                              : rec.dealStatus === 'lost'
+                                ? 'border-[#A62B2B]/30 bg-[#FDF2F2] text-[#A62B2B]'
+                                : 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
+                          }`}
+                        >
+                          {rec.dealStatus.replace(/_/g, ' ')}
+                        </span>
+                        <span className="rounded border border-[#E5E0D5] bg-[#F5F3EC] px-2 py-0.5 font-mono text-[10px] text-[#5A5852]">
+                          {rec.reviewStatus.replace(/_/g, ' ')}
+                        </span>
+                      </div>
+                      {rec.reviewStatus === 'pending_human_review' && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleReviewDecision(rec.id, 'reviewed_approved')}
+                          className="inline-flex items-center gap-1 rounded-md bg-[#2F6B4F] px-2.5 py-1 text-[11.5px] font-medium text-[#FCFBF8] hover:bg-[#24553E]"
+                        >
+                          <CheckCircle2 className="h-3 w-3" />
+                          Mark Reviewed
+                        </button>
+                      )}
                     </div>
-                  )}
-                </div>
 
-                {rec.incorrectInitialHypotheses.length > 0 && (
-                  <p className="text-[#4B5563]">
-                    <strong>Incorrect Hypotheses:</strong> {rec.incorrectInitialHypotheses.join(' · ')}
-                  </p>
-                )}
-                {rec.missingStakeholders.length > 0 && (
-                  <p className="text-[#4B5563]">
-                    <strong>Missing Stakeholders:</strong>{' '}
-                    {rec.missingStakeholders.map((m) => `${m.title} (${m.role})`).join(', ')}
-                  </p>
-                )}
-                {rec.recurringObjections.length > 0 && (
-                  <p className="text-[#4B5563]">
-                    <strong>Objections:</strong>{' '}
-                    {rec.recurringObjections
-                      .map((o) => `${o.objection} [${o.resolutionOutcome}]`)
-                      .join(' · ')}
-                  </p>
-                )}
-                {rec.unsupportedBusinessCaseAssumptions.length > 0 && (
-                  <p className="text-[#4B5563]">
-                    <strong>Unsupported BC Assumptions:</strong>{' '}
-                    {rec.unsupportedBusinessCaseAssumptions
-                      .map((u) => `${u.fieldKey}: ${u.actualFinding}`)
-                      .join(' · ')}
-                  </p>
-                )}
+                    {rec.incorrectInitialHypotheses.length > 0 && (
+                      <p className="text-[12.5px] text-[#5A5852]">
+                        <strong className="font-medium text-[#171614]">Incorrect Hypotheses:</strong>{' '}
+                        {rec.incorrectInitialHypotheses.join(' · ')}
+                      </p>
+                    )}
+                    {rec.missingStakeholders.length > 0 && (
+                      <p className="text-[12.5px] text-[#5A5852]">
+                        <strong className="font-medium text-[#171614]">Missing Stakeholders:</strong>{' '}
+                        {rec.missingStakeholders.map((m) => `${m.title} (${m.role})`).join(', ')}
+                      </p>
+                    )}
+                    {rec.recurringObjections.length > 0 && (
+                      <p className="text-[12.5px] text-[#5A5852]">
+                        <strong className="font-medium text-[#171614]">Objections:</strong>{' '}
+                        {rec.recurringObjections
+                          .map((o) => `${o.objection} [${o.resolutionOutcome}]`)
+                          .join(' · ')}
+                      </p>
+                    )}
+                    {rec.unsupportedBusinessCaseAssumptions.length > 0 && (
+                      <p className="text-[12.5px] text-[#5A5852]">
+                        <strong className="font-medium text-[#171614]">Unsupported BC Assumptions:</strong>{' '}
+                        {rec.unsupportedBusinessCaseAssumptions
+                          .map((u) => `${u.fieldKey}: ${u.actualFinding}`)
+                          .join(' · ')}
+                      </p>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
-        )}
-      </section>
+        </section>
+
+        {/* Right 4 cols: Retrospective Learning Brief & Proposals Rail */}
+        <aside className="min-w-0 lg:col-span-4">
+          {brief && (
+            <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5 space-y-4">
+              <div className="border-b border-[#E5E0D5] pb-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#85827A]">
+                    Human Review Brief
+                  </span>
+                  <span className="font-mono text-[10px] text-[#2F6B4F]">
+                    autoMutated: false
+                  </span>
+                </div>
+                <h2 className="mt-1 font-serif text-[22px] font-normal text-[#171614]">
+                  Retrospective Synthesis ({brief.totalDealsAnalyzed} Deal(s))
+                </h2>
+              </div>
+
+              <p className="text-[13px] leading-[1.55] text-[#5A5852]">{brief.executiveSummary}</p>
+
+              {brief.proposalsForHumanReview.length > 0 && (
+                <div className="border-t border-[#E5E0D5] pt-3">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
+                    Proposals Awaiting Human Review
+                  </div>
+                  <div className="mt-2 divide-y divide-[#EDE9DF]">
+                    {brief.proposalsForHumanReview.map((p) => (
+                      <div key={p.id} className="py-2.5 last:pb-0 text-[12.5px]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] font-semibold uppercase text-[#B84A27]">
+                            {p.area.replace(/_/g, ' ')}
+                          </span>
+                          <span className="rounded border border-[#9A6700]/30 bg-[#FDF8E8] px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-[#9A6700]">
+                            {p.status.replace(/_/g, ' ')}
+                          </span>
+                        </div>
+                        <p className="mt-1 leading-[1.5] text-[#171614]">{p.recommendation}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+        </aside>
+      </div>
 
       {/* Honest Empirical Outcomes Ledger Card */}
       <BusinessImpactCard />

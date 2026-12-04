@@ -171,26 +171,26 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Interactive 7-Node DAG */}
-      <div className="exec-card rounded-xl">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEAE3] px-5 py-3.5">
+      <div className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] bg-[#FCFBF8] px-5 py-3.5">
           <div className="flex items-center gap-2.5">
             <span
               className={`h-2.5 w-2.5 rounded-full ${
-                playing ? 'bg-[#2563EB]' : result.converged ? 'bg-[#059669]' : 'bg-[#EA580C]'
+                playing ? 'bg-[#B84A27]' : result.converged ? 'bg-[#2F6B4F]' : 'bg-[#9A6700]'
               }`}
             />
-            <span className="font-serif text-[20px] leading-tight text-[#111318]">
+            <span className="font-serif text-[21px] font-normal leading-tight text-[#171614]">
               7-Node Execution DAG
             </span>
-            <span className="rounded-full border border-[#E5E3DC] bg-[#F7F6F2] px-2.5 py-0.5 font-mono text-[10.5px] text-[#6B7280] tabular-nums">
+            <span className="rounded border border-[#E5E0D5] bg-[#F5F3EC] px-2 py-0.5 font-mono text-[10.5px] text-[#5A5852] tabular-nums">
               {result.traceId}
             </span>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden text-[12px] text-[#6B7280] md:inline">
+            <span className="hidden text-[12px] text-[#85827A] md:inline">
               {stage.label}
             </span>
             {playing ? (
@@ -200,25 +200,25 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
                   setStageIdx(STAGES.length - 1);
                   setPlaying(false);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] px-2.5 py-1 text-[11.5px] font-medium text-[#111318] transition hover:bg-[#ECEAE3]"
+                className="inline-flex items-center gap-1 rounded border border-[#E5E0D5] bg-[#EAE6DC] px-2.5 py-1 text-[11.5px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
               >
-                <FastForward className="h-3 w-3 text-[#2563EB]" />
+                <FastForward className="h-3 w-3 text-[#B84A27]" />
                 Skip
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => startPlayback()}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] px-2.5 py-1 text-[11.5px] font-medium text-[#111318] transition hover:bg-[#ECEAE3]"
+                className="inline-flex items-center gap-1 rounded border border-[#E5E0D5] bg-[#EAE6DC] px-2.5 py-1 text-[11.5px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
               >
-                <RotateCcw className="h-3 w-3 text-[#2563EB]" />
+                <RotateCcw className="h-3 w-3 text-[#B84A27]" />
                 Replay
               </button>
             )}
           </div>
         </div>
 
-        <div className="overflow-x-auto bg-[#F7F6F2]/55 px-4 py-4">
+        <div className="overflow-x-auto bg-[#F5F3EC]/60 px-4 py-4">
           <svg
             viewBox="0 0 1120 250"
             className="block w-full min-w-[860px]"
@@ -227,13 +227,13 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
           >
             <defs>
               <marker id="v3-arr" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
-                <polygon points="0 0, 7 3, 0 6" fill="#94A3B8" />
+                <polygon points="0 0, 7 3, 0 6" fill="#85827A" />
               </marker>
               <marker id="v3-arr-active" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
-                <polygon points="0 0, 7 3, 0 6" fill="#2563EB" />
+                <polygon points="0 0, 7 3, 0 6" fill="#B84A27" />
               </marker>
               <marker id="v3-arr-warn" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
-                <polygon points="0 0, 7 3, 0 6" fill="#EA580C" />
+                <polygon points="0 0, 7 3, 0 6" fill="#9A6700" />
               </marker>
             </defs>
 
@@ -243,30 +243,31 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
               y="12"
               width="186"
               height="214"
-              rx="10"
-              fill="#EFF6FF"
-              fillOpacity="0.55"
-              stroke="#BFDBFE"
+              rx="6"
+              fill="#FAF0EC"
+              fillOpacity="0.65"
+              stroke="#B84A27"
+              strokeOpacity="0.3"
               strokeDasharray="4,4"
             />
-            <text x="471" y="24" fill="#2563EB" fontSize="9" fontWeight="600" fontFamily="var(--font-jetbrains-mono), monospace" textAnchor="middle">
+            <text x="471" y="24" fill="#B84A27" fontSize="9" fontWeight="600" fontFamily="var(--font-ibm-plex-mono), monospace" textAnchor="middle">
               PARALLEL (Promise.all)
             </text>
 
             {/* Edges */}
-            <line x1="164" y1="122" x2="196" y2="122" stroke="#94A3B8" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
-            <path d="M 354 108 C 372 108, 372 60, 392 60" fill="none" stroke="#94A3B8" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
-            <path d="M 354 136 C 372 136, 372 180, 392 180" fill="none" stroke="#94A3B8" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
-            <path d="M 550 60 C 570 60, 570 108, 588 108" fill="none" stroke="#94A3B8" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
-            <path d="M 550 180 C 570 180, 570 134, 588 134" fill="none" stroke="#94A3B8" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
-            <line x1="736" y1="122" x2="772" y2="122" stroke="#2563EB" strokeWidth="1.8" markerEnd="url(#v3-arr-active)" />
-            <line x1="928" y1="122" x2="964" y2="122" stroke="#94A3B8" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
+            <line x1="164" y1="122" x2="196" y2="122" stroke="#85827A" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
+            <path d="M 354 108 C 372 108, 372 60, 392 60" fill="none" stroke="#85827A" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
+            <path d="M 354 136 C 372 136, 372 180, 392 180" fill="none" stroke="#85827A" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
+            <path d="M 550 60 C 570 60, 570 108, 588 108" fill="none" stroke="#85827A" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
+            <path d="M 550 180 C 570 180, 570 134, 588 134" fill="none" stroke="#85827A" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
+            <line x1="736" y1="122" x2="772" y2="122" stroke="#B84A27" strokeWidth="1.8" markerEnd="url(#v3-arr-active)" />
+            <line x1="928" y1="122" x2="964" y2="122" stroke="#85827A" strokeWidth="1.5" markerEnd="url(#v3-arr)" />
 
             {/* Bounded Critic Retry Arc */}
             <path
               d="M 850 158 L 850 212 Q 850 222 840 222 L 672 222 Q 662 222 662 212 L 662 158"
               fill="none"
-              stroke={stage.retryEdge || hasRetry ? '#EA580C' : '#CBD5E1'}
+              stroke={stage.retryEdge || hasRetry ? '#9A6700' : '#DDD8CC'}
               strokeWidth={stage.retryEdge ? '2' : '1.4'}
               strokeDasharray="4,3"
               markerEnd={stage.retryEdge || hasRetry ? 'url(#v3-arr-warn)' : 'url(#v3-arr)'}
@@ -274,10 +275,10 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
             <text
               x="756"
               y="238"
-              fill={hasRetry ? '#EA580C' : '#6B7280'}
+              fill={hasRetry ? '#9A6700' : '#85827A'}
               fontSize="9.5"
               fontWeight="600"
-              fontFamily="var(--font-jetbrains-mono), monospace"
+              fontFamily="var(--font-ibm-plex-mono), monospace"
               textAnchor="middle"
             >
               {hasRetry
@@ -293,12 +294,12 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
               const isDone = stage.done.includes(n.id);
               const statusDot =
                 tel?.status === 'warning'
-                  ? '#EA580C'
+                  ? '#9A6700'
                   : isActive
-                    ? '#2563EB'
+                    ? '#B84A27'
                     : isDone
-                      ? '#059669'
-                      : '#9CA3AF';
+                      ? '#2F6B4F'
+                      : '#85827A';
 
               return (
                 <g
@@ -311,43 +312,43 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
                     y={n.y}
                     width={n.w}
                     height={n.h}
-                    rx="9"
-                    fill={isSelected ? '#EFF6FF' : '#FFFFFF'}
+                    rx="6"
+                    fill={isSelected ? '#FAF0EC' : '#FFFFFF'}
                     stroke={
                       isSelected
-                        ? '#2563EB'
+                        ? '#B84A27'
                         : isActive
-                          ? '#2563EB'
-                          : '#D5D2C8'
+                          ? '#B84A27'
+                          : '#DDD8CC'
                     }
-                    strokeWidth={isSelected || isActive ? '2' : '1.2'}
+                    strokeWidth={isSelected || isActive ? '1.8' : '1.1'}
                   />
                   <circle cx={n.x + 13} cy={n.y + 17} r="3.5" fill={statusDot} />
                   <text
                     x={n.x + 23}
                     y={n.y + 20}
-                    fill="#111318"
+                    fill="#171614"
                     fontSize="11"
                     fontWeight="600"
-                    fontFamily="var(--font-inter), system-ui, sans-serif"
+                    fontFamily="var(--font-source-sans), sans-serif"
                   >
                     {n.title}
                   </text>
                   <text
                     x={n.x + 13}
                     y={n.y + 37}
-                    fill="#4B5563"
+                    fill="#5A5852"
                     fontSize="9.5"
-                    fontFamily="var(--font-inter), system-ui, sans-serif"
+                    fontFamily="var(--font-source-sans), sans-serif"
                   >
                     {n.subtitle}
                   </text>
                   <text
                     x={n.x + 13}
                     y={n.y + n.h - 11}
-                    fill="#6B7280"
+                    fill="#85827A"
                     fontSize="9.5"
-                    fontFamily="var(--font-jetbrains-mono), monospace"
+                    fontFamily="var(--font-ibm-plex-mono), monospace"
                   >
                     {tel
                       ? `${tel.latencyMs}ms · ${(tel.tokensIn + tel.tokensOut).toLocaleString('en-US')}t`
@@ -361,45 +362,45 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
       </div>
 
       {/* OpenTelemetry Span Waterfall + Selected Node JSON Payload Inspector */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* OTel Span Waterfall (7 cols) */}
-        <div className="exec-card rounded-xl xl:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEAE3] px-5 py-3.5">
+        <div className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF] xl:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] bg-[#FCFBF8] px-5 py-3.5">
             <div className="flex items-center gap-2">
-              <Play className="h-3.5 w-3.5 fill-[#2563EB] text-[#2563EB]" />
-              <span className="font-serif text-[19px] leading-tight text-[#111318]">
+              <Play className="h-3.5 w-3.5 fill-[#B84A27] text-[#B84A27]" />
+              <span className="font-serif text-[20px] font-normal leading-tight text-[#171614]">
                 OpenTelemetry Span Waterfall
               </span>
             </div>
-            <div className="flex items-center gap-3 font-mono text-[11px] text-[#4B5563] tabular-nums">
+            <div className="flex items-center gap-3 font-mono text-[11px] text-[#5A5852] tabular-nums">
               <span>{otelSpans.length} spans</span>
               <span>{result.metrics.totalLatencyMs}ms total</span>
               <span>{totalTokens.toLocaleString('en-US')} tok</span>
-              <span className="font-semibold text-[#111318]">
+              <span className="font-semibold text-[#171614]">
                 ${result.metrics.totalCostUsd.toFixed(4)}
               </span>
             </div>
           </div>
 
-          <div className="divide-y divide-[#ECEAE3]">
+          <div className="divide-y divide-[#EDE9DF]">
             {otelSpans.map((sp) => {
               const leftPct = Math.min(92, (sp.startOffsetMs / totalSpanWindow) * 100);
               const widthPct = Math.max(4, Math.min(100 - leftPct, (sp.latencyMs / totalSpanWindow) * 100));
               const isSelected = selectedNodeId === sp.nodeId && !sp.id.startsWith('tool-');
               const dotColor =
                 sp.status === 'blocked' || sp.status === 'warning'
-                  ? 'bg-[#EA580C]'
+                  ? 'bg-[#9A6700]'
                   : sp.status === 'skipped' || sp.status === 'fallback'
-                    ? 'bg-[#9CA3AF]'
-                    : 'bg-[#059669]';
+                    ? 'bg-[#85827A]'
+                    : 'bg-[#2F6B4F]';
 
               return (
                 <button
                   key={sp.id}
                   type="button"
                   onClick={() => setSelectedNodeId(sp.nodeId)}
-                  className={`grid w-full grid-cols-12 items-center gap-2 px-4 py-2.5 text-left transition hover:bg-[#F7F6F2] ${
-                    isSelected ? 'bg-[#EFF6FF]/60' : ''
+                  className={`grid w-full grid-cols-12 items-center gap-2 px-4 py-2.5 text-left transition hover:bg-[#FCFBF8] ${
+                    isSelected ? 'bg-[#FAF0EC]/60' : ''
                   }`}
                 >
                   <div
@@ -407,27 +408,27 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
                     style={{ paddingLeft: `${sp.depth * 14}px` }}
                   >
                     <span className={`h-2 w-2 shrink-0 rounded-full ${dotColor}`} />
-                    <span className="truncate font-mono text-[11.5px] font-medium text-[#111318]">
+                    <span className="truncate font-mono text-[11.5px] font-medium text-[#171614]">
                       {sp.name}
                     </span>
                   </div>
 
                   <div className="col-span-4">
-                    <div className="relative h-2.5 w-full rounded-full bg-[#ECEAE3]">
+                    <div className="relative h-2 w-full rounded-full bg-[#EAE6DC]">
                       <div
-                        className="absolute top-0 h-2.5 rounded-full bg-[#2563EB]"
+                        className="absolute top-0 h-2 rounded-full bg-[#B84A27]"
                         style={{
                           left: `${leftPct}%`,
                           width: `${widthPct}%`,
-                          opacity: sp.id.startsWith('tool-') ? 0.65 : 0.95,
+                          opacity: sp.id.startsWith('tool-') ? 0.6 : 0.92,
                         }}
                       />
                     </div>
                   </div>
 
-                  <div className="col-span-3 flex items-center justify-end gap-2 font-mono text-[10.5px] text-[#4B5563] tabular-nums">
-                    <span className="font-medium text-[#111318]">{sp.latencyMs}ms</span>
-                    <span className="text-[#6B7280]">{sp.tokens}t</span>
+                  <div className="col-span-3 flex items-center justify-end gap-2 font-mono text-[10.5px] text-[#5A5852] tabular-nums">
+                    <span className="font-medium text-[#171614]">{sp.latencyMs}ms</span>
+                    <span className="text-[#85827A]">{sp.tokens}t</span>
                   </div>
                 </button>
               );
@@ -436,15 +437,15 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
         </div>
 
         {/* Selected Node Inspector & Cost Pareto (5 cols) */}
-        <div className="space-y-4 xl:col-span-5">
+        <div className="space-y-5 xl:col-span-5">
           {selectedNode && (
-            <div className="exec-card rounded-xl">
-              <div className="flex items-center justify-between border-b border-[#ECEAE3] px-4 py-3">
+            <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8]">
+              <div className="flex items-center justify-between border-b border-[#E5E0D5] px-4 py-3">
                 <div>
-                  <div className="text-[13.5px] font-semibold text-[#111318]">
+                  <div className="text-[13.5px] font-semibold text-[#171614]">
                     {selectedNode.label}
                   </div>
-                  <div className="font-mono text-[10.5px] text-[#6B7280] tabular-nums">
+                  <div className="font-mono text-[10.5px] text-[#85827A] tabular-nums">
                     {selectedNode.spanId}
                     {selectedNode.parentSpanId ? ` ← ${selectedNode.parentSpanId}` : ' (root)'}
                   </div>
@@ -453,39 +454,39 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
                   <button
                     type="button"
                     onClick={() => handleCopyPayload(selectedNode.payload)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E5E3DC] bg-[#F7F6F2] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[#111318] transition hover:bg-[#ECEAE3]"
+                    className="inline-flex items-center gap-1 rounded border border-[#E5E0D5] bg-[#EAE6DC] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
                   >
-                    {copiedJson ? <Check className="h-3 w-3 text-[#059669]" /> : <Copy className="h-3 w-3 text-[#6B7280]" />}
+                    {copiedJson ? <Check className="h-3 w-3 text-[#2F6B4F]" /> : <Copy className="h-3 w-3 text-[#5A5852]" />}
                     {copiedJson ? 'Copied' : 'JSON'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setSelectedNodeId(null)}
-                    className="rounded-lg p-1 text-[#6B7280] transition hover:bg-[#F7F6F2] hover:text-[#111318]"
+                    className="rounded p-1 text-[#85827A] transition hover:bg-[#EAE6DC] hover:text-[#171614]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
               <div className="p-4">
-                <p className="mb-3 text-[12.5px] text-[#4B5563]">{selectedNode.summary}</p>
-                <div className="mb-3 grid grid-cols-3 gap-2 font-mono text-[11px] tabular-nums">
-                  <div className="rounded-lg border border-[#ECEAE3] bg-[#F7F6F2] px-2.5 py-2">
-                    <div className="text-[9.5px] uppercase text-[#6B7280]">Latency</div>
-                    <div className="mt-0.5 font-semibold text-[#111318]">{selectedNode.latencyMs}ms</div>
+                <p className="mb-3 text-[12.5px] text-[#5A5852]">{selectedNode.summary}</p>
+                <div className="mb-3 grid grid-cols-3 divide-x divide-[#E5E0D5] rounded-md border border-[#E5E0D5] bg-[#FFFFFF] font-mono text-[11px] tabular-nums">
+                  <div className="px-2.5 py-2">
+                    <div className="text-[9.5px] uppercase text-[#85827A]">Latency</div>
+                    <div className="mt-0.5 font-semibold text-[#171614]">{selectedNode.latencyMs}ms</div>
                   </div>
-                  <div className="rounded-lg border border-[#ECEAE3] bg-[#F7F6F2] px-2.5 py-2">
-                    <div className="text-[9.5px] uppercase text-[#6B7280]">Tokens</div>
-                    <div className="mt-0.5 font-semibold text-[#111318]">
+                  <div className="px-2.5 py-2">
+                    <div className="text-[9.5px] uppercase text-[#85827A]">Tokens</div>
+                    <div className="mt-0.5 font-semibold text-[#171614]">
                       {(selectedNode.tokensIn + selectedNode.tokensOut).toLocaleString('en-US')}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-[#ECEAE3] bg-[#F7F6F2] px-2.5 py-2">
-                    <div className="text-[9.5px] uppercase text-[#6B7280]">Est. Cost</div>
-                    <div className="mt-0.5 font-semibold text-[#111318]">${selectedNode.costUsd.toFixed(5)}</div>
+                  <div className="px-2.5 py-2">
+                    <div className="text-[9.5px] uppercase text-[#85827A]">Est. Cost</div>
+                    <div className="mt-0.5 font-semibold text-[#171614]">${selectedNode.costUsd.toFixed(5)}</div>
                   </div>
                 </div>
-                <pre className="code-surface max-h-56 overflow-auto rounded-lg border border-[#1F2937] bg-[#111827] p-3.5 font-mono text-[11px] leading-relaxed text-[#E5E7EB]">
+                <pre className="code-surface max-h-56 overflow-auto rounded-md border border-[#2C2925] bg-[#1C1A17] p-3.5 font-mono text-[11px] leading-relaxed text-[#E9E4D8]">
                   {JSON.stringify(selectedNode.payload, null, 2)}
                 </pre>
               </div>
@@ -493,12 +494,12 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
           )}
 
           {/* Token & Cost Pareto Breakdown */}
-          <div className="exec-card rounded-xl p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="font-serif text-[18px] leading-tight text-[#111318]">
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+            <div className="mb-3 flex items-center justify-between border-b border-[#E5E0D5] pb-2.5">
+              <span className="font-serif text-[19px] font-normal leading-tight text-[#171614]">
                 Token &amp; Cost Pareto by Agent
               </span>
-              <span className="font-mono text-[11.5px] font-semibold text-[#111318] tabular-nums">
+              <span className="font-mono text-[11.5px] font-semibold text-[#171614] tabular-nums">
                 ${result.metrics.totalCostUsd.toFixed(4)}
               </span>
             </div>
@@ -510,14 +511,14 @@ export function TraceWaterfallDag({ result }: TraceWaterfallDagProps) {
                   return (
                     <div key={n.nodeId} className="space-y-1">
                       <div className="flex items-center justify-between text-[11.5px]">
-                        <span className="font-medium text-[#111318]">{n.agent}</span>
-                        <span className="font-mono text-[#6B7280] tabular-nums">
+                        <span className="font-medium text-[#171614]">{n.agent}</span>
+                        <span className="font-mono text-[#85827A] tabular-nums">
                           {pct}% · {(n.tokensIn + n.tokensOut).toLocaleString('en-US')}t · ${n.costUsd.toFixed(4)}
                         </span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#ECEAE3]">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE6DC]">
                         <div
-                          className="h-full rounded-full bg-[#2563EB]"
+                          className="h-full rounded-full bg-[#B84A27]"
                           style={{ width: `${Math.max(3, pct)}%` }}
                         />
                       </div>

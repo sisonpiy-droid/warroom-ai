@@ -57,69 +57,74 @@ export function SavedDossiersView({
   const runB = dossiers.find((d) => d.runId === runBId) ?? dossiers[0];
 
   return (
-    <div className="space-y-5 pb-10">
-      <div className="exec-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-5">
-        <div>
-          <h2 className="font-serif text-[26px] leading-tight text-[#111318]">
-            Saved Dossiers &amp; Account Memory
-          </h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
-            Persisted locally in your workspace across reloads · {dossiers.length} dossier(s) across {domainMemory.length} unique domain(s).
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#6B7280]" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter account or trace..."
-              className="rounded-lg border border-[#D5D2C8] bg-white py-1.5 pl-8 pr-3 text-[12.5px] text-[#111318] placeholder-[#9CA3AF] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
-            />
+    <div className="space-y-6 pb-10">
+      <header className="border-b border-[#E5E0D5] pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#85827A]">
+              Archive Ledger · Local Account Memory
+            </div>
+            <h1 className="mt-2 font-serif text-[34px] font-normal leading-[1.12] tracking-[-0.01em] text-[#171614] sm:text-[38px]">
+              Saved Dossiers &amp; Account Memory
+            </h1>
+            <p className="mt-1.5 text-[14px] leading-[1.55] text-[#5A5852]">
+              Persisted locally in your workspace across reloads · {dossiers.length} dossier(s) across {domainMemory.length} unique domain(s).
+            </p>
           </div>
 
-          {dossiers.length >= 2 && (
-            <button
-              type="button"
-              onClick={() => setCompareMode((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] font-medium transition ${
-                compareMode
-                  ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]'
-                  : 'border-[#E5E3DC] bg-[#F7F6F2] text-[#111318] hover:border-[#D5D2C8] hover:bg-[#ECEAE3]'
-              }`}
-            >
-              <Scale className="h-3.5 w-3.5 text-[#2563EB]" />
-              A/B Compare
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#85827A]" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter account or trace..."
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] py-1.5 pl-8 pr-3 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
+              />
+            </div>
 
-          {dossiers.length > 0 && (
-            <button
-              type="button"
-              onClick={onClearAll}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E3DC] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#6B7280] transition hover:border-[#DC2626]/30 hover:bg-[#FEF2F2] hover:text-[#DC2626]"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Clear History
-            </button>
-          )}
+            {dossiers.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => setCompareMode((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-[12.5px] font-medium transition ${
+                  compareMode
+                    ? 'border-[#B84A27] bg-[#FAF0EC] text-[#B84A27]'
+                    : 'border-[#E5E0D5] bg-[#EAE6DC] text-[#171614] hover:bg-[#E1DCCF]'
+                }`}
+              >
+                <Scale className="h-3.5 w-3.5 text-[#B84A27]" />
+                A/B Compare
+              </button>
+            )}
+
+            {dossiers.length > 0 && (
+              <button
+                type="button"
+                onClick={onClearAll}
+                className="inline-flex items-center gap-1 rounded-md border border-[#E5E0D5] bg-[#FFFFFF] px-3 py-1.5 text-[12.5px] font-medium text-[#5A5852] transition hover:border-[#A62B2B]/35 hover:bg-[#FDF2F2] hover:text-[#A62B2B]"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Clear History
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      </header>
 
       {/* Inline A/B Compare Drawer */}
       {compareMode && runA && runB && (
-        <div className="exec-card rounded-xl p-5">
-          <div className="mb-3.5 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
+          <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>
-              <label className="mb-1 block font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#6B7280]">
+              <label className="mb-1 block font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
                 Baseline Run A
               </label>
               <select
                 value={runA.runId}
                 onChange={(e) => setRunAId(e.target.value)}
-                className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 font-mono text-[12px] text-[#111318] focus:border-[#2563EB] focus:outline-none"
+                className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
               >
                 {dossiers.map((r) => (
                   <option key={r.runId} value={r.runId}>
@@ -129,13 +134,13 @@ export function SavedDossiersView({
               </select>
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#6B7280]">
+              <label className="mb-1 block font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
                 Candidate Run B
               </label>
               <select
                 value={runB.runId}
                 onChange={(e) => setRunBId(e.target.value)}
-                className="w-full rounded-lg border border-[#D5D2C8] bg-white px-3 py-2 font-mono text-[12px] text-[#111318] focus:border-[#2563EB] focus:outline-none"
+                className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12px] text-[#171614] focus:border-[#B84A27] focus:outline-none"
               >
                 {dossiers.map((r) => (
                   <option key={r.runId} value={r.runId}>
@@ -146,36 +151,36 @@ export function SavedDossiersView({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-3 font-mono text-[11.5px] tabular-nums">
-              <div className="text-[10px] uppercase text-[#6B7280]">Critic Score</div>
-              <div className="mt-1 flex items-center gap-1.5 font-semibold text-[#111318]">
+          <div className="grid grid-cols-2 divide-y divide-[#E5E0D5] rounded-md border border-[#E5E0D5] bg-[#FFFFFF] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            <div className="p-3.5 font-mono text-[12px] tabular-nums">
+              <div className="text-[10px] uppercase text-[#85827A]">Critic Score</div>
+              <div className="mt-1 flex items-center gap-1.5 font-semibold text-[#171614]">
                 <span>{runA.finalCritique.totalScore}</span>
-                <ArrowRight className="h-3 w-3 text-[#2563EB]" />
+                <ArrowRight className="h-3 w-3 text-[#B84A27]" />
                 <span>{runB.finalCritique.totalScore}</span>
               </div>
             </div>
-            <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-3 font-mono text-[11.5px] tabular-nums">
-              <div className="text-[10px] uppercase text-[#6B7280]">Annual Value</div>
-              <div className="mt-1 flex items-center gap-1.5 font-semibold text-[#059669]">
+            <div className="p-3.5 font-mono text-[12px] tabular-nums">
+              <div className="text-[10px] uppercase text-[#85827A]">Annual Value</div>
+              <div className="mt-1 flex items-center gap-1.5 font-semibold text-[#2F6B4F]">
                 <span>{formatUsd(runA.strategist.roi.annualSavingsUsd)}</span>
-                <ArrowRight className="h-3 w-3 text-[#6B7280]" />
+                <ArrowRight className="h-3 w-3 text-[#85827A]" />
                 <span>{formatUsd(runB.strategist.roi.annualSavingsUsd)}</span>
               </div>
             </div>
-            <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-3 font-mono text-[11.5px] tabular-nums">
-              <div className="text-[10px] uppercase text-[#6B7280]">Iterations</div>
-              <div className="mt-1 flex items-center gap-1.5 font-semibold text-[#111318]">
+            <div className="p-3.5 font-mono text-[12px] tabular-nums">
+              <div className="text-[10px] uppercase text-[#85827A]">Iterations</div>
+              <div className="mt-1 flex items-center gap-1.5 font-semibold text-[#171614]">
                 <span>{runA.totalIterations}</span>
-                <ArrowRight className="h-3 w-3 text-[#2563EB]" />
+                <ArrowRight className="h-3 w-3 text-[#B84A27]" />
                 <span>{runB.totalIterations}</span>
               </div>
             </div>
-            <div className="rounded-xl border border-[#ECEAE3] bg-[#F7F6F2] p-3 font-mono text-[11.5px] tabular-nums">
-              <div className="text-[10px] uppercase text-[#6B7280]">Est. Cost</div>
-              <div className="mt-1 flex items-center gap-1.5 font-semibold text-[#111318]">
+            <div className="p-3.5 font-mono text-[12px] tabular-nums">
+              <div className="text-[10px] uppercase text-[#85827A]">Est. Cost</div>
+              <div className="mt-1 flex items-center gap-1.5 font-semibold text-[#171614]">
                 <span>${runA.metrics.totalCostUsd.toFixed(4)}</span>
-                <ArrowRight className="h-3 w-3 text-[#2563EB]" />
+                <ArrowRight className="h-3 w-3 text-[#B84A27]" />
                 <span>${runB.metrics.totalCostUsd.toFixed(4)}</span>
               </div>
             </div>
@@ -183,16 +188,16 @@ export function SavedDossiersView({
         </div>
       )}
 
-      {/* Account Memory Pills */}
+      {/* Account Memory Strip */}
       {domainMemory.length > 0 && (
-        <div className="exec-card flex flex-wrap items-center gap-2 rounded-xl px-4 py-3">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#E5E0D5] bg-[#FCFBF8] px-4 py-3">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#85827A]">
             Account Memory:
           </span>
           {domainMemory.map((m) => (
             <span
               key={m.domain}
-              className="rounded-full border border-[#E5E3DC] bg-[#F7F6F2] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#111318] tabular-nums"
+              className="rounded border border-[#E5E0D5] bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#171614] tabular-nums"
             >
               {m.domain} · {m.count} run{m.count > 1 ? 's' : ''} · {m.lastScore}/100
             </span>
@@ -201,67 +206,67 @@ export function SavedDossiersView({
       )}
 
       {/* Dossiers Table */}
-      <div className="exec-card overflow-x-auto rounded-xl">
+      <div className="overflow-x-auto rounded-md border border-[#E5E0D5] bg-[#FFFFFF]">
         {filtered.length === 0 ? (
-          <div className="px-4 py-14 text-center text-[13px] text-[#6B7280]">
+          <div className="px-4 py-14 text-center text-[13px] text-[#85827A]">
             No saved dossiers yet. Run an intelligence loop in Workspace or Batch Queue to persist account dossiers.
           </div>
         ) : (
           <table className="w-full min-w-[760px] border-collapse text-left text-[12.5px]">
             <thead>
-              <tr className="border-b border-[#E5E3DC] bg-[#F7F6F2] font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">
-                <th className="px-4 py-3">Account &amp; Trace</th>
-                <th className="px-4 py-3">Persona</th>
-                <th className="px-4 py-3">Critic</th>
-                <th className="px-4 py-3">ROI</th>
-                <th className="px-4 py-3">Live HTML</th>
-                <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3 text-right">Action</th>
+              <tr className="border-b border-[#E5E0D5] bg-[#FCFBF8] font-mono text-[10px] uppercase tracking-[0.08em] text-[#85827A]">
+                <th className="px-5 py-3 font-medium">Account &amp; Trace</th>
+                <th className="px-4 py-3 font-medium">Persona</th>
+                <th className="px-4 py-3 font-medium">Critic</th>
+                <th className="px-4 py-3 font-medium">ROI</th>
+                <th className="px-4 py-3 font-medium">Live HTML</th>
+                <th className="px-4 py-3 font-medium">Timestamp</th>
+                <th className="px-5 py-3 text-right font-medium">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECEAE3]">
+            <tbody className="divide-y divide-[#EDE9DF]">
               {filtered.map((r) => (
-                <tr key={r.runId} className="transition hover:bg-[#F7F6F2]/70">
-                  <td className="px-4 py-3">
-                    <div className="font-semibold text-[#111318]">{r.input.companyName}</div>
-                    <div className="font-mono text-[10.5px] text-[#6B7280]">
+                <tr key={r.runId} className="transition hover:bg-[#FCFBF8]">
+                  <td className="px-5 py-3">
+                    <div className="font-semibold text-[#171614]">{r.input.companyName}</div>
+                    <div className="font-mono text-[10.5px] text-[#85827A]">
                       {r.scout.domain} · {r.traceId}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-[#4B5563]">{r.input.targetPersona}</td>
+                  <td className="px-4 py-3 text-[#5A5852]">{r.input.targetPersona}</td>
                   <td className="px-4 py-3 font-mono tabular-nums">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-semibold ${
                         r.converged
-                          ? 'border-[#059669]/25 bg-[#ECFDF5] text-[#059669]'
-                          : 'border-[#EA580C]/25 bg-[#FFF7ED] text-[#EA580C]'
+                          ? 'border-[#2F6B4F]/30 bg-[#EEF5F1] text-[#2F6B4F]'
+                          : 'border-[#9A6700]/30 bg-[#FDF8E8] text-[#9A6700]'
                       }`}
                     >
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
-                          r.converged ? 'bg-[#059669]' : 'bg-[#EA580C]'
+                          r.converged ? 'bg-[#2F6B4F]' : 'bg-[#9A6700]'
                         }`}
                       />
                       {r.finalCritique.totalScore}/100
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-mono font-medium text-[#059669] tabular-nums">
+                  <td className="px-4 py-3 font-mono font-medium text-[#2F6B4F] tabular-nums">
                     {formatUsd(r.strategist.roi.annualSavingsUsd)}/yr
                   </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#4B5563]">
+                  <td className="px-4 py-3 font-mono text-[11px] text-[#5A5852]">
                     {r.scout.liveFetch.reachable
                       ? `HTTP ${r.scout.liveFetch.httpStatus} (${r.scout.liveFetch.extractedQuotes.length}q)`
                       : r.scout.liveFetch.status}
                   </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#6B7280] tabular-nums">
+                  <td className="px-4 py-3 font-mono text-[11px] text-[#85827A] tabular-nums">
                     {new Date(r.createdAt).toLocaleString()}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-5 py-3 text-right">
                     <div className="inline-flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => onOpenDossier(r)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#2563EB]/25 bg-[#EFF6FF] px-2.5 py-1 text-[11.5px] font-medium text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white"
+                        className="inline-flex items-center gap-1 rounded border border-[#B84A27]/35 bg-[#FAF0EC] px-2.5 py-1 text-[11.5px] font-medium text-[#B84A27] transition hover:bg-[#B84A27] hover:text-[#FCFBF8]"
                       >
                         Open
                         <ExternalLink className="h-3 w-3" />
@@ -269,7 +274,7 @@ export function SavedDossiersView({
                       <button
                         type="button"
                         onClick={() => onDeleteDossier(r.runId)}
-                        className="rounded-lg p-1.5 text-[#6B7280] transition hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+                        className="rounded p-1.5 text-[#85827A] transition hover:bg-[#FDF2F2] hover:text-[#A62B2B]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
