@@ -1,26 +1,54 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolvePrincipal } from '@/lib/platform/auth';
+import { assertRole, resolvePrincipal } from '@/lib/platform/auth';
 import { listEvidenceForPrincipal, recordEvidence } from '@/lib/platform/evidence';
 import type { EvidenceClassification, EvidenceRecord } from '@/lib/platform/types';
 
-export async function GET(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
-  const entityId = req.nextUrl.searchParams.get('entityId') || undefined;
-  const classification = (req.nextUrl.searchParams.get('classification') || undefined) as
-    | EvidenceClassification
-    | undefined;
-  const query = req.nextUrl.searchParams.get('q') || undefined;
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-  const data = await listEvidenceForPrincipal(principal, {
-    entityId,
-    classification,
-    query,
-  });
-  return NextResponse.json(data);
+export async function GET(req: NextRequest) {
+  try {
+    const principal = await resolvePrincipal(req);
+    const entityId = req.nextUrl.searchParams.get('entityId') || undefined;
+    const classification = (req.nextUrl.searchParams.get('classification') || undefined) as
+      | EvidenceClassification
+      | undefined;
+    const query = req.nextUrl.searchParams.get('q') || undefined;
+
+    const data = await listEvidenceForPrincipal(principal, {
+      entityId,
+      classification,
+      query,
+    });
+    return NextResponse.json(data);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to load evidence.' },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
+  let principal: Awaited<ReturnType<typeof resolvePrincipal>>;
+  try {
+    principal = await resolvePrincipal(req);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Session resolution failed.' },
+      { status: 500 }
+    );
+  }
+  if (principal.authenticated) {
+    try {
+      assertRole(principal, 'analyst');
+    } catch (err) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : 'Forbidden' },
+        { status: 403 }
+      );
+    }
+  }
   let body: {
     entityId?: string;
     restrictedRoomId?: string;

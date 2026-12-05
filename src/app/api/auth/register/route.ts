@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { registerUserAndOrg, setSessionCookie } from '@/lib/platform/auth';
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 export async function POST(req: NextRequest) {
   let body: { email?: string; password?: string; displayName?: string; orgName?: string };
   try {

@@ -7,15 +7,23 @@ import {
 } from '@/lib/platform/integrations';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
-  const integrations = await listOrgIntegrations(principal);
-  return NextResponse.json({
-    orgId: principal.orgId,
-    authenticated: principal.authenticated,
-    integrations,
-  });
+  try {
+    const principal = await resolvePrincipal(req);
+    const integrations = await listOrgIntegrations(principal);
+    return NextResponse.json({
+      orgId: principal.orgId,
+      authenticated: principal.authenticated,
+      integrations,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to load integrations.' },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -24,14 +32,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: originCheck.reason }, { status: 403 });
   }
 
-  const principal = await resolvePrincipal(req);
+  let principal: Awaited<ReturnType<typeof resolvePrincipal>>;
   try {
-    assertRole(principal, 'partner');
+    principal = await resolvePrincipal(req);
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Forbidden' },
-      { status: principal.authenticated ? 403 : 401 }
+      { error: err instanceof Error ? err.message : 'Session resolution failed.' },
+      { status: 500 }
     );
+  }
+  if (principal.authenticated) {
+    try {
+      assertRole(principal, 'partner');
+    } catch (err) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : 'Forbidden' },
+        { status: 403 }
+      );
+    }
   }
 
   let body: {

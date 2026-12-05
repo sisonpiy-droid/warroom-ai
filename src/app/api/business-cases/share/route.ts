@@ -18,10 +18,17 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
-  const accountId = req.nextUrl.searchParams.get('accountId')?.trim() || undefined;
-  const links = await listOrgShareLinks(principal, accountId);
-  return NextResponse.json({ links });
+  try {
+    const principal = await resolvePrincipal(req);
+    const accountId = req.nextUrl.searchParams.get('accountId')?.trim() || undefined;
+    const links = await listOrgShareLinks(principal, accountId);
+    return NextResponse.json({ links });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to load share links.' },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {

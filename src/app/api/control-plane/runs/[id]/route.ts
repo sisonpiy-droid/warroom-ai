@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { resolvePrincipal } from '@/lib/platform/auth';
 import { controlRunLifecycle } from '@/lib/platform/controlPlane';
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }

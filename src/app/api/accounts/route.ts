@@ -28,48 +28,65 @@ import { listEvidenceForPrincipal } from '@/lib/platform/evidence';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 function mapErrorStatus(msg: string): number {
+  if (msg.startsWith('UNAUTHORIZED')) return 401;
   if (msg.startsWith('FORBIDDEN')) return 403;
   if (/not found|access denied/i.test(msg)) return 404;
   return 400;
 }
 
 export async function GET(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
-  const accountId = req.nextUrl.searchParams.get('id')?.trim();
+  try {
+    const principal = await resolvePrincipal(req);
+    const accountId = req.nextUrl.searchParams.get('id')?.trim();
 
-  if (accountId) {
-    const account = await getAccountById(principal, accountId);
-    if (!account) {
-      return NextResponse.json(
-        { error: 'Account digital twin not found in your organisation scope.' },
-        { status: 404 }
-      );
+    if (accountId) {
+      const account = await getAccountById(principal, accountId);
+      if (!account) {
+        return NextResponse.json(
+          { error: 'Account digital twin not found in your organisation scope.' },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json({
+        account,
+        principal: {
+          orgId: principal.orgId,
+          orgName: principal.orgName,
+          role: principal.role,
+        },
+      });
     }
+
+    const data = await listAccountsForOrg(principal);
     return NextResponse.json({
-      account,
+      ...data,
       principal: {
         orgId: principal.orgId,
         orgName: principal.orgName,
         role: principal.role,
       },
     });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to load accounts.' },
+      { status: 500 }
+    );
   }
-
-  const data = await listAccountsForOrg(principal);
-  return NextResponse.json({
-    ...data,
-    principal: {
-      orgId: principal.orgId,
-      orgName: principal.orgName,
-      role: principal.role,
-    },
-  });
 }
 
 export async function POST(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
+  let principal: Awaited<ReturnType<typeof resolvePrincipal>>;
+  try {
+    principal = await resolvePrincipal(req);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Session resolution failed.' },
+      { status: 500 }
+    );
+  }
   let body: CreateAccountInput;
   try {
     body = (await req.json()) as CreateAccountInput;
@@ -119,7 +136,15 @@ type PatchPayload =
     };
 
 export async function PATCH(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
+  let principal: Awaited<ReturnType<typeof resolvePrincipal>>;
+  try {
+    principal = await resolvePrincipal(req);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Session resolution failed.' },
+      { status: 500 }
+    );
+  }
   let body: PatchPayload;
   try {
     body = (await req.json()) as PatchPayload;

@@ -23,7 +23,7 @@ import { safeFetchExternal, type SafeFetchResult } from '../platform/ssrf';
 import {
   getDomainRecord,
   listDomainRecords,
-  loadPlatformState,
+  loadOrgMemoriesAndEvidence,
   upsertDomainRecord,
 } from '../platform/store';
 import type { IntegrationConnection, RequestPrincipal } from '../platform/types';
@@ -150,7 +150,7 @@ export type CustomHttpFetcher = (
 
 export interface CalendarAttendeeInput {
   name?: string;
-  email: string;
+  email?: string;
   title?: string;
   responseStatus?: string;
 }
@@ -511,7 +511,8 @@ function extractCorporateDomains(attendees: CalendarAttendeeInput[]): string[] {
   ]);
   const domains: string[] = [];
   for (const att of attendees) {
-    const email = (att.email || '').trim().toLowerCase();
+    if (!att || typeof att !== 'object') continue;
+    const email = String(att.email ?? '').trim().toLowerCase();
     const parts = email.split('@');
     if (parts.length === 2 && parts[1] && !genericDomains.has(parts[1])) {
       if (!domains.includes(parts[1])) domains.push(parts[1]);
@@ -565,8 +566,11 @@ export async function ingestCalendarEventAndBuildBrief(
 
   // Locate matching org-scoped Account Digital Twin
   const { accounts } = await listAccountsForOrg(principal);
-  const attendeeDomains = extractCorporateDomains(payload.attendees || []);
-  const requestedDomain = (payload.companyDomain || '').trim().toLowerCase().replace(/^www\./, '');
+  const safeAttendees = (Array.isArray(payload.attendees) ? payload.attendees : []).filter(
+    (a): a is CalendarAttendeeInput => Boolean(a && typeof a === 'object')
+  );
+  const attendeeDomains = extractCorporateDomains(safeAttendees);
+  const requestedDomain = String(payload.companyDomain ?? '').trim().toLowerCase().replace(/^www\./, '');
 
   const matchedAccount =
     (payload.accountId ? accounts.find((a) => a.id === payload.accountId) : undefined) ||
@@ -578,25 +582,29 @@ export async function ingestCalendarEventAndBuildBrief(
     ) ||
     null;
 
-  const state = await loadPlatformState();
-  const scopedEvidence = state.evidence.filter(
+  const { evidence: orgEvidence } = await loadOrgMemoriesAndEvidence(principal.orgId);
+  const scopedEvidence = orgEvidence.filter(
     (e) =>
       e.orgId === principal.orgId &&
       (!matchedAccount?.entityId || e.entityId === matchedAccount.entityId)
   );
 
   // Map calendar attendees strictly against verified vs inferred stakeholders (never fabricate titles)
-  const attendeeMapping: PreMeetingBriefRecord['attendeeMapping'] = (payload.attendees || []).map(
+  const attendeeMapping: PreMeetingBriefRecord['attendeeMapping'] = safeAttendees.map(
     (att) => {
-      const attName = (att.name || '').trim() || att.email.split('@')[0];
+      const normalizedEmail = String(att.email ?? '').trim().toLowerCase();
+      const rawName = String(att.name ?? '').trim();
+      const normalizedTitle = String(att.title ?? '').trim();
+      const attName =
+        rawName || (normalizedEmail ? normalizedEmail.split('@')[0] : 'Unidentified Attendee');
       const match = matchedAccount?.stakeholders.find(
         (s) =>
-          s.name.toLowerCase() === attName.toLowerCase() ||
-          (att.title && s.title.toLowerCase() === att.title.trim().toLowerCase())
+          (attName && s.name.toLowerCase() === attName.toLowerCase()) ||
+          (normalizedTitle && s.title.toLowerCase() === normalizedTitle.toLowerCase())
       );
       if (match) {
         return {
-          email: att.email.trim().toLowerCase(),
+          email: normalizedEmail,
           name: match.name,
           matchedStakeholderId: match.id,
           role: match.role,
@@ -609,9 +617,9 @@ export async function ingestCalendarEventAndBuildBrief(
         };
       }
       return {
-        email: att.email.trim().toLowerCase(),
+        email: normalizedEmail,
         name: attName,
-        role: att.title?.trim() || 'Unverified Calendar Attendee',
+        role: normalizedTitle || 'Unverified Calendar Attendee',
         verificationStatus: 'unmapped_calendar_attendee',
         stance: 'unknown',
         sourceNote:
@@ -741,6 +749,10 @@ export async function ingestCalendarEventAndBuildBrief(
   }
 
   const now = new Date().toISOString();
+  const scheduledStart =
+    payload.startTime && Number.isFinite(Date.parse(payload.startTime))
+      ? payload.startTime
+      : now;
   const briefId = `brf_${crypto.randomBytes(5).toString('hex')}`;
   const brief: PreMeetingBriefRecord = {
     id: briefId,
@@ -751,7 +763,7 @@ export async function ingestCalendarEventAndBuildBrief(
     provider: payload.provider,
     calendarEventId: eventId,
     meetingTitle,
-    scheduledStart: payload.startTime,
+    scheduledStart,
     scheduledEnd: payload.endTime,
     meetingUrl: payload.meetingUrl,
     headline: `${meetingTitle} — ${companyName} (${verifiedEvidenceSummary.length} evidence item(s), ${openHypothesesToValidate.length} open hypothesis(es))`,

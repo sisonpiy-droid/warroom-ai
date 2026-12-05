@@ -8,6 +8,7 @@ import {
 } from '@/lib/platform/monitor';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 /**
  * GET /api/monitor/tick

@@ -9,6 +9,7 @@ import { verifySameOriginRequest } from '@/lib/platform/crypto';
 import type { AgentRunRecord, LoopType, RunTrigger } from '@/lib/platform/types';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const principal = await resolvePrincipal(req);

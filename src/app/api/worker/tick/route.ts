@@ -4,6 +4,7 @@ import { claimAndExecutePendingRuns } from '@/lib/platform/controlPlane';
 import { isAuthorizedSchedulerRequest } from '@/lib/platform/crypto';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 /**
  * Durable Background Job Worker Tick Endpoint.

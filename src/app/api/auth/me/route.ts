@@ -4,6 +4,7 @@ import { isEncryptionKeyConfigured } from '@/lib/platform/crypto';
 import { getDbStatusSummary, getStorageMode } from '@/lib/platform/store';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const principal = await resolvePrincipal(req);

@@ -310,7 +310,7 @@ export function SettingsView({
                       onChange={(e) => setDraftLlm({ ...draftLlm, apiKey: e.target.value })}
                       placeholder={
                         draftLlm.provider === 'gemini'
-                          ? 'AIza...'
+                          ? 'sk-or-v1-... (OpenRouter API Key)'
                           : draftLlm.provider === 'anthropic'
                             ? 'sk-ant-...'
                             : 'sk-...'
@@ -575,14 +575,14 @@ export function SettingsView({
                 </label>
                 <input
                   type="number"
-                  min={15000}
+                  min={0}
                   max={2000000}
-                  step={10000}
+                  step={5000}
                   value={draftSeller.defaultAcvUsd}
                   onChange={(e) =>
                     setDraftSeller({
                       ...draftSeller,
-                      defaultAcvUsd: Number(e.target.value) || 140000,
+                      defaultAcvUsd: Math.max(0, Number(e.target.value) || 0),
                     })
                   }
                   className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] tabular-nums focus:border-[#B84A27] focus:outline-none"

@@ -19,23 +19,30 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
-  const accountId = req.nextUrl.searchParams.get('accountId')?.trim();
-  if (!accountId) {
-    return NextResponse.json({
-      record: null,
-      report: calculateCfoBusinessCase(createEmptyBusinessCaseLabInputs()),
-    });
-  }
+  try {
+    const principal = await resolvePrincipal(req);
+    const accountId = req.nextUrl.searchParams.get('accountId')?.trim();
+    if (!accountId) {
+      return NextResponse.json({
+        record: null,
+        report: calculateCfoBusinessCase(createEmptyBusinessCaseLabInputs()),
+      });
+    }
 
-  const found = await getOrgCfoBusinessCase(principal, accountId);
-  if (!found) {
-    return NextResponse.json({
-      record: null,
-      report: calculateCfoBusinessCase(createEmptyBusinessCaseLabInputs()),
-    });
+    const found = await getOrgCfoBusinessCase(principal, accountId);
+    if (!found) {
+      return NextResponse.json({
+        record: null,
+        report: calculateCfoBusinessCase(createEmptyBusinessCaseLabInputs()),
+      });
+    }
+    return NextResponse.json(found);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to load CFO business case.' },
+      { status: 500 }
+    );
   }
-  return NextResponse.json(found);
 }
 
 export async function POST(req: NextRequest) {

@@ -66,6 +66,7 @@ interface WorkspaceViewProps {
   onSendWebhook: (run: RunResult) => void;
   sellerProfile: SellerProfile;
   onChangeOutreachTone: (tone: OutreachTone) => void;
+  onSaveSellerProfile?: (next: SellerProfile) => void;
   onCustomizeBusiness: () => void;
 }
 
@@ -137,9 +138,11 @@ export function WorkspaceView({
   onSendWebhook,
   sellerProfile,
   onChangeOutreachTone,
+  onSaveSellerProfile,
   onCustomizeBusiness,
 }: WorkspaceViewProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showSellerEditor, setShowSellerEditor] = useState(false);
   const [channel, setChannel] = useState<'email' | 'linkedin' | 'memo' | 'battlecard'>('email');
   const [selectedEvidenceId, setSelectedEvidenceId] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -348,19 +351,89 @@ export function WorkspaceView({
           </div>
         </form>
 
-        {/* Workspace Seller Summary */}
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0D5] pt-3">
-          <span className="text-[12px] text-[#85827A]">
-            Enter any real public company URL above — zero hardcoded fake prospect accounts.
-          </span>
-          <span className="font-mono text-[11px] text-[#85827A]">
-            Seller:{' '}
-            <span className="font-medium text-[#171614]">
-              {sellerProfile.companyName || 'Configure in Settings'}
-              {sellerProfile.sellerProduct ? ` · ${sellerProfile.sellerProduct}` : ''}
-            </span>
-          </span>
-        </div>
+        {/* Workspace Seller Summary & Inline Pitch Setup */}
+        {(() => {
+          const sellerReady =
+            sellerProfile.sellerProduct.trim().length >= 2 &&
+            sellerProfile.sellerValueProp.trim().length >= 10;
+          const editorOpen = !sellerReady || showSellerEditor;
+          return (
+            <div className="mt-3.5 border-t border-[#E5E0D5] pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[12px] text-[#85827A]">
+                  Enter any real public company URL above — zero hardcoded fake prospect accounts.
+                </span>
+                <div className="flex items-center gap-2.5">
+                  <span className="font-mono text-[11px] text-[#85827A]">
+                    Seller:{' '}
+                    <span className="font-medium text-[#171614]">
+                      {sellerProfile.companyName || sellerProfile.sellerProduct || 'Not configured yet'}
+                      {sellerProfile.companyName && sellerProfile.sellerProduct
+                        ? ` · ${sellerProfile.sellerProduct}`
+                        : ''}
+                    </span>
+                  </span>
+                  {onSaveSellerProfile && (
+                    <button
+                      type="button"
+                      onClick={() => setShowSellerEditor((v) => !v)}
+                      className="rounded border border-[#E5E0D5] bg-[#EAE6DC] px-2 py-0.5 text-[11px] font-medium text-[#171614] hover:bg-[#E1DCCF]"
+                    >
+                      {editorOpen && sellerReady ? 'Hide Pitch' : 'Edit Pitch'}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {editorOpen && onSaveSellerProfile && (
+                <div className="mt-3 grid grid-cols-1 gap-2.5 rounded-md border border-[#E5E0D5] bg-[#F5F3EC] p-3.5 sm:grid-cols-12">
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#85827A]">
+                      Your Company
+                    </label>
+                    <input
+                      type="text"
+                      value={sellerProfile.companyName}
+                      onChange={(e) =>
+                        onSaveSellerProfile({ ...sellerProfile, companyName: e.target.value })
+                      }
+                      placeholder="e.g. Acme Systems"
+                      className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#85827A]">
+                      Your Product *
+                    </label>
+                    <input
+                      type="text"
+                      value={sellerProfile.sellerProduct}
+                      onChange={(e) =>
+                        onSaveSellerProfile({ ...sellerProfile, sellerProduct: e.target.value })
+                      }
+                      placeholder="e.g. Cloud Cost Governance"
+                      className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-6">
+                    <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#85827A]">
+                      Value Proposition (10+ chars) *
+                    </label>
+                    <input
+                      type="text"
+                      value={sellerProfile.sellerValueProp}
+                      onChange={(e) =>
+                        onSaveSellerProfile({ ...sellerProfile, sellerValueProp: e.target.value })
+                      }
+                      placeholder="Describe the concrete problem your product solves for this buyer..."
+                      className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-2.5 py-1.5 text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Collapsible Run Controls */}
         {showAdvanced && (
@@ -374,12 +447,15 @@ export function WorkspaceView({
               </label>
               <input
                 type="number"
-                min={15000}
+                min={0}
                 max={2000000}
-                step={10000}
+                step={5000}
                 value={form.dealSizeAcvUsd}
                 onChange={(e) =>
-                  onChangeForm({ ...form, dealSizeAcvUsd: Number(e.target.value) || 140000 })
+                  onChangeForm({
+                    ...form,
+                    dealSizeAcvUsd: Math.max(0, Number(e.target.value) || 0),
+                  })
                 }
                 className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-1.5 font-mono text-[12px] text-[#171614] tabular-nums focus:border-[#B84A27] focus:outline-none"
               />

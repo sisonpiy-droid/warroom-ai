@@ -81,15 +81,15 @@ export default function SharedProspectBusinessCasePage() {
       setSharedCase(sc);
       setDraftInputs(sc.report.inputs);
       setDirtyFields(new Set());
-      if (sc.prospectName && !actorName) {
-        setActorName(sc.prospectName);
+      if (sc.prospectName) {
+        setActorName((prev) => prev || sc.prospectName || '');
       }
     } catch {
       setErrorState({ message: 'Network error loading shared business case.' });
     } finally {
       setLoading(false);
     }
-  }, [rawToken, actorName]);
+  }, [rawToken]);
 
   useEffect(() => {
     void loadSharedCase();

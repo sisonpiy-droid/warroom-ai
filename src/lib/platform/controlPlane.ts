@@ -7,11 +7,16 @@ import { getDb } from './db';
 import { callGoogleViaOpenRouter, isOpenRouterConfigured, VERIFIED_GOOGLE_MODELS } from './openrouter';
 import { extractCanonicalReadableText, safeFetchExternal } from './ssrf';
 import {
-  appendAuditLog,
   canPrincipalAccessRecord,
+  findRunByIdempotencyKey,
   hasRoleAtLeast,
-  loadPlatformState,
-  mutatePlatformState,
+  insertSingleAuditLogRow,
+  insertSingleEvidenceRow,
+  insertSingleMemoryRow,
+  listOrgAgentRuns,
+  loadOrgMemoriesAndEvidence,
+  loadSingleAgentRun,
+  upsertSingleAgentRun,
 } from './store';
 import type {
   AgentCapabilityDef,
@@ -507,8 +512,8 @@ export async function listControlPlaneRuns(
     deadLetter: number;
   };
 }> {
-  const state = await loadPlatformState();
-  const accessible = state.runs.filter((r) => canPrincipalAccessRecord(principal, r));
+  const orgRuns = await listOrgAgentRuns(principal.orgId);
+  const accessible = orgRuns.filter((r) => canPrincipalAccessRecord(principal, r));
 
   const summary = {
     total: accessible.length,
@@ -558,19 +563,20 @@ export async function createControlPlaneRun(
     maxToolCalls: Math.max(1, Math.min(40, input.budget?.maxToolCalls ?? DEFAULT_BUDGET.maxToolCalls)),
   };
 
-  const created = await mutatePlatformState((state) => {
+  const db = await getDb();
+  const created = await db.transaction(async (tx) => {
     if (input.idempotencyKey) {
-      const existing = state.runs.find(
-        (r) => r.orgId === principal.orgId && r.idempotencyKey === input.idempotencyKey
-      );
+      const existing = await findRunByIdempotencyKey(principal.orgId, input.idempotencyKey, tx);
       if (existing) {
         return { run: structuredClone(existing), deduplicated: true };
       }
     }
 
-    const activeCount = state.runs.filter(
-      (r) => r.orgId === principal.orgId && r.state === 'running'
-    ).length;
+    const activeRes = await tx.query<{ cnt: number | string }>(
+      "SELECT COUNT(*) AS cnt FROM agent_runs WHERE org_id = $1 AND state = 'running'",
+      [principal.orgId]
+    );
+    const activeCount = Number(activeRes.rows[0]?.cnt ?? 0);
     if (activeCount >= MAX_CONCURRENT_RUNS_PER_ORG) {
       throw new Error(
         `CONCURRENCY_LIMIT: Organisation already has ${activeCount} running workflow(s) (max ${MAX_CONCURRENT_RUNS_PER_ORG}).`
@@ -664,21 +670,24 @@ export async function createControlPlaneRun(
       updatedAt: now,
     };
 
-    state.runs.unshift(run);
-    appendAuditLog(state, {
-      orgId: principal.orgId,
-      actorId: principal.userId,
-      actorRole: principal.role,
-      action: 'control_plane.run_created',
-      resourceType: 'agent_run',
-      resourceId: run.id,
-      details: {
-        loopType: run.loopType,
-        workflowType: run.workflowType,
-        trigger: run.trigger,
-        stepHandlers: run.steps.map((s) => s.handlerKey),
+    await upsertSingleAgentRun(run, tx);
+    await insertSingleAuditLogRow(
+      {
+        orgId: principal.orgId,
+        actorId: principal.userId,
+        actorRole: principal.role,
+        action: 'control_plane.run_created',
+        resourceType: 'agent_run',
+        resourceId: run.id,
+        details: {
+          loopType: run.loopType,
+          workflowType: run.workflowType,
+          trigger: run.trigger,
+          stepHandlers: run.steps.map((s) => s.handlerKey),
+        },
       },
-    });
+      tx
+    );
 
     return { run: structuredClone(run), deduplicated: false };
   });
@@ -699,8 +708,9 @@ export async function executeRunWithLease(
   const startWall = performance.now();
   const leaseExpiry = new Date(Date.now() + DEFAULT_LEASE_MS).toISOString();
 
-  const acquired = await mutatePlatformState((state) => {
-    const run = state.runs.find((r) => r.id === runId);
+  const db = await getDb();
+  const acquired = await db.transaction(async (tx) => {
+    const run = await loadSingleAgentRun(runId, tx);
     if (!run) return null;
     if (
       run.state === 'cancelled' ||
@@ -725,6 +735,7 @@ export async function executeRunWithLease(
     run.leaseOwner = workerId;
     run.leaseExpiresAt = leaseExpiry;
     run.updatedAt = new Date().toISOString();
+    await upsertSingleAgentRun(run, tx);
     return { run: structuredClone(run), leased: true };
   });
 
@@ -735,8 +746,7 @@ export async function executeRunWithLease(
   const maxSteps = options?.maxStepsPerTick ?? 100;
 
   while (stepsExecutedThisTick < maxSteps) {
-    const state = await loadPlatformState();
-    const run = state.runs.find((r) => r.id === runId);
+    const run = await loadSingleAgentRun(runId);
     if (!run || run.state !== 'running') return run ? structuredClone(run) : null;
 
     const nextIdx = run.steps.findIndex((s) => s.status === 'pending' || s.status === 'running');
@@ -749,8 +759,8 @@ export async function executeRunWithLease(
       run.resourceUsage.toolCallsUsed >= run.budget.maxToolCalls ||
       performance.now() - startWall > run.budget.maxElapsedMs
     ) {
-      await mutatePlatformState((st) => {
-        const r = st.runs.find((x) => x.id === runId);
+      await db.transaction(async (tx) => {
+        const r = await loadSingleAgentRun(runId, tx);
         if (!r) return;
         for (const s of r.steps) {
           if (s.status === 'pending') s.status = 'skipped';
@@ -760,13 +770,14 @@ export async function executeRunWithLease(
         r.leaseOwner = null;
         r.leaseExpiresAt = null;
         r.updatedAt = new Date().toISOString();
+        await upsertSingleAgentRun(r, tx);
       });
       break;
     }
 
     if (run.approvalRequired && !run.approvedBy && nextIdx === run.steps.length - 1) {
-      const gated = await mutatePlatformState((st) => {
-        const r = st.runs.find((x) => x.id === runId);
+      const gated = await db.transaction(async (tx) => {
+        const r = await loadSingleAgentRun(runId, tx);
         if (!r) return null;
         r.steps[nextIdx].status = 'awaiting_approval';
         r.state = 'awaiting_approval';
@@ -774,6 +785,7 @@ export async function executeRunWithLease(
         r.leaseOwner = null;
         r.leaseExpiresAt = null;
         r.updatedAt = new Date().toISOString();
+        await upsertSingleAgentRun(r, tx);
         return structuredClone(r);
       });
       return gated;
@@ -791,8 +803,8 @@ export async function executeRunWithLease(
     }
 
     if (missingDep) {
-      const blocked = await mutatePlatformState((st) => {
-        const r = st.runs.find((x) => x.id === runId);
+      const blocked = await db.transaction(async (tx) => {
+        const r = await loadSingleAgentRun(runId, tx);
         if (!r) return null;
         const target = r.steps[nextIdx];
         target.status = 'blocked';
@@ -806,6 +818,7 @@ export async function executeRunWithLease(
         r.leaseOwner = null;
         r.leaseExpiresAt = null;
         r.updatedAt = new Date().toISOString();
+        await upsertSingleAgentRun(r, tx);
         return structuredClone(r);
       });
       return blocked;
@@ -813,8 +826,8 @@ export async function executeRunWithLease(
 
     const handler = stepHandlerRegistry.get(step.handlerKey);
     if (!handler) {
-      const failed = await mutatePlatformState((st) => {
-        const r = st.runs.find((x) => x.id === runId);
+      const failed = await db.transaction(async (tx) => {
+        const r = await loadSingleAgentRun(runId, tx);
         if (!r) return null;
         const target = r.steps[nextIdx];
         target.status = 'failed';
@@ -829,6 +842,7 @@ export async function executeRunWithLease(
         r.leaseOwner = null;
         r.leaseExpiresAt = null;
         r.updatedAt = new Date().toISOString();
+        await upsertSingleAgentRun(r, tx);
         return structuredClone(r);
       });
       return failed;
@@ -836,13 +850,14 @@ export async function executeRunWithLease(
 
     const stepStartedAt = new Date().toISOString();
     const stepT0 = performance.now();
-    await mutatePlatformState((st) => {
-      const r = st.runs.find((x) => x.id === runId);
+    await db.transaction(async (tx) => {
+      const r = await loadSingleAgentRun(runId, tx);
       if (!r) return;
       r.steps[nextIdx].status = 'running';
       r.steps[nextIdx].startedAt = stepStartedAt;
       r.leaseExpiresAt = new Date(Date.now() + DEFAULT_LEASE_MS).toISOString();
       r.updatedAt = stepStartedAt;
+      await upsertSingleAgentRun(r, tx);
     });
 
     const principalScope = {
@@ -850,8 +865,9 @@ export async function executeRunWithLease(
       role: 'analyst' as const,
       restrictedRoomIds: run.restrictedRoomId ? [run.restrictedRoomId] : [],
     };
-    const scopedMemories = state.memories.filter((m) => canPrincipalAccessRecord(principalScope, m));
-    const scopedEvidence = state.evidence.filter((e) => canPrincipalAccessRecord(principalScope, e));
+    const { memories: orgMemories, evidence: orgEvidence } = await loadOrgMemoriesAndEvidence(run.orgId);
+    const scopedMemories = orgMemories.filter((m) => canPrincipalAccessRecord(principalScope, m));
+    const scopedEvidence = orgEvidence.filter((e) => canPrincipalAccessRecord(principalScope, e));
 
     const newlyRecordedEvidenceIds: string[] = [];
 
@@ -888,9 +904,7 @@ export async function executeRunWithLease(
           reviewStatus: 'unreviewed',
           contentHash,
         };
-        await mutatePlatformState((st) => {
-          st.evidence.unshift(rec);
-        });
+        await insertSingleEvidenceRow(rec);
         newlyRecordedEvidenceIds.push(rec.id);
         scopedEvidence.unshift(rec);
         return rec;
@@ -910,9 +924,7 @@ export async function executeRunWithLease(
           createdBy: `agent:${step.agentId}`,
           createdAt: new Date().toISOString(),
         };
-        await mutatePlatformState((st) => {
-          st.memories.unshift(rec);
-        });
+        await insertSingleMemoryRow(rec);
         scopedMemories.unshift(rec);
         return rec;
       },
@@ -936,8 +948,8 @@ export async function executeRunWithLease(
     const durationMs = Math.max(0, Math.round(performance.now() - stepT0));
     const completedAt = new Date().toISOString();
 
-    const afterStep = await mutatePlatformState((st) => {
-      const r = st.runs.find((x) => x.id === runId);
+    const afterStep = await db.transaction(async (tx) => {
+      const r = await loadSingleAgentRun(runId, tx);
       if (!r) return null;
       const target = r.steps[nextIdx];
       target.status = result.status;
@@ -990,11 +1002,13 @@ export async function executeRunWithLease(
         r.leaseOwner = null;
         r.leaseExpiresAt = null;
         r.updatedAt = completedAt;
+        await upsertSingleAgentRun(r, tx);
         return structuredClone(r);
       }
 
       r.checkpointStepIndex = nextIdx + 1;
       r.updatedAt = completedAt;
+      await upsertSingleAgentRun(r, tx);
       return structuredClone(r);
     });
 
@@ -1005,8 +1019,8 @@ export async function executeRunWithLease(
     stepsExecutedThisTick += 1;
   }
 
-  return mutatePlatformState((st) => {
-    const r = st.runs.find((x) => x.id === runId);
+  return db.transaction(async (tx) => {
+    const r = await loadSingleAgentRun(runId, tx);
     if (!r) return null;
     const allDone = r.steps.every((s) => s.status === 'completed' || s.status === 'skipped');
     if (allDone && r.state === 'running') {
@@ -1046,10 +1060,12 @@ export async function executeRunWithLease(
       r.leaseOwner = null;
       r.leaseExpiresAt = null;
       r.updatedAt = new Date().toISOString();
+      await upsertSingleAgentRun(r, tx);
     } else if (r.state === 'running') {
       r.leaseOwner = null;
       r.leaseExpiresAt = null;
       r.updatedAt = new Date().toISOString();
+      await upsertSingleAgentRun(r, tx);
     }
     return structuredClone(r);
   });
@@ -1098,8 +1114,10 @@ export async function controlRunLifecycle(
   }
 
   let shouldAdvance = false;
-  const updated = await mutatePlatformState((state) => {
-    const run = state.runs.find((r) => r.id === runId && canPrincipalAccessRecord(principal, r));
+  const db = await getDb();
+  const updated = await db.transaction(async (tx) => {
+    const loaded = await loadSingleAgentRun(runId, tx);
+    const run = loaded && canPrincipalAccessRecord(principal, loaded) ? loaded : null;
     if (!run) throw new Error('Run not found or access denied.');
 
     const now = new Date().toISOString();
@@ -1167,15 +1185,19 @@ export async function controlRunLifecycle(
     }
 
     run.updatedAt = now;
-    appendAuditLog(state, {
-      orgId: principal.orgId,
-      actorId: principal.userId,
-      actorRole: principal.role,
-      action: `control_plane.run_${action}`,
-      resourceType: 'agent_run',
-      resourceId: run.id,
-      details: { action, note: note ?? '' },
-    });
+    await upsertSingleAgentRun(run, tx);
+    await insertSingleAuditLogRow(
+      {
+        orgId: principal.orgId,
+        actorId: principal.userId,
+        actorRole: principal.role,
+        action: `control_plane.run_${action}`,
+        resourceType: 'agent_run',
+        resourceId: run.id,
+        details: { action, note: note ?? '' },
+      },
+      tx
+    );
     return structuredClone(run);
   });
 

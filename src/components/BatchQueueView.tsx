@@ -27,13 +27,12 @@ interface BatchQueueViewProps {
   onBatchActivity?: () => void;
   defaultPersona: string;
   defaultAcvUsd: number;
+  sellerConfigured?: boolean;
+  onConfigureSeller?: () => void;
 }
 
-const SAMPLE_CSV = `company,domain,persona,acv
-Stripe,stripe.com,VP of Platform Engineering,260000
-Notion,notion.so,Head of AI Engineering,180000
-Figma,figma.com,VP of Design Systems,210000
-Razorpay,razorpay.com,VP of Payments Infrastructure,190000`;
+const CSV_PLACEHOLDER = `company,domain,persona,acv
+Acme Corp,acme.example,VP of Engineering,150000`;
 
 function parseCsvAccounts(
   rawText: string,
@@ -92,8 +91,10 @@ export function BatchQueueView({
   onBatchActivity,
   defaultPersona,
   defaultAcvUsd,
+  sellerConfigured = true,
+  onConfigureSeller,
 }: BatchQueueViewProps) {
-  const [csvText, setCsvText] = useState(SAMPLE_CSV);
+  const [csvText, setCsvText] = useState('');
   const [showCsvImport, setShowCsvImport] = useState(rows.length === 0);
   const [newCompany, setNewCompany] = useState('');
   const [newDomain, setNewDomain] = useState('');
@@ -276,26 +277,39 @@ export function BatchQueueView({
         </div>
       </header>
 
+      {/* Seller Setup Guard Banner */}
+      {!sellerConfigured && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#9A6700]/30 bg-[#FDF8E8] px-4 py-3 text-[12.5px] text-[#7A5200]">
+          <span>
+            Configure your Seller Product &amp; Value Proposition in Settings before running batch
+            outreach loops.
+          </span>
+          {onConfigureSeller && (
+            <button
+              type="button"
+              onClick={onConfigureSeller}
+              className="rounded-md bg-[#B84A27] px-3 py-1.5 text-[12px] font-medium text-[#FCFBF8] hover:bg-[#9B3B1D]"
+            >
+              Configure Seller Pitch
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Paste CSV Drawer */}
       {showCsvImport && (
         <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
           <div className="mb-2.5 flex items-center justify-between">
             <span className="font-mono text-[11px] font-medium text-[#5A5852]">
-              CSV Format: company,domain,persona,acv
+              CSV Format: company,domain,persona,acv (paste your real target accounts)
             </span>
-            <button
-              type="button"
-              onClick={() => setCsvText(SAMPLE_CSV)}
-              className="text-[12px] font-medium text-[#B84A27] hover:underline"
-            >
-              Load 4-account SaaS sample
-            </button>
           </div>
           <textarea
             rows={5}
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
-            className="code-surface w-full rounded-md border border-[#2C2925] bg-[#1C1A17] p-3.5 font-mono text-[12px] leading-relaxed text-[#E9E4D8] focus:border-[#B84A27] focus:outline-none"
+            placeholder={CSV_PLACEHOLDER}
+            className="code-surface w-full rounded-md border border-[#2C2925] bg-[#1C1A17] p-3.5 font-mono text-[12px] leading-relaxed text-[#E9E4D8] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
           />
           <div className="mt-3 flex justify-end gap-2">
             <button
@@ -344,10 +358,11 @@ export function BatchQueueView({
         />
         <input
           type="number"
-          min={15000}
-          step={10000}
+          min={0}
+          step={5000}
           value={newAcv}
-          onChange={(e) => setNewAcv(Number(e.target.value) || defaultAcvUsd)}
+          onChange={(e) => setNewAcv(Math.max(0, Number(e.target.value) || 0))}
+          placeholder="ACV ($)"
           className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12px] text-[#171614] tabular-nums focus:border-[#B84A27] focus:outline-none sm:col-span-2"
         />
         <button

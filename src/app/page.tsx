@@ -252,6 +252,17 @@ export default function WarRoomV3App() {
   const handleWorkspaceRun = useCallback(
     async (customForm?: WorkspaceRunForm) => {
       const target = customForm ?? form;
+      if (!target.companyName.trim()) {
+        setError('Please enter a target company name before running the intelligence loop.');
+        return;
+      }
+      const seller = sellerRef.current;
+      if (seller.sellerProduct.trim().length < 2 || seller.sellerValueProp.trim().length < 10) {
+        setError(
+          'Enter your Seller Product (2+ chars) and Value Proposition (10+ chars) in the Seller Pitch bar above (or in Settings) before generating outreach.'
+        );
+        return;
+      }
       markWorkspaceActivated();
       setIsRunning(true);
       setError(null);
@@ -473,10 +484,23 @@ export default function WarRoomV3App() {
     setActiveView(view);
   };
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  }, [activeView]);
+
   const handleQuickToneChange = (tone: OutreachTone) => {
     const nextSeller: SellerProfile = { ...sellerProfile, outreachTone: tone };
     setSellerProfile(nextSeller);
     saveSellerProfile(nextSeller);
+  };
+
+  const handleSaveSellerProfile = (nextSeller: SellerProfile) => {
+    setSellerProfile(nextSeller);
+    sellerRef.current = nextSeller;
+    saveSellerProfile(nextSeller);
+    setError(null);
   };
 
   const handleExportWorkspaceConfig = () => {
@@ -610,6 +634,7 @@ export default function WarRoomV3App() {
             onSendWebhook={handleSendToIntegrations}
             sellerProfile={sellerProfile}
             onChangeOutreachTone={handleQuickToneChange}
+            onSaveSellerProfile={handleSaveSellerProfile}
             onCustomizeBusiness={handleOpenSellerSetup}
           />
         )}
@@ -647,6 +672,11 @@ export default function WarRoomV3App() {
             onBatchActivity={markWorkspaceActivated}
             defaultPersona={sellerProfile.defaultPersona}
             defaultAcvUsd={sellerProfile.defaultAcvUsd}
+            sellerConfigured={
+              sellerProfile.sellerProduct.trim().length >= 2 &&
+              sellerProfile.sellerValueProp.trim().length >= 10
+            }
+            onConfigureSeller={handleOpenSellerSetup}
           />
         )}
 

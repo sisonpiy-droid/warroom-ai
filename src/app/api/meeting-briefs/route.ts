@@ -17,10 +17,17 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
-  const accountId = req.nextUrl.searchParams.get('accountId')?.trim() || undefined;
-  const briefs = await listPreMeetingBriefs(principal, accountId);
-  return NextResponse.json({ briefs });
+  try {
+    const principal = await resolvePrincipal(req);
+    const accountId = req.nextUrl.searchParams.get('accountId')?.trim() || undefined;
+    const briefs = await listPreMeetingBriefs(principal, accountId);
+    return NextResponse.json({ briefs });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to load pre-meeting briefs.' },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {

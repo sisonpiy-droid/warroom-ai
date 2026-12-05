@@ -18,13 +18,20 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
-  const connectors = await listWarRoomConnectors(principal);
-  return NextResponse.json({
-    orgId: principal.orgId,
-    authenticated: principal.authenticated,
-    connectors,
-  });
+  try {
+    const principal = await resolvePrincipal(req);
+    const connectors = await listWarRoomConnectors(principal);
+    return NextResponse.json({
+      orgId: principal.orgId,
+      authenticated: principal.authenticated,
+      connectors,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to load connectors.' },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -33,14 +40,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: originCheck.reason }, { status: 403 });
   }
 
-  const principal = await resolvePrincipal(req);
+  let principal: Awaited<ReturnType<typeof resolvePrincipal>>;
   try {
-    assertRole(principal, 'partner');
+    principal = await resolvePrincipal(req);
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Forbidden' },
-      { status: principal.authenticated ? 403 : 401 }
+      { error: err instanceof Error ? err.message : 'Session resolution failed.' },
+      { status: 500 }
     );
+  }
+  if (principal.authenticated) {
+    try {
+      assertRole(principal, 'partner');
+    } catch (err) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : 'Forbidden' },
+        { status: 403 }
+      );
+    }
   }
 
   let body: {
@@ -83,14 +100,24 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: originCheck.reason }, { status: 403 });
   }
 
-  const principal = await resolvePrincipal(req);
+  let principal: Awaited<ReturnType<typeof resolvePrincipal>>;
   try {
-    assertRole(principal, 'analyst');
+    principal = await resolvePrincipal(req);
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Unauthorized' },
-      { status: principal.authenticated ? 403 : 401 }
+      { error: err instanceof Error ? err.message : 'Session resolution failed.' },
+      { status: 500 }
     );
+  }
+  if (principal.authenticated) {
+    try {
+      assertRole(principal, 'analyst');
+    } catch (err) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : 'Forbidden' },
+        { status: 403 }
+      );
+    }
   }
 
   let body: {

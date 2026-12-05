@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolvePrincipal } from '@/lib/platform/auth';
+import { assertRole, resolvePrincipal } from '@/lib/platform/auth';
 import {
   linkEntityEdge,
   searchOrgMemory,
@@ -8,18 +8,46 @@ import {
 } from '@/lib/platform/memory';
 import type { MemoryLayer } from '@/lib/platform/types';
 
-export async function GET(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
-  const query = req.nextUrl.searchParams.get('q') || undefined;
-  const layer = (req.nextUrl.searchParams.get('layer') || undefined) as MemoryLayer | undefined;
-  const entityId = req.nextUrl.searchParams.get('entityId') || undefined;
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-  const data = await searchOrgMemory(principal, { query, layer, entityId });
-  return NextResponse.json(data);
+export async function GET(req: NextRequest) {
+  try {
+    const principal = await resolvePrincipal(req);
+    const query = req.nextUrl.searchParams.get('q') || undefined;
+    const layer = (req.nextUrl.searchParams.get('layer') || undefined) as MemoryLayer | undefined;
+    const entityId = req.nextUrl.searchParams.get('entityId') || undefined;
+
+    const data = await searchOrgMemory(principal, { query, layer, entityId });
+    return NextResponse.json(data);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to search org memory.' },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
+  let principal: Awaited<ReturnType<typeof resolvePrincipal>>;
+  try {
+    principal = await resolvePrincipal(req);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Session resolution failed.' },
+      { status: 500 }
+    );
+  }
+  if (principal.authenticated) {
+    try {
+      assertRole(principal, 'analyst');
+    } catch (err) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : 'Forbidden' },
+        { status: 403 }
+      );
+    }
+  }
   let body: {
     kind?: 'memory' | 'entity' | 'edge';
     layer?: MemoryLayer;

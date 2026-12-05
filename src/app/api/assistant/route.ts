@@ -2,8 +2,19 @@ import { NextRequest, NextResponse } from 'next/server';
 import { runWorkspaceAssistant } from '@/lib/platform/assistant';
 import { resolvePrincipal } from '@/lib/platform/auth';
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 export async function POST(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
+  let principal: Awaited<ReturnType<typeof resolvePrincipal>>;
+  try {
+    principal = await resolvePrincipal(req);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Session resolution failed.' },
+      { status: 500 }
+    );
+  }
   let body: {
     query?: string;
     activeEntityId?: string;

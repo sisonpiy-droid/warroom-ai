@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { APP_PLATFORM_CONFIG } from '@/lib/platform/appConfig';
-import { resolvePrincipal } from '@/lib/platform/auth';
+import { assertRole, resolvePrincipal } from '@/lib/platform/auth';
 import {
   buildMonthlyImpactReportMarkdown,
   listOutcomesForOrg,
@@ -8,30 +8,58 @@ import {
 } from '@/lib/platform/outcomes';
 import type { MetricBasis } from '@/lib/platform/types';
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
-  const { outcomes, summary } = await listOutcomesForOrg(principal);
-  const wantReport = req.nextUrl.searchParams.get('format') === 'markdown';
-  if (wantReport) {
-    const markdown = buildMonthlyImpactReportMarkdown(
-      principal.orgName,
-      APP_PLATFORM_CONFIG.appName,
-      outcomes,
-      summary
+  try {
+    const principal = await resolvePrincipal(req);
+    const { outcomes, summary } = await listOutcomesForOrg(principal);
+    const wantReport = req.nextUrl.searchParams.get('format') === 'markdown';
+    if (wantReport) {
+      const markdown = buildMonthlyImpactReportMarkdown(
+        principal.orgName,
+        APP_PLATFORM_CONFIG.appName,
+        outcomes,
+        summary
+      );
+      return new NextResponse(markdown, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/markdown; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${APP_PLATFORM_CONFIG.appSlug}-monthly-impact.md"`,
+        },
+      });
+    }
+    return NextResponse.json({ outcomes, summary });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to load outcomes.' },
+      { status: 500 }
     );
-    return new NextResponse(markdown, {
-      status: 200,
-      headers: {
-        'Content-Type': 'text/markdown; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${APP_PLATFORM_CONFIG.appSlug}-monthly-impact.md"`,
-      },
-    });
   }
-  return NextResponse.json({ outcomes, summary });
 }
 
 export async function POST(req: NextRequest) {
-  const principal = await resolvePrincipal(req);
+  let principal: Awaited<ReturnType<typeof resolvePrincipal>>;
+  try {
+    principal = await resolvePrincipal(req);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Session resolution failed.' },
+      { status: 500 }
+    );
+  }
+  if (principal.authenticated) {
+    try {
+      assertRole(principal, 'analyst');
+    } catch (err) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : 'Forbidden' },
+        { status: 403 }
+      );
+    }
+  }
   let body: {
     runId?: string;
     entityId?: string;

@@ -73,10 +73,17 @@ export function MeetingsBriefsView() {
         .filter(Boolean)
         .map((entry) => {
           const emailMatch = entry.match(/([^\s<>]+@[^\s<>]+)/);
-          const email = emailMatch ? emailMatch[1] : entry;
-          const name = emailMatch ? entry.replace(emailMatch[0], '').replace(/[<>]/g, '').trim() : undefined;
+          const email = emailMatch ? emailMatch[1] : '';
+          const name = emailMatch
+            ? entry.replace(emailMatch[0], '').replace(/[<>]/g, '').trim()
+            : entry;
           return { name: name || undefined, email };
         });
+
+      const parsedStart = scheduledStart ? new Date(scheduledStart) : new Date();
+      const startTimeIso = Number.isFinite(parsedStart.getTime())
+        ? parsedStart.toISOString()
+        : new Date().toISOString();
 
       const matchedAcc = accounts.find((a) => a.id === accountId);
       const res = await fetch('/api/meeting-briefs', {
@@ -86,7 +93,7 @@ export function MeetingsBriefsView() {
           provider,
           eventId: `cal_${Date.now().toString(36)}`,
           title: meetingTitle.trim(),
-          startTime: new Date(scheduledStart).toISOString(),
+          startTime: startTimeIso,
           attendees,
           accountId: accountId || undefined,
           companyName: matchedAcc?.companyName,
@@ -455,10 +462,15 @@ export function MeetingsBriefsView() {
                         <div key={`${att.email}-${i}`} className="py-2.5 first:pt-0 last:pb-0 text-[12.5px]">
                           <div className="flex flex-wrap items-center justify-between gap-1">
                             <span className="font-medium text-[#171614]">
-                              {att.name}{' '}
-                              <span className="font-mono text-[10.5px] text-[#85827A]">
-                                ({att.email})
-                              </span>
+                              {att.name}
+                              {att.email ? (
+                                <>
+                                  {' '}
+                                  <span className="font-mono text-[10.5px] text-[#85827A]">
+                                    ({att.email})
+                                  </span>
+                                </>
+                              ) : null}
                             </span>
                             <span
                               className={`rounded border px-1.5 py-0.5 font-mono text-[9.5px] font-medium uppercase ${

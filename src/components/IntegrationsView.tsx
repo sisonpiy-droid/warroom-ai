@@ -398,11 +398,27 @@ export function IntegrationsView({
                   <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px]">
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        ssrfCheck.safe ? 'bg-[#2F6B4F]' : 'bg-[#A62B2B]'
+                        !config.url.trim()
+                          ? 'bg-[#85827A]'
+                          : ssrfCheck.safe
+                            ? 'bg-[#2F6B4F]'
+                            : 'bg-[#A62B2B]'
                       }`}
                     />
-                    <span className={ssrfCheck.safe ? 'text-[#2F6B4F]' : 'text-[#A62B2B]'}>
-                      {ssrfCheck.safe ? `SSRF Safe (${ssrfCheck.hostname})` : 'Blocked by SSRF Guard'}
+                    <span
+                      className={
+                        !config.url.trim()
+                          ? 'text-[#85827A]'
+                          : ssrfCheck.safe
+                            ? 'text-[#2F6B4F]'
+                            : 'text-[#A62B2B]'
+                      }
+                    >
+                      {!config.url.trim()
+                        ? 'Enter HTTPS URL to validate'
+                        : ssrfCheck.safe
+                          ? `SSRF Safe (${ssrfCheck.hostname})`
+                          : 'Blocked by SSRF Guard'}
                     </span>
                   </span>
                 </div>
@@ -413,7 +429,7 @@ export function IntegrationsView({
                   placeholder="https://hooks.slack.com/services/..."
                   className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 font-mono text-[12.5px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
                 />
-                {!ssrfCheck.safe && (
+                {config.url.trim() && !ssrfCheck.safe && (
                   <p className="mt-1.5 text-[11.5px] text-[#A62B2B]">{ssrfCheck.reason}</p>
                 )}
               </div>

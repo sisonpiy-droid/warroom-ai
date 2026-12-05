@@ -190,12 +190,45 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
     }
   };
 
+  const refreshShareLinksOnly = useCallback(async (accountId: string) => {
+    if (!accountId) return;
+    try {
+      const shareRes = await fetch(
+        `/api/business-cases/share?accountId=${encodeURIComponent(accountId)}`
+      );
+      if (shareRes.ok) {
+        const sData = await shareRes.json();
+        setShareLinks(sData.links ?? []);
+      }
+    } catch {
+      // Keep current share links
+    }
+  }, []);
+
   const handleCreateShareLink = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAccount) return;
     setCreatingShare(true);
     setBanner(null);
     try {
+      // Auto-persist unsaved model edits so saved org case and generated share link match 1:1
+      if (dirty) {
+        const saveRes = await fetch('/api/business-cases', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            accountId: selectedAccount.id,
+            accountName: selectedAccount.companyName,
+            companyDomain: selectedAccount.domain,
+            inputsPatch: inputs,
+            discountRateWacc: waccPct / 100,
+          }),
+        });
+        if (saveRes.ok) {
+          setDirty(false);
+        }
+      }
+
       const res = await fetch('/api/business-cases/share', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -222,7 +255,7 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
         ok: true,
         text: `Generated HMAC-signed expiring prospect link (${data.sharePath}) expiring ${new Date(data.expiresAt).toLocaleString()}.`,
       });
-      await loadAccountCaseAndShares(selectedAccount.id);
+      await refreshShareLinksOnly(selectedAccount.id);
     } catch {
       setBanner({ ok: false, text: 'Network error generating share link.' });
     } finally {
@@ -245,7 +278,7 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
         return;
       }
       setBanner({ ok: true, text: `Revoked share link ${shareId}. Prospects can no longer access it.` });
-      await loadAccountCaseAndShares(selectedAccount.id);
+      await refreshShareLinksOnly(selectedAccount.id);
     } catch {
       setBanner({ ok: false, text: 'Network error revoking share link.' });
     }
