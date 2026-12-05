@@ -24,6 +24,7 @@ import {
   type BusinessCaseLabInputs,
   type EpistemicTier,
 } from '@/lib/agent/businessCaseLab';
+import { CfoValuePaybackChart } from '@/components/WarRoomVisualsV5';
 import type { PublicSharedBusinessCaseView } from '@/lib/agent/businessCaseShare';
 
 function formatUsd(val: number): string {
@@ -466,6 +467,9 @@ export default function SharedProspectBusinessCasePage() {
                 </table>
               </div>
             </section>
+
+            {/* Exhibit 01B: Interactive 4-Tier CFO Net Value & Payback Visualization */}
+            <CfoValuePaybackChart report={liveReport} />
 
             {/* Exhibit 02: Editable Customer Operating Baseline & Cost Schedule */}
             <section className="rounded-md border border-[#E5E0D5] bg-[#FFFFFF]">

@@ -11,7 +11,7 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
-  Sparkles,
+  SlidersHorizontal,
   Upload,
   Wifi,
 } from 'lucide-react';
@@ -411,7 +411,7 @@ export function SettingsView({
           <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-3.5 w-3.5 text-[#B84A27]" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#B84A27]" />
                 <span className="text-[13.5px] font-semibold text-[#171614]">
                   Workspace Templates
                 </span>

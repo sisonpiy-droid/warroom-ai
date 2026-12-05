@@ -23,7 +23,6 @@ import {
   Search,
   Send,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
   UserPlus,
   Users,
@@ -727,7 +726,7 @@ export function AscensionPlatformDock({
             <div className={`flex items-center justify-between border-b px-5 py-4 ${theme.borderColor}`}>
               <div>
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#B84A27]" />
+                  <Layers className="h-4 w-4 text-[#B84A27]" />
                   <h2 className="font-serif text-[22px] font-normal leading-tight text-[#171614]">
                     {drawer === 'assistant' && `${appName} Context-Aware AI Workspace`}
                     {drawer === 'evidence' && 'Evidence & Provenance Inspector'}

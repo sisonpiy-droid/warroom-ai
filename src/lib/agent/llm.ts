@@ -1,7 +1,16 @@
 import {
+  GEMINI_DIRECT_MODELS,
+  callGeminiDirect,
+  callGoogleAiWithFallback,
+  getGeminiDirectApiKeys,
+  isGeminiDirectConfigured,
+  normalizeGeminiDirectModel,
+} from '../platform/geminiDirect';
+import {
   VERIFIED_GOOGLE_MODELS,
   callGoogleViaOpenRouter,
   getOpenRouterApiKey,
+  isOpenRouterConfigured,
   normalizeGoogleModelId,
 } from '../platform/openrouter';
 import { DEFAULT_AGENT_PROMPTS } from './prompts.ts';
@@ -16,14 +25,15 @@ import type {
 } from './types.ts';
 
 export const DEFAULT_MODELS: Record<LlmProvider, string> = {
-  gemini: VERIFIED_GOOGLE_MODELS.default,
-  openai: VERIFIED_GOOGLE_MODELS.default,
-  anthropic: VERIFIED_GOOGLE_MODELS.default,
+  gemini: GEMINI_DIRECT_MODELS.default,
+  openai: GEMINI_DIRECT_MODELS.default,
+  anthropic: GEMINI_DIRECT_MODELS.default,
   none: 'warroom-v3-heuristic-dag',
 };
 
 export interface ResolvedLlmRuntime {
   provider: LlmProvider;
+  transport: 'gemini-direct' | 'openrouter';
   apiKey: string;
   model: string;
   baseUrl?: string;
@@ -38,8 +48,29 @@ export function resolveLlmRuntime(requestConfig?: LlmConfig): ResolvedLlmRuntime
     return null;
   }
 
-  const key = requestConfig?.apiKey?.trim() || getOpenRouterApiKey();
-  if (!key) return null;
+  const explicitKey = requestConfig?.apiKey?.trim() || '';
+  const explicitIsOpenRouter = explicitKey.startsWith('sk-or-');
+
+  // 1. Primary: Google AI Studio Direct (explicit non-OpenRouter key OR GEMINI_API_KEY*)
+  const directKeys = explicitIsOpenRouter ? [] : getGeminiDirectApiKeys(explicitKey || undefined);
+  if (directKeys.length > 0) {
+    let model: string = GEMINI_DIRECT_MODELS.default;
+    try {
+      model = normalizeGeminiDirectModel(requestConfig?.model, 'default');
+    } catch {
+      model = GEMINI_DIRECT_MODELS.default;
+    }
+    return {
+      provider: 'gemini',
+      transport: 'gemini-direct',
+      apiKey: directKeys[0],
+      model,
+    };
+  }
+
+  // 2. Secondary: OpenRouter Google-only gateway
+  const orKey = explicitIsOpenRouter ? explicitKey : getOpenRouterApiKey();
+  if (!orKey) return null;
 
   let model: string = VERIFIED_GOOGLE_MODELS.default;
   try {
@@ -50,7 +81,8 @@ export function resolveLlmRuntime(requestConfig?: LlmConfig): ResolvedLlmRuntime
 
   return {
     provider: 'gemini',
-    apiKey: key,
+    transport: 'openrouter',
+    apiKey: orKey,
     model,
   };
 }
@@ -82,18 +114,31 @@ async function callStructuredJsonLlm<T>(
   runtime: ResolvedLlmRuntime,
   systemPrompt: string,
   userPrompt: string,
-  timeoutMs = 15000
+  timeoutMs = 16000
 ): Promise<T> {
-  const res = await callGoogleViaOpenRouter({
-    apiKey: runtime.apiKey,
-    model: runtime.model,
-    systemPrompt,
-    userPrompt,
-    temperature: 0.3,
-    maxTokens: 2400,
-    jsonMode: true,
-    timeoutMs,
-  });
+  const res =
+    runtime.transport === 'gemini-direct'
+      ? await callGoogleAiWithFallback({
+          apiKey: runtime.apiKey,
+          model: runtime.model,
+          tier: 'default',
+          systemPrompt,
+          userPrompt,
+          temperature: 0.3,
+          maxTokens: 2400,
+          jsonMode: true,
+          timeoutMs,
+        })
+      : await callGoogleViaOpenRouter({
+          apiKey: runtime.apiKey,
+          model: runtime.model,
+          systemPrompt,
+          userPrompt,
+          temperature: 0.3,
+          maxTokens: 2400,
+          jsonMode: true,
+          timeoutMs,
+        });
 
   if (!res.ok || !res.text) {
     throw new Error(res.error || sanitizeProviderError(null, res.httpStatus));
@@ -141,7 +186,58 @@ export async function testLlmConnectivity(
     };
   }
 
-  const apiKey = config?.apiKey?.trim() || getOpenRouterApiKey();
+  const explicitKey = config?.apiKey?.trim() || '';
+  const explicitIsOpenRouter = explicitKey.startsWith('sk-or-');
+  const directKeys = explicitIsOpenRouter ? [] : getGeminiDirectApiKeys(explicitKey || undefined);
+
+  if (directKeys.length > 0) {
+    let directModel: string = GEMINI_DIRECT_MODELS.default;
+    try {
+      directModel = normalizeGeminiDirectModel(model, 'default');
+    } catch (err) {
+      return {
+        ok: false,
+        provider,
+        model,
+        latencyMs: Math.max(1, Math.round(performance.now() - started)),
+        httpStatus: 400,
+        message: err instanceof Error ? err.message : 'Non-Google model blocked.',
+      };
+    }
+
+    const probe = await callGeminiDirect({
+      apiKey: explicitKey || undefined,
+      model: directModel,
+      userPrompt: 'Reply with OK.',
+      maxTokens: 16,
+      temperature: 0,
+      timeoutMs: 8000,
+    });
+
+    if (probe.ok) {
+      return {
+        ok: true,
+        provider,
+        model: probe.modelUsed,
+        latencyMs: probe.latencyMs,
+        httpStatus: 200,
+        message: `Connected to Google AI Studio Direct (${probe.modelUsed}) in ${probe.latencyMs}ms.`,
+      };
+    }
+
+    if (!isOpenRouterConfigured()) {
+      return {
+        ok: false,
+        provider,
+        model: directModel,
+        latencyMs: probe.latencyMs,
+        httpStatus: probe.httpStatus ?? 503,
+        message: probe.error || 'Google AI Studio Direct connectivity check failed.',
+      };
+    }
+  }
+
+  const apiKey = explicitIsOpenRouter ? explicitKey : getOpenRouterApiKey();
   if (!apiKey) {
     return {
       ok: false,
@@ -149,7 +245,7 @@ export async function testLlmConnectivity(
       model,
       latencyMs: Math.max(1, Math.round(performance.now() - started)),
       httpStatus: 400,
-      message: 'OPENROUTER_API_KEY required to test Google-via-OpenRouter connectivity.',
+      message: 'GEMINI_API_KEY or OPENROUTER_API_KEY required to test Google AI connectivity.',
     };
   }
 

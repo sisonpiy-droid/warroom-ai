@@ -17,6 +17,11 @@ import {
 } from '../platform/store';
 import { canonicalizeEntityKey } from '../platform/memory';
 import { computeEvidenceHash } from '../platform/evidence';
+import {
+  isExaConfigured,
+  isFirecrawlConfigured,
+  runLiveAccountIntelligence,
+} from './liveAccountEnrichment';
 import type {
   EvidenceRecord,
   MemoryRecord,
@@ -1640,3 +1645,170 @@ export async function refreshAccountSignals(
     };
   });
 }
+
+export interface LiveEnrichmentSummary {
+  scrapeSource: 'firecrawl' | 'direct_ssrf_html' | 'none';
+  firecrawlUsed: boolean;
+  exaResultsCount: number;
+  llmSynthesized: boolean;
+  modelUsed: string;
+  signalsAdded: number;
+  painHypothesesAdded: number;
+  citedUrls: string[];
+  executivePriorities: string[];
+  tailoredMeetingQuestions: string[];
+  notice?: string;
+}
+
+export async function enrichAccountWithLiveIntel(
+  principal: RequestPrincipal,
+  accountId: string,
+  options?: { disableLiveNetwork?: boolean; disableLiveLlm?: boolean }
+): Promise<{
+  account: AccountDigitalTwinView;
+  liveEnrichment: LiveEnrichmentSummary;
+}> {
+  assertWriteRole(principal);
+  const existing = await getAccountById(principal, accountId);
+  if (!existing) {
+    throw new Error('Account digital twin not found or access denied.');
+  }
+
+  const intel = await runLiveAccountIntelligence({
+    companyName: existing.companyName,
+    domain: existing.domain,
+    disableLiveNetwork: options?.disableLiveNetwork,
+    disableLiveLlm: options?.disableLiveLlm,
+  });
+
+  return mutatePlatformState((state) => {
+    const accounts = getOrgAccountsArray(state.domainData, principal.orgId);
+    const account = accounts.find(
+      (a) => a.id === accountId && a.orgId === principal.orgId && canPrincipalAccessRecord(principal, a)
+    );
+    if (!account) {
+      throw new Error('Account digital twin not found or access denied.');
+    }
+
+    const now = new Date().toISOString();
+    const filtered = filterBuyingSignals(intel.buyingSignals, account.buyingSignals);
+    const urlToEvidenceId = new Map<string, string>();
+    const createdEvidenceIds: string[] = [];
+
+    for (const sig of filtered.acceptedSignals) {
+      const evId = `EV-LIVE-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+      state.evidence.unshift({
+        id: evId,
+        orgId: principal.orgId,
+        entityId: account.entityId,
+        restrictedRoomId: account.restrictedRoomId,
+        claim: `${account.companyName}: ${sig.signalText}`,
+        classification: 'reported_claim',
+        sourceUrl: sig.sourceUrl,
+        documentRef: sig.sourceRef,
+        excerpt: sig.signalText,
+        sourceType: 'live_web',
+        sourceReliability: sig.confidence,
+        extractionMethod: 'firecrawl-exa-gemini-live',
+        evidenceVersion: 1,
+        publishedAt: sig.observedAt,
+        retrievedAt: now,
+        citedEvidenceIds: [],
+        contradictsEvidenceIds: [],
+        contentHash: computeEvidenceHash({
+          sourceUrl: sig.sourceUrl,
+          documentRef: sig.sourceRef,
+          excerpt: sig.signalText,
+        }),
+      });
+      sig.evidenceId = evId;
+      createdEvidenceIds.push(evId);
+      if (sig.sourceUrl && !urlToEvidenceId.has(sig.sourceUrl)) {
+        urlToEvidenceId.set(sig.sourceUrl, evId);
+      }
+    }
+
+    account.buyingSignals.unshift(...filtered.acceptedSignals);
+
+    // Attach grounded pain hypotheses linked to retrieved web evidence
+    const existingPainSet = new Set(
+      account.painHypotheses.map((p) => p.hypothesis.trim().toLowerCase())
+    );
+    const newPainInputs: Array<{ hypothesis: string; evidenceIds: string[] }> = [];
+    for (const pain of intel.buyerPainPoints) {
+      const norm = pain.hypothesis.trim().toLowerCase();
+      if (existingPainSet.has(norm)) continue;
+      existingPainSet.add(norm);
+      const linkedEvId = urlToEvidenceId.get(pain.sourceUrl) || createdEvidenceIds[0];
+      newPainInputs.push({
+        hypothesis: pain.hypothesis,
+        evidenceIds: linkedEvId ? [linkedEvId] : [],
+      });
+    }
+
+    const validEvidenceIds = state.evidence
+      .filter((e) => e.orgId === principal.orgId)
+      .map((e) => e.id);
+    const parsedPains = flagUnsupportedPainHypotheses(newPainInputs, validEvidenceIds);
+    if (parsedPains.length > 0) {
+      account.painHypotheses.unshift(...parsedPains);
+    }
+
+    if (
+      intel.industrySuggestion &&
+      (!account.industry || account.industry === 'Enterprise B2B SaaS')
+    ) {
+      account.industry = intel.industrySuggestion;
+    }
+
+    account.lastRefreshedAt = now;
+    account.updatedAt = now;
+
+    const summaryText = `Live deep-dive (${intel.firecrawlUsed ? 'Firecrawl' : intel.scrapeSource} + Exa ${intel.exaResultsCount} src + ${intel.llmSynthesized ? intel.modelUsed : 'deterministic'}): +${filtered.acceptedSignals.length} signal(s), +${parsedPains.length} pain hypothesis(es).`;
+    account.scrapingRuns.unshift({
+      id: `scr_${crypto.randomBytes(4).toString('hex')}`,
+      runAt: now,
+      source: 'firecrawl-exa-gemini-live',
+      domain: account.domain,
+      signalsAdded: filtered.acceptedSignals.length,
+      summary: summaryText,
+    });
+
+    appendAuditLog(state, {
+      orgId: principal.orgId,
+      actorId: principal.userId,
+      actorRole: principal.role,
+      action: 'account_twin.live_enriched',
+      resourceType: 'account_twin',
+      resourceId: account.id,
+      details: {
+        firecrawlUsed: intel.firecrawlUsed,
+        exaResultsCount: intel.exaResultsCount,
+        llmSynthesized: intel.llmSynthesized,
+        modelUsed: intel.modelUsed,
+        signalsAdded: filtered.acceptedSignals.length,
+        painHypothesesAdded: parsedPains.length,
+        citedUrlsCount: intel.citedUrls.length,
+      },
+    });
+
+    return {
+      account: enrichAccountDigitalTwin(account),
+      liveEnrichment: {
+        scrapeSource: intel.scrapeSource,
+        firecrawlUsed: intel.firecrawlUsed,
+        exaResultsCount: intel.exaResultsCount,
+        llmSynthesized: intel.llmSynthesized,
+        modelUsed: intel.modelUsed,
+        signalsAdded: filtered.acceptedSignals.length,
+        painHypothesesAdded: parsedPains.length,
+        citedUrls: intel.citedUrls,
+        executivePriorities: intel.executivePriorities,
+        tailoredMeetingQuestions: intel.tailoredMeetingQuestions,
+        notice: intel.notice,
+      },
+    };
+  });
+}
+
+export { isExaConfigured, isFirecrawlConfigured };

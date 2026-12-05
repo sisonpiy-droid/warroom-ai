@@ -8,10 +8,11 @@ import { createControlPlaneRun, listControlPlaneRuns } from './controlPlane';
 import { listEvidenceForPrincipal } from './evidence';
 import { searchOrgMemory } from './memory';
 import {
-  VERIFIED_GOOGLE_MODELS,
-  callGoogleViaOpenRouter,
-  isOpenRouterConfigured,
-} from './openrouter';
+  GEMINI_DIRECT_MODELS,
+  callGoogleAiWithFallback,
+  isGeminiDirectConfigured,
+} from './geminiDirect';
+import { isOpenRouterConfigured } from './openrouter';
 import { listOutcomesForOrg } from './outcomes';
 import type { LoopType, RequestPrincipal } from './types';
 
@@ -48,7 +49,7 @@ export interface AssistantResponse {
   }>;
   launchedRunId?: string;
   modelUsed?: string;
-  gatewayMode?: 'openrouter-google' | 'deterministic-local';
+  gatewayMode?: 'gemini-direct' | 'openrouter-google' | 'deterministic-local';
 }
 
 export async function runWorkspaceAssistant(
@@ -199,11 +200,11 @@ export async function runWorkspaceAssistant(
 
   let finalAnswer = lines.join('\n');
   let modelUsed = 'local-hybrid-retriever';
-  let gatewayMode: 'openrouter-google' | 'deterministic-local' = 'deterministic-local';
+  let gatewayMode: 'gemini-direct' | 'openrouter-google' | 'deterministic-local' = 'deterministic-local';
 
-  // When OPENROUTER_API_KEY is configured, synthesize a grounded executive answer via Google Gemini 3.7 Flash
-  // strictly over tenant- & ACL-filtered evidence and memories.
-  if (isOpenRouterConfigured()) {
+  // Primary: Google AI Studio Direct (GEMINI_API_KEY + fallback keys) -> Secondary: OpenRouter Google-only
+  // Strictly over tenant- & ACL-filtered evidence and memories.
+  if (isGeminiDirectConfigured() || isOpenRouterConfigured()) {
     const scopedContext = JSON.stringify({
       app: APP_PLATFORM_CONFIG.appName,
       org: principal.orgName,
@@ -226,8 +227,8 @@ export async function runWorkspaceAssistant(
       launchedRunId: launchedRunId || null,
     });
 
-    const llm = await callGoogleViaOpenRouter({
-      model: VERIFIED_GOOGLE_MODELS.default,
+    const llm = await callGoogleAiWithFallback({
+      model: GEMINI_DIRECT_MODELS.default,
       tier: 'default',
       systemPrompt:
         `You are the scoped workspace intelligence assistant for ${APP_PLATFORM_CONFIG.appName}. ` +
@@ -235,13 +236,14 @@ export async function runWorkspaceAssistant(
         `Cite evidence inline as [EV-...]. Never invent private figures; state Unknown when evidence is missing.`,
       userPrompt: `User Question: ${query}\n\nScoped Authorised Context:\n${scopedContext}`,
       maxTokens: 650,
-      timeoutMs: 12_000,
+      timeoutMs: 14_000,
     });
 
     if (llm.ok && llm.text) {
       finalAnswer = llm.text;
       modelUsed = llm.modelUsed;
-      gatewayMode = 'openrouter-google';
+      gatewayMode =
+        llm.providerServed === 'google-ai-studio-direct' ? 'gemini-direct' : 'openrouter-google';
     }
   }
 

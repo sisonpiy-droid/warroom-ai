@@ -7,6 +7,7 @@ import {
   Calculator,
   Check,
   Copy,
+  Download,
   ExternalLink,
   Link2,
   Lock,
@@ -15,6 +16,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
+import { CfoValuePaybackChart } from '@/components/WarRoomVisualsV5';
 import {
   calculateCfoBusinessCase,
   createEmptyBusinessCaseLabInputs,
@@ -294,6 +296,99 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
     window.setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const handleExportBoardMemo = () => {
+    const accountLabel = selectedAccount?.companyName || 'Target Enterprise Account';
+    const domainLabel = selectedAccount?.domain || 'unspecified-domain';
+    const dateIso = new Date().toISOString().slice(0, 10);
+    const { conservative, base, aggressive } = report.scenarios;
+    const ea = report.epistemicAudit;
+
+    const mdLines = [
+      `# CFO Boardroom Business Case Memorandum — ${accountLabel}`,
+      '',
+      `- **Account:** ${accountLabel} (${domainLabel})`,
+      `- **Date:** ${dateIso}`,
+      `- **Discount Rate (WACC):** ${waccPct}%`,
+      `- **CFO Readiness Grade:** \`${ea.cfoReadinessGrade}\` (${ea.cfoTrustedCount}/${ea.totalLineItems} Customer-Provided or Independently Verified · ${ea.cfoTrustedSharePct}%)`,
+      `- **Addressable Cost Base:** ${formatUsd(report.baselineSummary.addressableCostBaseUsd)}/yr (${report.baselineSummary.costBaseMethod.replace(/_/g, ' ')})`,
+      '',
+      '## 1. Three-Year Financial Scenario Comparison',
+      '',
+      '| Metric | Conservative | Base Case | Aggressive |',
+      '|---|---:|---:|---:|',
+      `| Effective Productivity Improvement | ${conservative.effectiveImprovementPct}% | ${base.effectiveImprovementPct}% | ${aggressive.effectiveImprovementPct}% |`,
+      `| Steady-State Annual Gross Value | ${formatUsd(conservative.steadyStateAnnualGrossValueUsd)} | ${formatUsd(base.steadyStateAnnualGrossValueUsd)} | ${formatUsd(aggressive.steadyStateAnnualGrossValueUsd)} |`,
+      `| Net 3-Year Value | ${formatUsd(conservative.threeYearNetValueUsd)} | ${formatUsd(base.threeYearNetValueUsd)} | ${formatUsd(aggressive.threeYearNetValueUsd)} |`,
+      `| 3-Year NPV (${waccPct}% WACC) | ${formatUsd(conservative.threeYearNpvUsd)} | ${formatUsd(base.threeYearNpvUsd)} | ${formatUsd(aggressive.threeYearNpvUsd)} |`,
+      `| 3-Year ROI % | ${conservative.roiPct !== null ? `${conservative.roiPct}%` : 'N/A'} | ${base.roiPct !== null ? `${base.roiPct}%` : 'N/A'} | ${aggressive.roiPct !== null ? `${aggressive.roiPct}%` : 'N/A'} |`,
+      `| 3-Year ROI Multiple | ${conservative.roiMultiple !== null ? `${conservative.roiMultiple}x` : 'N/A'} | ${base.roiMultiple !== null ? `${base.roiMultiple}x` : 'N/A'} | ${aggressive.roiMultiple !== null ? `${aggressive.roiMultiple}x` : 'N/A'} |`,
+      `| Payback Period | ${conservative.paybackMonths !== null ? `${conservative.paybackMonths} mo` : 'N/A'} | ${base.paybackMonths !== null ? `${base.paybackMonths} mo` : 'N/A'} | ${aggressive.paybackMonths !== null ? `${aggressive.paybackMonths} mo` : 'N/A'} |`,
+      `| 3-Year Total Cost | ${formatUsd(conservative.threeYearTotalCostUsd)} | ${formatUsd(base.threeYearTotalCostUsd)} | ${formatUsd(aggressive.threeYearTotalCostUsd)} |`,
+      `| Annual Capacity Reclaimed | ${conservative.annualEmployeeHoursRecovered.toLocaleString('en-US')} hrs/yr | ${base.annualEmployeeHoursRecovered.toLocaleString('en-US')} hrs/yr | ${aggressive.annualEmployeeHoursRecovered.toLocaleString('en-US')} hrs/yr |`,
+      '',
+      '## 2. Four-Tier Epistemic Input Ledger',
+      '',
+      `- **Customer-Provided:** ${ea.counts.customer_provided}/${ea.totalLineItems}`,
+      `- **Independently Verified:** ${ea.counts.independently_verified}/${ea.totalLineItems}`,
+      `- **Seller Assumption:** ${ea.counts.seller_assumption}/${ea.totalLineItems}`,
+      `- **AI Hypothesis:** ${ea.counts.ai_hypothesis}/${ea.totalLineItems}`,
+      '',
+      '| Line Item | Value | Unit | Epistemic Tier | Source Note |',
+      '|---|---:|---|---|---|',
+      ...LAB_FIELD_ORDER.map((key) => {
+        const item = inputs[key];
+        return `| ${item.label} | ${item.value.toLocaleString('en-US')} | ${item.unit} | ${EPISTEMIC_TIER_META[item.epistemicTier].label} | ${item.sourceNote.replace(/\|/g, '/')} |`;
+      }),
+      '',
+      '## 3. 2D Sensitivity Matrix (3-Year Net Value / Payback)',
+      '',
+      `| Realization \\ Ramp | ${report.sensitivityMatrix.rampColumns.map((c) => `${c} mo`).join(' | ')} |`,
+      `|---|${report.sensitivityMatrix.rampColumns.map(() => '---:').join('|')}|`,
+      ...report.sensitivityMatrix.rows.map(
+        (row) =>
+          `| ${row.multiplierLabel} | ${row.cells
+            .map(
+              (c) =>
+                `${formatUsd(c.threeYearNetValueUsd)} (${c.paybackMonths !== null ? `${c.paybackMonths}m` : 'N/A'})`
+            )
+            .join(' | ')} |`
+      ),
+      '',
+      '## 4. Risk Assumptions & Governance Disclosures',
+      '',
+      ...report.riskAssumptions.map(
+        (r) => `- **[${r.severity.toUpperCase()}] ${r.title}:** ${r.assumptionDetail} *Mitigation:* ${r.mitigation}`
+      ),
+      '',
+      `> **Epistemic Disclosure:** ${ea.disclaimer}`,
+      `> **Pilot Hypothesis Disclosure:** ${ea.pilotHypothesisDisclosure}`,
+      '',
+      `*Generated deterministically by WarRoom AI CFO Business Case Laboratory on ${dateIso}.*`,
+    ];
+
+    const markdown = mdLines.join('\n');
+    const slug = accountLabel
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40) || 'account';
+
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `warroom-cfo-memo-${slug}-${dateIso}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    setBanner({
+      ok: true,
+      text: `Exported CFO Board Memo (${a.download}) with 4-tier epistemic audit and sensitivity table.`,
+    });
+  };
+
   const sections: Array<{
     id: 'operating_baseline' | 'productivity_value' | 'implementation_operating_costs';
     title: string;
@@ -339,6 +434,14 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportBoardMemo}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-2 text-[13px] font-medium text-[#171614] transition hover:bg-[#E1DCCF]"
+            >
+              <Download className="h-3.5 w-3.5 text-[#B84A27]" />
+              Export CFO Board Memo (Markdown)
+            </button>
             {selectedAccount && (
               <button
                 type="button"
@@ -546,6 +649,9 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
               </table>
             </div>
           </section>
+
+          {/* 1B. Interactive 4-Tier CFO Net Value & Payback Visualization */}
+          <CfoValuePaybackChart report={report} />
 
           {/* 2. Editable 4-Tier Operating Baseline & Assumption Schedule */}
           <section className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8]">

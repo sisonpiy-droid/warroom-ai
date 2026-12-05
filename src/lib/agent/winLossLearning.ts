@@ -12,10 +12,11 @@ import crypto from 'node:crypto';
 import { assertRole } from '../platform/auth';
 import { getDb } from '../platform/db';
 import {
-  callGoogleViaOpenRouter,
-  isOpenRouterConfigured,
-  VERIFIED_GOOGLE_MODELS,
-} from '../platform/openrouter';
+  GEMINI_DIRECT_MODELS,
+  callGoogleAiWithFallback,
+  isGeminiDirectConfigured,
+} from '../platform/geminiDirect';
+import { isOpenRouterConfigured } from '../platform/openrouter';
 import { recordOutcomeAndFeedback } from '../platform/outcomes';
 import {
   getDomainRecord,
@@ -472,9 +473,10 @@ export async function generateRetrospectiveLearningBrief(
 
   let executiveSummary = `Analyzed ${records.length} documented deal outcome(s) (${breakdown.won} won, ${breakdown.lost} lost, ${breakdown.no_decision} no-decision, ${breakdown.stalled} stalled). Identified ${topMissingStakeholderRoles.length} missing stakeholder role pattern(s), ${topRecurringObjections.length} recurring objection(s), and ${unsupportedBusinessCasePatterns.length} unsupported business-case assumption pattern(s). Generated ${proposalsForHumanReview.length} proposal(s) for human review — zero scoring models were auto-mutated.`;
 
-  if (isOpenRouterConfigured() && options?.disableLiveLlm !== true) {
-    const llm = await callGoogleViaOpenRouter({
-      model: VERIFIED_GOOGLE_MODELS.default,
+  if ((isGeminiDirectConfigured() || isOpenRouterConfigured()) && options?.disableLiveLlm !== true) {
+    const llm = await callGoogleAiWithFallback({
+      model: GEMINI_DIRECT_MODELS.default,
+      tier: 'default',
       systemPrompt:
         'Summarize these documented B2B win-loss findings in 2-3 concise sentences for revenue leadership human review. Never invent data not listed and explicitly note that no scoring models were auto-mutated.',
       userPrompt: JSON.stringify({

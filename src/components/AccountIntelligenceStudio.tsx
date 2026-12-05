@@ -8,14 +8,15 @@ import {
   CheckCircle2,
   Clock,
   FileText,
+  Globe,
   HelpCircle,
+  Loader2,
   MessageSquarePlus,
   Plus,
   RefreshCw,
   Save,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Swords,
   Target,
   TrendingUp,
@@ -1094,6 +1095,48 @@ export function AccountIntelligenceStudio({
     }
   };
 
+  const handleLiveDeepDive = async () => {
+    if (!selectedAccount) return;
+    setBusy(true);
+    try {
+      const res = await fetch('/api/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'enrich_live',
+          accountId: selectedAccount.id,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Live account deep-dive failed.');
+      await loadAccounts(selectedAccount.id);
+      const live = data.liveEnrichment as
+        | {
+            firecrawlUsed?: boolean;
+            scrapeSource?: string;
+            exaResultsCount?: number;
+            llmSynthesized?: boolean;
+            modelUsed?: string;
+            signalsAdded?: number;
+            painHypothesesAdded?: number;
+            citedUrls?: string[];
+            notice?: string;
+          }
+        | undefined;
+      if (live) {
+        flash(
+          `Deep-Dive completed (${live.firecrawlUsed ? 'Firecrawl' : live.scrapeSource || 'direct'} + Exa ${live.exaResultsCount ?? 0} src + ${live.llmSynthesized ? live.modelUsed : 'deterministic'}): +${live.signalsAdded ?? 0} signal(s), +${live.painHypothesesAdded ?? 0} pain hypothesis(es), ${live.citedUrls?.length ?? 0} cited URL(s).${live.notice ? ` ${live.notice}` : ''}`
+        );
+      } else {
+        flash(`Deep-Dive completed for ${selectedAccount.companyName}.`);
+      }
+    } catch (err) {
+      flash(err instanceof Error ? err.message : 'Live account deep-dive failed.', 'err');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleAuditClaim = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAccount || !auditClaimText.trim()) return;
@@ -1157,6 +1200,21 @@ export function AccountIntelligenceStudio({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {selectedAccount && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleLiveDeepDive()}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#B84A27]/35 bg-[#FAF0EC] px-3.5 py-2 text-[13px] font-medium text-[#B84A27] transition hover:bg-[#B84A27] hover:text-[#FCFBF8] disabled:opacity-50"
+              >
+                {busy ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Globe className="h-3.5 w-3.5" />
+                )}
+                Deep-Dive Account (Firecrawl + Exa + Gemini)
+              </button>
+            )}
             {activeDossier && (
               <button
                 type="button"
@@ -1164,7 +1222,7 @@ export function AccountIntelligenceStudio({
                 onClick={() => void handlePromoteActiveDossier()}
                 className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-2 text-[13px] font-medium text-[#171614] transition hover:bg-[#E1DCCF] disabled:opacity-50"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#B84A27]" />
+                <FileText className="h-3.5 w-3.5 text-[#B84A27]" />
                 Sync &ldquo;{activeDossier.input.companyName}&rdquo; Dossier
               </button>
             )}

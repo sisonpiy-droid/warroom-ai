@@ -15,10 +15,11 @@ import {
 } from '../platform/crypto';
 import { getDb } from '../platform/db';
 import {
-  callGoogleViaOpenRouter,
-  isOpenRouterConfigured,
-  VERIFIED_GOOGLE_MODELS,
-} from '../platform/openrouter';
+  GEMINI_DIRECT_MODELS,
+  callGoogleAiWithFallback,
+  isGeminiDirectConfigured,
+} from '../platform/geminiDirect';
+import { isOpenRouterConfigured } from '../platform/openrouter';
 import { safeFetchExternal, type SafeFetchResult } from '../platform/ssrf';
 import {
   getDomainRecord,
@@ -30,6 +31,11 @@ import type { IntegrationConnection, RequestPrincipal } from '../platform/types'
 import { listAccountsForOrg } from './accountIntelligence';
 import { calculateCfoBusinessCase, createEmptyBusinessCaseLabInputs } from './businessCaseLab';
 import { getOrgCfoBusinessCase } from './businessCaseShare';
+import {
+  isExaConfigured,
+  isFirecrawlConfigured,
+  runLiveAccountIntelligence,
+} from './liveAccountEnrichment';
 
 export type WarRoomConnectorProvider =
   | 'salesforce'
@@ -168,6 +174,7 @@ export interface CalendarEventPayload {
   companyDomain?: string;
   agendaNotes?: string;
   disableLiveLlm?: boolean;
+  disableLiveNetwork?: boolean;
 }
 
 export interface PreMeetingBriefRecord {
@@ -696,26 +703,73 @@ export async function ingestCalendarEventAndBuildBrief(
   const companyDomain =
     matchedAccount?.domain || requestedDomain || attendeeDomains[0] || '';
 
+  // Optional live Firecrawl + Exa + Gemini 3.5 Flash account & pre-meeting intelligence
+  if (
+    companyDomain &&
+    payload.disableLiveLlm !== true &&
+    payload.disableLiveNetwork !== true &&
+    (isFirecrawlConfigured() || isExaConfigured())
+  ) {
+    try {
+      const liveIntel = await runLiveAccountIntelligence({
+        companyName,
+        domain: companyDomain,
+        meetingTitle,
+        agendaNotes: payload.agendaNotes,
+        disableLiveNetwork: false,
+        disableLiveLlm: false,
+      });
+
+      for (let i = 0; i < Math.min(3, liveIntel.buyingSignals.length); i += 1) {
+        const sig = liveIntel.buyingSignals[i];
+        verifiedEvidenceSummary.push({
+          evidenceId: `LIVE-WEB-${i + 1}`,
+          claim: sig.signalText,
+          sourceRef: sig.sourceUrl || sig.sourceRef || companyDomain,
+          classification: 'reported_claim',
+        });
+      }
+      for (const pain of liveIntel.buyerPainPoints.slice(0, 2)) {
+        openHypothesesToValidate.push(
+          `[LIVE WEB HYPOTHESIS] ${pain.hypothesis} (Source: ${pain.sourceUrl})`
+        );
+      }
+      for (const q of liveIntel.tailoredMeetingQuestions.slice(0, 3)) {
+        if (!tailoredDiscoveryQuestions.includes(q)) {
+          tailoredDiscoveryQuestions.unshift(q);
+        }
+      }
+    } catch {
+      // Preserve deterministic pre-meeting brief cleanly on SSRF block or upstream timeout
+    }
+  }
+
   let executiveTalkingPoints: string[] = [];
 
-  // Optional Google-only OpenRouter synthesis strictly grounded in scoped evidence
-  if (isOpenRouterConfigured() && payload.disableLiveLlm !== true && verifiedEvidenceSummary.length > 0) {
+  // Primary: Google AI Studio Direct (Gemini 3.5 Flash) -> Secondary: OpenRouter Google-only
+  if (
+    (isGeminiDirectConfigured() || isOpenRouterConfigured()) &&
+    payload.disableLiveLlm !== true &&
+    verifiedEvidenceSummary.length > 0
+  ) {
     const evContext = verifiedEvidenceSummary
-      .map((e) => `[${e.evidenceId}] (${e.classification}) ${e.claim}`)
+      .map((e) => `[${e.evidenceId}] (${e.classification}) ${e.claim} [Source: ${e.sourceRef}]`)
       .join('\n');
-    const llmRes = await callGoogleViaOpenRouter({
-      model: VERIFIED_GOOGLE_MODELS.default,
+    const llmRes = await callGoogleAiWithFallback({
+      model: GEMINI_DIRECT_MODELS.default,
+      tier: 'default',
       systemPrompt:
         'Generate exactly 3 concise executive talking points for a B2B pre-meeting brief using ONLY the cited evidence below. Cite [evidenceId]. Never invent facts or guaranteed ROI. Return a JSON object {"talkingPoints":["..."]}.',
       userPrompt: `Meeting: ${meetingTitle}\nCompany: ${companyName}\nAgenda: ${payload.agendaNotes || 'None'}\nEvidence:\n${evContext}`,
       jsonMode: true,
       maxTokens: 320,
       temperature: 0.1,
-      timeoutMs: 9000,
+      timeoutMs: 10_000,
     });
     if (llmRes.ok && llmRes.text) {
       try {
-        const parsed = JSON.parse(llmRes.text) as { talkingPoints?: string[] };
+        const cleaned = llmRes.text.trim().replace(/^```(?:json)?\s*|\s*```$/gi, '');
+        const parsed = JSON.parse(cleaned) as { talkingPoints?: string[] };
         if (Array.isArray(parsed.talkingPoints) && parsed.talkingPoints.length > 0) {
           executiveTalkingPoints = parsed.talkingPoints
             .map((t) => String(t).trim())

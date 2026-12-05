@@ -8,6 +8,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { BusinessImpactCard } from '@/components/BusinessImpactCard';
+import { WinLossAccountReadinessChart } from '@/components/WarRoomVisualsV5';
 import type { AccountDigitalTwinView, StakeholderRole } from '@/lib/agent/businessCaseModel';
 import type {
   RetrospectiveLearningBrief,
@@ -214,6 +215,13 @@ export function WinLossLearningView() {
             {brief?.governanceInvariant ||
               'Human review and offline evaluation are required before updating scoring rubrics or prompts. Scoring models are NEVER auto-mutated.'}
           </span>
+        </div>
+
+        <div className="mt-5">
+          <WinLossAccountReadinessChart
+            winLossBreakdown={brief?.breakdown ?? null}
+            accounts={accounts}
+          />
         </div>
 
         {showForm && (

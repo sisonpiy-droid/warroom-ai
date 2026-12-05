@@ -14,7 +14,6 @@ import {
   Network,
   Play,
   ShieldCheck,
-  Sparkles,
   Users,
   Webhook,
 } from 'lucide-react';
@@ -534,7 +533,7 @@ export function HowToUseView({
 
           <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-5">
             <div className="flex items-center gap-2 border-b border-[#E5E0D5] pb-2.5 text-[13px] font-semibold text-[#171614]">
-              <Sparkles className="h-4 w-4 text-[#B84A27]" />
+              <ShieldCheck className="h-4 w-4 text-[#B84A27]" />
               <span>How [E#] Evidence Citations Work</span>
             </div>
             <p className="mt-3 text-[12.5px] leading-[1.55] text-[#5A5852]">

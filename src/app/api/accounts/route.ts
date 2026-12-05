@@ -10,8 +10,11 @@ import {
   addOrVerifyStakeholder,
   auditAccountClaim,
   createOrUpsertAccountTwin,
+  enrichAccountWithLiveIntel,
   getAccountById,
   ingestMeetingNotes,
+  isExaConfigured,
+  isFirecrawlConfigured,
   listAccountsForOrg,
   recordAccountDealOutcome,
   refreshAccountSignals,
@@ -87,15 +90,56 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
-  let body: CreateAccountInput;
+  let body: CreateAccountInput & {
+    action?: 'enrich_live';
+    accountId?: string;
+    disableLiveNetwork?: boolean;
+    disableLiveLlm?: boolean;
+  };
   try {
-    body = (await req.json()) as CreateAccountInput;
+    body = (await req.json()) as typeof body;
   } catch {
     return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
   }
 
   try {
+    if (body?.action === 'enrich_live') {
+      if (!body.accountId?.trim()) {
+        return NextResponse.json({ error: 'accountId is required for enrich_live.' }, { status: 400 });
+      }
+      const enriched = await enrichAccountWithLiveIntel(principal, body.accountId.trim(), {
+        disableLiveNetwork: body.disableLiveNetwork,
+        disableLiveLlm: body.disableLiveLlm,
+      });
+      return NextResponse.json(enriched, { status: 200 });
+    }
+
     const created = await createOrUpsertAccountTwin(principal, body);
+
+    // Optional bounded live Firecrawl + Exa + Gemini enrichment when domain is supplied
+    if (
+      body.domain?.trim() &&
+      body.disableLiveNetwork !== true &&
+      (isFirecrawlConfigured() || isExaConfigured())
+    ) {
+      try {
+        const enriched = await enrichAccountWithLiveIntel(principal, created.account.id, {
+          disableLiveNetwork: false,
+          disableLiveLlm: body.disableLiveLlm,
+        });
+        return NextResponse.json(
+          {
+            ...created,
+            account: enriched.account,
+            liveEnrichment: enriched.liveEnrichment,
+          },
+          { status: created.deduplicated ? 200 : 201 }
+        );
+      } catch {
+        // Never fail account creation if upstream live enrichment is blocked or times out
+      }
+    }
+
     return NextResponse.json(created, { status: created.deduplicated ? 200 : 201 });
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Failed to create account digital twin.';
@@ -133,6 +177,12 @@ type PatchPayload =
       action: 'audit_claim';
       accountId: string;
       claimText: string;
+    }
+  | {
+      action: 'enrich_live';
+      accountId: string;
+      disableLiveNetwork?: boolean;
+      disableLiveLlm?: boolean;
     };
 
 export async function PATCH(req: NextRequest) {
@@ -200,6 +250,13 @@ export async function PATCH(req: NextRequest) {
         ]);
         const audit = auditAccountClaim(body.claimText, validIds);
         return NextResponse.json({ audit });
+      }
+      case 'enrich_live': {
+        const enriched = await enrichAccountWithLiveIntel(principal, body.accountId, {
+          disableLiveNetwork: body.disableLiveNetwork,
+          disableLiveLlm: body.disableLiveLlm,
+        });
+        return NextResponse.json(enriched);
       }
       default:
         return NextResponse.json({ error: 'Unsupported account patch action.' }, { status: 400 });
