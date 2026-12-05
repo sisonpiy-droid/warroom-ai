@@ -1,368 +1,443 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WarRoom AI — Agentic Loop Architecture Diagram</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'JetBrains Mono', monospace;
-      background: #020617;
-      min-height: 100vh;
-      padding: 2rem;
-      color: #f8fafc;
-    }
-
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-    }
-
-    .header {
-      margin-bottom: 1.75rem;
-    }
-
-    .header-row {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      margin-bottom: 0.4rem;
-    }
-
-    .pulse-dot {
-      width: 12px;
-      height: 12px;
-      background: #22d3ee;
-      border-radius: 50%;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-
-    h1 {
-      font-size: 1.45rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-    }
-
-    .subtitle {
-      color: #94a3b8;
-      font-size: 0.82rem;
-      margin-left: 1.65rem;
-    }
-
-    .diagram-container {
-      background: rgba(15, 23, 42, 0.55);
-      border-radius: 1rem;
-      border: 1px solid #1e293b;
-      padding: 1.25rem;
-      overflow-x: auto;
-    }
-
-    svg {
-      width: 100%;
-      min-width: 960px;
-      display: block;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1rem;
-      margin-top: 1.75rem;
-    }
-
-    .card {
-      background: rgba(15, 23, 42, 0.55);
-      border-radius: 0.75rem;
-      border: 1px solid #1e293b;
-      padding: 1.25rem;
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .card-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-
-    .card-dot.cyan { background: #22d3ee; }
-    .card-dot.rose { background: #fb7185; }
-    .card-dot.amber { background: #fbbf24; }
-
-    .card h3 {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #f8fafc;
-    }
-
-    .card ul {
-      list-style: none;
-      color: #94a3b8;
-      font-size: 0.74rem;
-      line-height: 1.6;
-    }
-
-    .card li {
-      margin-bottom: 0.35rem;
-    }
-
-    .footer {
-      text-align: center;
-      margin-top: 1.5rem;
-      color: #475569;
-      font-size: 0.72rem;
-    }
-  </style>
+<meta charset="UTF-8" />
+<title>WarRoom AI — System Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1800px;
+    min-height: 1200px;
+    background-color: #020617;
+    background-image:
+      linear-gradient(to right, rgba(30,41,59,0.45) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(30,41,59,0.45) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: #F8FAFC;
+    font-family: "Inter", -apple-system, sans-serif;
+    padding: 36px 42px 32px;
+  }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid #1E293B;
+    padding-bottom: 20px;
+    margin-bottom: 26px;
+  }
+  .brand-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #FB923C;
+    margin-bottom: 6px;
+  }
+  .pulse {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #FB923C;
+    box-shadow: 0 0 12px #FB923C;
+  }
+  h1 {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #F8FAFC;
+  }
+  .subtitle {
+    margin-top: 6px;
+    font-size: 15px;
+    color: #94A3B8;
+  }
+  .header-stats {
+    display: flex;
+    gap: 14px;
+  }
+  .stat {
+    background: rgba(15,23,42,0.92);
+    border: 1px solid #1E293B;
+    border-radius: 10px;
+    padding: 10px 16px;
+    text-align: right;
+  }
+  .stat-val {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: #F8FAFC;
+  }
+  .stat-lbl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+  }
+  .panel {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid #1E293B;
+    border-radius: 14px;
+    padding: 20px 24px;
+  }
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1E293B;
+  }
+  .panel-title {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #E2E8F0;
+  }
+  .panel-note {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: #64748B;
+  }
+  /* PART 1: WORKFLOW */
+  .wf-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .wf-step {
+    flex: 1;
+    background: #0B1222;
+    border: 1px solid #1E293B;
+    border-radius: 10px;
+    padding: 14px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .wf-num {
+    display: inline-block;
+    width: fit-content;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    border: 1px solid;
+  }
+  .wf-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #F8FAFC;
+    line-height: 1.25;
+  }
+  .wf-sub {
+    font-size: 12.5px;
+    color: #94A3B8;
+    line-height: 1.4;
+    flex: 1;
+  }
+  .wf-tag {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding-top: 4px;
+    border-top: 1px dashed #1E293B;
+  }
+  .wf-arrow {
+    display: flex;
+    align-items: center;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: #475569;
+  }
+  /* LOWER 2-COL GRID: PART 2 (API) + PART 3 (COMPONENTS) */
+  .lower-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.12fr;
+    gap: 22px;
+    margin-top: 22px;
+  }
+  .api-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .box {
+    border: 1.5px solid;
+    border-radius: 10px;
+    padding: 13px 15px;
+  }
+  .box-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+  }
+  .box-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #F8FAFC;
+  }
+  .box-badge {
+    margin-left: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    border: 1px solid;
+    background: rgba(2,6,23,0.6);
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    color: #E2E8F0;
+    background: rgba(2, 6, 23, 0.78);
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 4px 9px;
+  }
+  /* PART 3: COMPONENT MAP */
+  .comp-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .comp-row {
+    background: #0B1222;
+    border: 1px solid #1E293B;
+    border-radius: 10px;
+    padding: 12px 15px;
+  }
+  .comp-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 9px;
+  }
+  .comp-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .comp-chip {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid #1E293B;
+    border-radius: 7px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .chip-name {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: #F8FAFC;
+  }
+  .chip-role {
+    font-size: 11.5px;
+    color: #94A3B8;
+    line-height: 1.3;
+  }
+  /* FOOTER LEGEND */
+  footer {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid #1E293B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: #94A3B8;
+  }
+  .legend {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 7px; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 3px; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div class="header-row">
-        <div class="pulse-dot"></div>
-        <h1>WarRoom AI V2 — 7-Node Parallel + Branching Multi-Agent DAG</h1>
-      </div>
-      <p class="subtitle">Next.js 15 App Router · Orchestrator (Memory) → 4-Tool Parallel Scout → [Strategist || ROI Quantifier] → 4-Artifact Writer ⇄ Red-Team Critic (Claim Audit) → CRM Exporter</p>
+  <header>
+    <div>
+      <div class="brand-kicker"><span class="pulse"></span>Enterprise Revenue & CFO Business Case OS</div>
+      <h1>WarRoom AI — System Architecture Blueprint</h1>
+      <div class="subtitle">Account Digital Twin · 7-Node Bounded DAG · 4-Tier Epistemic CFO Math · Expiring HMAC Prospect Share Links</div>
     </div>
-
-    <div class="diagram-container">
-      <svg viewBox="0 0 1180 710" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.6"/>
-          </pattern>
-          <marker id="arr-cyan" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
-            <polygon points="0 0, 9 3.5, 0 7" fill="#22d3ee" />
-          </marker>
-          <marker id="arr-emerald" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
-            <polygon points="0 0, 9 3.5, 0 7" fill="#34d399" />
-          </marker>
-          <marker id="arr-violet" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
-            <polygon points="0 0, 9 3.5, 0 7" fill="#a78bfa" />
-          </marker>
-          <marker id="arr-rose" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
-            <polygon points="0 0, 9 3.5, 0 7" fill="#fb7185" />
-          </marker>
-          <marker id="arr-orange" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
-            <polygon points="0 0, 9 3.5, 0 7" fill="#fb923c" />
-          </marker>
-          <marker id="arr-amber" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
-            <polygon points="0 0, 9 3.5, 0 7" fill="#fbbf24" />
-          </marker>
-        </defs>
-
-        <rect width="1180" height="710" fill="url(#grid)" />
-
-        <!-- Vercel Runtime Region -->
-        <rect x="248" y="26" width="904" height="584" rx="12" fill="rgba(251, 191, 36, 0.03)" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="8,4" />
-        <text x="264" y="47" fill="#fbbf24" font-size="10" font-weight="600">Vercel Serverless Runtime · Next.js 15 App Router · 7-Node Parallel + Branching Multi-Agent DAG</text>
-
-        <!-- Parallel Branch Frame -->
-        <rect x="466" y="148" width="180" height="244" rx="10" fill="rgba(167, 139, 250, 0.06)" stroke="#a78bfa" stroke-width="1.1" stroke-dasharray="5,4" />
-        <text x="556" y="164" fill="#a78bfa" font-size="8.5" font-weight="600" text-anchor="middle">PARALLEL BRANCH (Promise.all)</text>
-
-        <!-- Bounded Critic Loop Frame -->
-        <rect x="674" y="148" width="318" height="244" rx="10" fill="rgba(136, 19, 55, 0.08)" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="4,4" />
-        <text x="833" y="164" fill="#fb7185" font-size="8.5" font-weight="600" text-anchor="middle">BOUNDED SELF-CRITIQUE &amp; QUARANTINE LOOP (max 3)</text>
-
-        <!-- Arrows -->
-        <line x1="210" y1="100" x2="270" y2="100" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arr-cyan)" />
-        <text x="240" y="92" fill="#22d3ee" font-size="8" text-anchor="middle">POST /api/run</text>
-
-        <path d="M 120 220 L 120 156 Q 120 144 132 144 L 315 144 L 315 134" fill="none" stroke="#fb7185" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#arr-rose)" />
-        <text x="206" y="138" fill="#fb7185" font-size="7.5" text-anchor="middle">x-llm-api-key (RAM only)</text>
-
-        <line x1="352" y1="132" x2="352" y2="178" stroke="#34d399" stroke-width="1.7" marker-end="url(#arr-emerald)" />
-        <path d="M 272 222 L 212 328" fill="none" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="4,4" marker-end="url(#arr-rose)" />
-        <text x="230" y="294" fill="#fb7185" font-size="8" text-anchor="middle">SSRF Guard</text>
-
-        <line x1="352" y1="252" x2="352" y2="294" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr-cyan)" />
-        <text x="396" y="278" fill="#22d3ee" font-size="8">Promise.all(4)</text>
-
-        <path d="M 434 206 C 452 206, 456 212, 478 212" fill="none" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arr-violet)" />
-        <path d="M 434 228 C 454 228, 456 322, 478 322" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-emerald)" />
-
-        <path d="M 632 212 C 656 212, 656 238, 686 238" fill="none" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#arr-violet)" />
-        <path d="M 632 322 C 656 322, 656 266, 686 266" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-emerald)" />
-
-        <line x1="816" y1="252" x2="846" y2="252" stroke="#fb923c" stroke-width="1.8" marker-end="url(#arr-orange)" />
-        <text x="831" y="244" fill="#fb923c" font-size="7.5" text-anchor="middle">V1..V3</text>
-
-        <path d="M 914 290 L 914 352 Q 914 366 900 366 L 764 366 Q 750 366 750 352 L 750 292" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr-rose)" />
-
-        <line x1="978" y1="252" x2="1012" y2="252" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-emerald)" />
-        <text x="995" y="242" fill="#34d399" font-size="7.5" text-anchor="middle">PASS</text>
-
-        <path d="M 1076 212 L 1076 100 L 438 100" fill="none" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arr-amber)" />
-        <text x="760" y="92" fill="#fbbf24" font-size="8" text-anchor="middle">HubSpot JSON · Sequence CSV · Exec Brief · Claim Audit · Cost &amp; Token Telemetry</text>
-
-        <!-- Components -->
-        <rect x="28" y="62" width="182" height="76" rx="8" fill="#0f172a" />
-        <rect x="28" y="62" width="182" height="76" rx="8" fill="rgba(8, 51, 68, 0.45)" stroke="#22d3ee" stroke-width="1.5" />
-        <text x="119" y="88" fill="white" font-size="11.5" font-weight="700" text-anchor="middle">Mission Control V2</text>
-        <text x="119" y="105" fill="#94a3b8" font-size="8.5" text-anchor="middle">Exec Summary ⇄ Deep Telemetry</text>
-        <text x="119" y="122" fill="#22d3ee" font-size="8" text-anchor="middle">Live DAG · A/B Compare · Evals</text>
-
-        <rect x="28" y="220" width="182" height="62" rx="8" fill="#0f172a" />
-        <rect x="28" y="220" width="182" height="62" rx="8" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" />
-        <text x="119" y="245" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">BYOK Key Vault (Client)</text>
-        <text x="119" y="262" fill="#94a3b8" font-size="8" text-anchor="middle">Gemini / OpenAI · Session RAM</text>
-
-        <rect x="28" y="316" width="182" height="62" rx="8" fill="#0f172a" />
-        <rect x="28" y="316" width="182" height="62" rx="8" fill="rgba(30, 41, 59, 0.55)" stroke="#94a3b8" stroke-width="1.5" />
-        <text x="119" y="341" fill="white" font-size="10.5" font-weight="600" text-anchor="middle">Target Domain HTML</text>
-        <text x="119" y="358" fill="#94a3b8" font-size="8" text-anchor="middle">Live Fetch (3.5s · No Loopback)</text>
-
-        <rect x="272" y="68" width="164" height="64" rx="8" fill="#0f172a" />
-        <rect x="272" y="68" width="164" height="64" rx="8" fill="rgba(6, 78, 59, 0.45)" stroke="#34d399" stroke-width="1.5" />
-        <text x="354" y="92" fill="white" font-size="10.5" font-weight="700" text-anchor="middle">1. Orchestrator</text>
-        <text x="354" y="108" fill="#94a3b8" font-size="8" text-anchor="middle">Account Memory Recall</text>
-        <text x="354" y="122" fill="#34d399" font-size="7.5" text-anchor="middle">ACV · Guardrails · Trace</text>
-
-        <rect x="272" y="180" width="162" height="72" rx="8" fill="#0f172a" />
-        <rect x="272" y="180" width="162" height="72" rx="8" fill="rgba(8, 51, 68, 0.5)" stroke="#22d3ee" stroke-width="1.5" />
-        <text x="353" y="204" fill="white" font-size="10.5" font-weight="700" text-anchor="middle">2. Parallel Scout</text>
-        <text x="353" y="220" fill="#94a3b8" font-size="8" text-anchor="middle">Evidence Registry [E1..E6]</text>
-        <text x="353" y="236" fill="#22d3ee" font-size="7.5" text-anchor="middle">4 Concurrent Signal Tools</text>
-
-        <rect x="272" y="296" width="162" height="96" rx="8" fill="#0f172a" />
-        <rect x="272" y="296" width="162" height="96" rx="8" fill="rgba(76, 29, 149, 0.35)" stroke="#a78bfa" stroke-width="1.3" />
-        <text x="353" y="314" fill="#c4b5fd" font-size="8.5" font-weight="700" text-anchor="middle">4 PARALLEL TOOLS</text>
-        <text x="353" y="331" fill="#e2e8f0" font-size="8" text-anchor="middle">• live_web_fetch</text>
-        <text x="353" y="346" fill="#e2e8f0" font-size="8" text-anchor="middle">• hiring_signal_scanner</text>
-        <text x="353" y="361" fill="#e2e8f0" font-size="8" text-anchor="middle">• tech_stack_detector</text>
-        <text x="353" y="376" fill="#e2e8f0" font-size="8" text-anchor="middle">• funding_news_monitor</text>
-
-        <rect x="480" y="178" width="152" height="72" rx="8" fill="#0f172a" />
-        <rect x="480" y="178" width="152" height="72" rx="8" fill="rgba(76, 29, 149, 0.45)" stroke="#a78bfa" stroke-width="1.5" />
-        <text x="556" y="202" fill="white" font-size="10.5" font-weight="700" text-anchor="middle">3A. Strategist</text>
-        <text x="556" y="218" fill="#94a3b8" font-size="8" text-anchor="middle">Power/Interest Matrix</text>
-        <text x="556" y="234" fill="#c4b5fd" font-size="7.5" text-anchor="middle">3 Personas + Objection Trees</text>
-
-        <rect x="480" y="286" width="152" height="72" rx="8" fill="#0f172a" />
-        <rect x="480" y="286" width="152" height="72" rx="8" fill="rgba(6, 78, 59, 0.45)" stroke="#34d399" stroke-width="1.5" />
-        <text x="556" y="310" fill="white" font-size="10.5" font-weight="700" text-anchor="middle">3B. ROI Quantifier</text>
-        <text x="556" y="326" fill="#94a3b8" font-size="8" text-anchor="middle">ACV → Annual Savings</text>
-        <text x="556" y="342" fill="#34d399" font-size="7.5" text-anchor="middle">Payback &amp; Cost of Inaction</text>
-
-        <rect x="688" y="212" width="128" height="78" rx="8" fill="#0f172a" />
-        <rect x="688" y="212" width="128" height="78" rx="8" fill="rgba(8, 51, 68, 0.5)" stroke="#38bdf8" stroke-width="1.5" />
-        <text x="752" y="236" fill="white" font-size="10.5" font-weight="700" text-anchor="middle">5. Writer</text>
-        <text x="752" y="252" fill="#94a3b8" font-size="7.5" text-anchor="middle">D1 Email · D3 DM</text>
-        <text x="752" y="266" fill="#94a3b8" font-size="7.5" text-anchor="middle">D7 Memo · Battlecard</text>
-        <text x="752" y="281" fill="#38bdf8" font-size="7.5" text-anchor="middle">Strict [E#] Grounded</text>
-
-        <rect x="848" y="212" width="130" height="78" rx="8" fill="#0f172a" />
-        <rect x="848" y="212" width="130" height="78" rx="8" fill="rgba(136, 19, 55, 0.48)" stroke="#fb7185" stroke-width="1.5" />
-        <text x="913" y="236" fill="white" font-size="10.5" font-weight="700" text-anchor="middle">6. Red-Team Critic</text>
-        <text x="913" y="252" fill="#94a3b8" font-size="7.5" text-anchor="middle">5-Dim Rubric (0–100)</text>
-        <text x="913" y="266" fill="#fda4af" font-size="7.5" text-anchor="middle">Claim Audit Matrix</text>
-        <text x="913" y="281" fill="#fb7185" font-size="7.5" text-anchor="middle">Quarantine Gate</text>
-
-        <rect x="756" y="348" width="154" height="32" rx="6" fill="#0f172a" />
-        <rect x="756" y="348" width="154" height="32" rx="6" fill="rgba(251, 146, 60, 0.25)" stroke="#fb923c" stroke-width="1.2" />
-        <text x="833" y="362" fill="#fed7aa" font-size="8" font-weight="700" text-anchor="middle">Quarantine &amp; Diff Bus</text>
-        <text x="833" y="374" fill="#94a3b8" font-size="7" text-anchor="middle">Fixes + V1→V3 Diff</text>
-
-        <rect x="1014" y="212" width="122" height="78" rx="8" fill="#0f172a" />
-        <rect x="1014" y="212" width="122" height="78" rx="8" fill="rgba(120, 53, 15, 0.4)" stroke="#fbbf24" stroke-width="1.5" />
-        <text x="1075" y="236" fill="white" font-size="10.5" font-weight="700" text-anchor="middle">7. Exporter</text>
-        <text x="1075" y="252" fill="#fde68a" font-size="7.5" text-anchor="middle">HubSpot Deal JSON</text>
-        <text x="1075" y="266" fill="#fde68a" font-size="7.5" text-anchor="middle">Outreach Seq CSV</text>
-        <text x="1075" y="281" fill="#fbbf24" font-size="7.5" text-anchor="middle">Exec Brief .md</text>
-
-        <rect x="272" y="426" width="380" height="68" rx="8" fill="#0f172a" />
-        <rect x="272" y="426" width="380" height="68" rx="8" fill="rgba(76, 29, 149, 0.35)" stroke="#a78bfa" stroke-width="1.4" />
-        <text x="462" y="450" fill="white" font-size="10.5" font-weight="700" text-anchor="middle">24-Case V2 Eval &amp; 14-Test Harness</text>
-        <text x="462" y="467" fill="#94a3b8" font-size="8" text-anchor="middle">npm test (14 tests) · npm run eval (24/24 · 100% pass)</text>
-        <text x="462" y="482" fill="#c4b5fd" font-size="7.5" text-anchor="middle">Parallel Tools · ROI Math · 4-Channel Grounding · Claim Quarantine</text>
-
-        <rect x="674" y="426" width="462" height="68" rx="8" fill="#0f172a" />
-        <rect x="674" y="426" width="462" height="68" rx="8" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.4" />
-        <text x="905" y="450" fill="white" font-size="10.5" font-weight="700" text-anchor="middle">Dual-Mode Router + Cost &amp; Token Telemetry</text>
-        <text x="905" y="467" fill="#94a3b8" font-size="8" text-anchor="middle">Live LLM (Gemini 2.0 Flash / GPT-4o-mini) ⇄ Auto Fallback to V2 State Machine</text>
-        <text x="905" y="482" fill="#fbbf24" font-size="7.5" text-anchor="middle">Per-Node Latency, Tokens In/Out, $0.00xx Cost Waterfall &amp; A/B Session Compare</text>
-
-        <rect x="272" y="514" width="864" height="72" rx="8" fill="#0f172a" />
-        <rect x="272" y="514" width="864" height="72" rx="8" fill="rgba(6, 78, 59, 0.25)" stroke="#34d399" stroke-width="1.2" />
-        <text x="704" y="538" fill="white" font-size="10.5" font-weight="700" text-anchor="middle">Zero-DB Account Memory &amp; Session A/B Comparison Layer</text>
-        <text x="704" y="556" fill="#94a3b8" font-size="8.5" text-anchor="middle">Server Domain Memory Cache + Client Session History Hint → Instant Account Recall Badge &amp; Side-by-Side Run Comparison</text>
-        <text x="704" y="573" fill="#34d399" font-size="8" text-anchor="middle">Zero external database required · Instant Vercel deployment · Deterministic reproducibility</text>
-
-        <!-- Legend -->
-        <rect x="28" y="632" width="1124" height="54" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
-        <text x="48" y="663" fill="white" font-size="10" font-weight="700">LEGEND</text>
-        <rect x="120" y="653" width="14" height="12" rx="2" fill="rgba(8, 51, 68, 0.5)" stroke="#22d3ee" stroke-width="1.2" />
-        <text x="141" y="663" fill="#94a3b8" font-size="9">UI / Scout / Writer</text>
-        <rect x="278" y="653" width="14" height="12" rx="2" fill="rgba(6, 78, 59, 0.45)" stroke="#34d399" stroke-width="1.2" />
-        <text x="299" y="663" fill="#94a3b8" font-size="9">Orchestrator / ROI / Memory</text>
-        <rect x="478" y="653" width="14" height="12" rx="2" fill="rgba(76, 29, 149, 0.45)" stroke="#a78bfa" stroke-width="1.2" />
-        <text x="499" y="663" fill="#94a3b8" font-size="9">Strategist / Tools / Evals</text>
-        <rect x="668" y="653" width="14" height="12" rx="2" fill="rgba(136, 19, 55, 0.48)" stroke="#fb7185" stroke-width="1.2" />
-        <text x="689" y="663" fill="#94a3b8" font-size="9">Red-Team Critic / Security</text>
-        <rect x="862" y="653" width="14" height="12" rx="2" fill="rgba(120, 53, 15, 0.4)" stroke="#fbbf24" stroke-width="1.2" />
-        <text x="883" y="663" fill="#94a3b8" font-size="9">Exporter / Telemetry</text>
-      </svg>
+    <div class="header-stats">
+      <div class="stat"><div class="stat-val">25</div><div class="stat-lbl">API Routes</div></div><div class="stat"><div class="stat-val">7-Node</div><div class="stat-lbl">Bounded DAG</div></div><div class="stat"><div class="stat-val">4-Tier</div><div class="stat-lbl">Epistemic CFO</div></div><div class="stat"><div class="stat-val">40/40</div><div class="stat-lbl">Tests Passing</div></div>
     </div>
+  </header>
 
-    <div class="cards">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot cyan"></div>
-          <h3>Parallel Fan-Out &amp; Branching DAG</h3>
-        </div>
-        <ul>
-          <li>• Scout executes 4 tools via Promise.all with per-tool latency &amp; cost telemetry.</li>
-          <li>• Buying Committee Matrix and ROI Quantifier run as parallel branches before Writer.</li>
-          <li>• Clicking any DAG node opens raw JSON payloads and the 7-node token waterfall.</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot rose"></div>
-          <h3>Sentence-Level Claim Quarantine</h3>
-        </div>
-        <ul>
-          <li>• Audits every sentence across Day-1 Email, Day-3 DM, Day-7 Memo, and Battlecard.</li>
-          <li>• Classifies claims VERIFIED / UNGROUNDED / BUZZWORD with a remediation log.</li>
-          <li>• Hard zero-hallucination gate blocks fake [E99] citations &amp; uncited stats.</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot amber"></div>
-          <h3>CRM Exports &amp; Account Memory</h3>
-        </div>
-        <ul>
-          <li>• Node 7 compiles HubSpot v3 Deal JSON, Sequence CSV, and Exec Brief .md.</li>
-          <li>• Account Memory recalls repeat domains with prior score &amp; buyer angle baselines.</li>
-          <li>• Session History enables side-by-side A/B Run Comparison across gates or ACVs.</li>
-        </ul>
-      </div>
+  <section class="panel">
+    <div class="panel-header">
+      <div class="panel-title">01 · End-to-End Execution &amp; Agentic Workflow</div>
+      <div class="panel-note">Zero Fabricated Savings · Strict Empty-Workspace Policy · Deterministic TS Math</div>
     </div>
-
-    <p class="footer">
-      WarRoom AI V2 · Next.js 15 + React 19 + TypeScript + Tailwind CSS · 7-Node Multi-Agent DAG Architecture
-    </p>
+    <div class="wf-strip">
+    <div class="wf-step">
+      <div class="wf-num" style="color:#22D3EE;border-color:#22D3EE55;background:#22D3EE18">01</div>
+      <div class="wf-title">Account Intake</div>
+      <div class="wf-sub">Domain entry or Bulk CSV queue. Strict SSRF validation blocks private/loopback IPs.</div>
+      <div class="wf-tag" style="color:#22D3EE">assertSafeExternalUrl()</div>
+    </div>
+    <div class="wf-arrow">→</div>
+  
+    <div class="wf-step">
+      <div class="wf-num" style="color:#FBBF24;border-color:#FBBF2455;background:#FBBF2418">02</div>
+      <div class="wf-title">Live Signal Harvest</div>
+      <div class="wf-sub">Firecrawl scrapes live site markdown + Exa neural search retrieves verified news & hiring.</div>
+      <div class="wf-tag" style="color:#FBBF24">Firecrawl + Exa (8s)</div>
+    </div>
+    <div class="wf-arrow">→</div>
+  
+    <div class="wf-step">
+      <div class="wf-num" style="color:#FB923C;border-color:#FB923C55;background:#FB923C18">03</div>
+      <div class="wf-title">7-Node Bounded DAG</div>
+      <div class="wf-sub">Parallel Scout, Strategist, Quantifier & Writer nodes + Red-Team Critic quarantine loop.</div>
+      <div class="wf-tag" style="color:#FB923C">Gemini 3.5 Flash</div>
+    </div>
+    <div class="wf-arrow">→</div>
+  
+    <div class="wf-step">
+      <div class="wf-num" style="color:#34D399;border-color:#34D39955;background:#34D39918">04</div>
+      <div class="wf-title">4-Tier CFO Model</div>
+      <div class="wf-sub">Every line item tagged Customer, Verified, Seller Assumption, or AI Hypothesis. 2D sensitivity.</div>
+      <div class="wf-tag" style="color:#34D399">Deterministic TS</div>
+    </div>
+    <div class="wf-arrow">→</div>
+  
+    <div class="wf-step">
+      <div class="wf-num" style="color:#FB7185;border-color:#FB718555;background:#FB718518">05</div>
+      <div class="wf-title">HMAC Share & Sync</div>
+      <div class="wf-sub">Expiring /share/[token] portal lets CFOs edit live; approval-gated CRM & calendar briefs.</div>
+      <div class="wf-tag" style="color:#FB7185">HMAC-SHA256 + RBAC</div>
+    </div>
+    
   </div>
+  </section>
+
+  <div class="lower-grid">
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">02 · Live API, AI Gateway &amp; Data Integration</div>
+        <div class="panel-note">Next.js 15 App Router · Vercel Serverless · Neon PG</div>
+      </div>
+      <div class="api-stack">
+    <div class="box" style="border-color:#FBBF24;background:rgba(120,53,15,0.28)">
+      <div class="box-head">
+        <span class="dot" style="background:#FBBF24"></span>
+        <span class="box-title">AI Model Gateway (Multi-Key Failover)</span>
+        <span class="box-badge" style="color:#FBBF24;border-color:#FBBF2455">Google-Only Policy</span>
+      </div>
+      <div class="pills">
+        <span class="pill">Google AI Studio Primary</span><span class="pill">2x Backup Key Rotation</span><span class="pill">gemini-3.5-flash / pro</span><span class="pill">OpenRouter Secondary</span><span class="pill">Deterministic Fallback</span>
+      </div>
+    </div>
+  
+    <div class="box" style="border-color:#FB923C;background:rgba(154,52,18,0.25)">
+      <div class="box-head">
+        <span class="dot" style="background:#FB923C"></span>
+        <span class="box-title">Live External Intelligence APIs</span>
+        <span class="box-badge" style="color:#FB923C;border-color:#FB923C55">SSRF-Guarded</span>
+      </div>
+      <div class="pills">
+        <span class="pill">Firecrawl /v1/scrape</span><span class="pill">Exa Neural /search</span><span class="pill">Direct HTML Fallback</span><span class="pill">HubSpot / Salesforce Gate</span><span class="pill">Outbound Webhook HMAC</span>
+      </div>
+    </div>
+  
+    <div class="box" style="border-color:#34D399;background:rgba(6,78,59,0.32)">
+      <div class="box-head">
+        <span class="dot" style="background:#34D399"></span>
+        <span class="box-title">Core REST API Surface (25 Routes)</span>
+        <span class="box-badge" style="color:#34D399;border-color:#34D39955">HTTP 200 Verified</span>
+      </div>
+      <div class="pills">
+        <span class="pill">/api/accounts</span><span class="pill">/api/business-cases</span><span class="pill">/api/business-cases/share/[token]</span><span class="pill">/api/meeting-briefs</span><span class="pill">/api/winloss-learning</span><span class="pill">/api/run</span><span class="pill">/api/control-plane/runs</span>
+      </div>
+    </div>
+  
+    <div class="box" style="border-color:#A78BFA;background:rgba(76,29,149,0.32)">
+      <div class="box-head">
+        <span class="dot" style="background:#A78BFA"></span>
+        <span class="box-title">Persistence, Auth & Governance</span>
+        <span class="box-badge" style="color:#A78BFA;border-color:#A78BFA55">Neon PostgreSQL</span>
+      </div>
+      <div class="pills">
+        <span class="pill">Neon PG (Cold-Start Skip)</span><span class="pill">AUTH_SECRET Sessions</span><span class="pill">Org Tenant Isolation</span><span class="pill">90-Day Staleness Engine</span><span class="pill">Audit & Evidence Ledger</span>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">03 · Frontend &amp; Backend Component Map</div>
+        <div class="panel-note">React 19 · Tailwind · Zero-Fake-Data SVG Visuals</div>
+      </div>
+      <div class="comp-stack">
+    <div class="comp-row" style="border-left:3px solid #22D3EE">
+      <div class="comp-label" style="color:#22D3EE">Frontend Views (src/components/)</div>
+      <div class="comp-items">
+        <div class="comp-chip"><span class="chip-name">HomeShowcaseView.tsx</span><span class="chip-role">Interactive live ROI sliders + 3-chapter preview</span></div><div class="comp-chip"><span class="chip-name">AccountIntelligenceStudio.tsx</span><span class="chip-role">Account Digital Twin, stakeholder V/I gating</span></div><div class="comp-chip"><span class="chip-name">BusinessCaseLabView.tsx</span><span class="chip-role">4-Tier CFO table, 2D sensitivity, Board Memo MD</span></div><div class="comp-chip"><span class="chip-name">MeetingsBriefsView.tsx</span><span class="chip-role">Calendar event ingest, briefs & CRM sync gate</span></div>
+      </div>
+    </div>
+  
+    <div class="comp-row" style="border-left:3px solid #FB923C">
+      <div class="comp-label" style="color:#FB923C">Interactive Visualizations & Public Share</div>
+      <div class="comp-items">
+        <div class="comp-chip"><span class="chip-name">WarRoomVisualsV5.tsx</span><span class="chip-role">4-Tier CFO Net Value & Payback SVG + Win-Loss</span></div><div class="comp-chip"><span class="chip-name">app/share/[token]/page.tsx</span><span class="chip-role">Expiring HMAC buyer portal with live CFO edits</span></div>
+      </div>
+    </div>
+  
+    <div class="comp-row" style="border-left:3px solid #34D399">
+      <div class="comp-label" style="color:#34D399">Deterministic Engines (src/lib/agent/)</div>
+      <div class="comp-items">
+        <div class="comp-chip"><span class="chip-name">businessCaseLab.ts</span><span class="chip-role">Exact 3Y NPV, WACC, Payback & 4-tier audit</span></div><div class="comp-chip"><span class="chip-name">liveAccountEnrichment.ts</span><span class="chip-role">Firecrawl + Exa + Gemini URL-verified synthesis</span></div><div class="comp-chip"><span class="chip-name">accountIntelligence.ts</span><span class="chip-role">Deal risk scoring, staleness & signal filters</span></div><div class="comp-chip"><span class="chip-name">winLossLearning.ts</span><span class="chip-role">5-dimension Loop E retrospective (human-gated)</span></div>
+      </div>
+    </div>
+  
+    <div class="comp-row" style="border-left:3px solid #FB7185">
+      <div class="comp-label" style="color:#FB7185">Platform & Security (src/lib/platform/)</div>
+      <div class="comp-items">
+        <div class="comp-chip"><span class="chip-name">geminiDirect.ts + modelGateway.ts</span><span class="chip-role">3-key failover, 16s timeout, non-Google block</span></div><div class="comp-chip"><span class="chip-name">db.ts + auth.ts + store.ts</span><span class="chip-role">Neon PG schema-skip, RBAC, HMAC webhooks</span></div>
+      </div>
+    </div>
+  </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-dot" style="background:#22D3EE"></span>Frontend / UI</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#34D399"></span>Backend / Deterministic Math</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#A78BFA"></span>Neon PostgreSQL / Storage</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#FBBF24"></span>AI &amp; External APIs</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#FB7185"></span>Security / Governance</span>
+    </div>
+    <div>Live: https://warroom-ai-lemon.vercel.app  |  github.com/sisonpiy-droid/warroom-ai</div>
+  </footer>
 </body>
 </html>
