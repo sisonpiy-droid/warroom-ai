@@ -282,21 +282,36 @@ export function MeetingsBriefsView() {
               placeholder="Optional meeting agenda or customer email context..."
               className="w-full rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[13px] text-[#171614] placeholder:text-[#85827A] focus:border-[#B84A27] focus:outline-none"
             />
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => setShowForm(false)}
-                className="rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-1.5 text-[12.5px] font-medium text-[#171614] hover:bg-[#E1DCCF]"
+                onClick={() => {
+                  setMeetingTitle('Executive CFO Business Case & Q4 Expansion Review');
+                  setAttendeesCsv('Priya Nair <priya@stripe.com>, David Chen <david@stripe.com>');
+                  setAgendaNotes(
+                    'Review 3-year conservative vs base ROI assumptions, validate Year-1 onboarding timeline, and confirm InfoSec sign-off path.'
+                  );
+                }}
+                className="rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-1.5 text-[12px] font-medium text-[#5A5852] transition hover:border-[#B84A27] hover:text-[#B84A27]"
               >
-                Cancel
+                Pre-fill Executive Review Example (Editable)
               </button>
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-md bg-[#B84A27] px-4 py-1.5 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D] disabled:opacity-50"
-              >
-                {busy ? 'Building Brief...' : 'Generate Pre-Meeting Brief'}
-              </button>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowForm(false)}
+                  className="rounded-md border border-[#E5E0D5] bg-[#EAE6DC] px-3.5 py-1.5 text-[12.5px] font-medium text-[#171614] hover:bg-[#E1DCCF]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="rounded-md bg-[#B84A27] px-4 py-1.5 text-[12.5px] font-medium text-[#FCFBF8] transition hover:bg-[#9B3B1D] disabled:opacity-50"
+                >
+                  {busy ? 'Building Brief...' : 'Generate Pre-Meeting Brief'}
+                </button>
+              </div>
             </div>
           </form>
         )}
@@ -315,8 +330,10 @@ export function MeetingsBriefsView() {
       )}
 
       {loading ? (
-        <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-8 text-center text-[13px] text-[#85827A]">
-          Loading pre-meeting briefs...
+        <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-7 space-y-4 animate-pulse">
+          <div className="h-3 w-40 rounded bg-[#E5E0D5]" />
+          <div className="h-6 w-72 rounded bg-[#E5E0D5]" />
+          <div className="h-4 w-full max-w-xl rounded bg-[#EDE9DF]" />
         </div>
       ) : briefs.length === 0 ? (
         <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-8">

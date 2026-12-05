@@ -1300,8 +1300,34 @@ export function AccountIntelligenceStudio({
             onSubmit={handleCreateAccount}
             className="mt-5 space-y-3.5 rounded-md border border-[#B84A27]/35 bg-[#FCFBF8] p-5"
           >
-            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#B84A27]">
-              Create Persistent Org-Scoped Account Dossier
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#B84A27]">
+                Create Persistent Org-Scoped Account Dossier (Live Firecrawl + Exa + Gemini)
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#85827A]">
+                  Quick-fill real company:
+                </span>
+                {[
+                  { name: 'Stripe', domain: 'stripe.com', industry: 'Fintech & Payments Infrastructure', acv: '140000' },
+                  { name: 'Linear', domain: 'linear.app', industry: 'B2B Developer & Product Workflows', acv: '85000' },
+                  { name: 'Razorpay', domain: 'razorpay.com', industry: 'Enterprise Payments & Banking', acv: '110000' },
+                ].map((preset) => (
+                  <button
+                    key={preset.domain}
+                    type="button"
+                    onClick={() => {
+                      setNewCompany(preset.name);
+                      setNewDomain(preset.domain);
+                      setNewIndustry(preset.industry);
+                      setNewAcv(preset.acv);
+                    }}
+                    className="rounded border border-[#DDD8CC] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10.5px] text-[#5A5852] transition hover:border-[#B84A27] hover:text-[#B84A27]"
+                  >
+                    {preset.name} ({preset.domain})
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
               <input
@@ -1408,6 +1434,27 @@ export function AccountIntelligenceStudio({
         )}
       </header>
 
+      {/* Crisp Skeleton Loading State (eliminates blank canvas flash on cold load) */}
+      {loading && accounts.length === 0 && (
+        <section aria-label="Loading account dossiers" className="grid grid-cols-1 gap-6 lg:grid-cols-12 animate-pulse">
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-7 lg:col-span-8 space-y-4">
+            <div className="h-3 w-44 rounded bg-[#E5E0D5]" />
+            <div className="h-7 w-72 rounded bg-[#E5E0D5]" />
+            <div className="h-4 w-full max-w-lg rounded bg-[#EDE9DF]" />
+            <div className="grid grid-cols-3 gap-3 pt-2">
+              <div className="h-20 rounded bg-[#EDE9DF]" />
+              <div className="h-20 rounded bg-[#EDE9DF]" />
+              <div className="h-20 rounded bg-[#EDE9DF]" />
+            </div>
+          </div>
+          <div className="rounded-md border border-[#E5E0D5] bg-[#FCFBF8] p-6 lg:col-span-4 space-y-3">
+            <div className="h-3 w-32 rounded bg-[#E5E0D5]" />
+            <div className="h-14 rounded bg-[#EDE9DF]" />
+            <div className="h-14 rounded bg-[#EDE9DF]" />
+          </div>
+        </section>
+      )}
+
       {/* Honest Strict Empty-Workspace State */}
       {!loading && accounts.length === 0 && (
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -1420,8 +1467,8 @@ export function AccountIntelligenceStudio({
             </h2>
             <p className="mt-2 max-w-xl text-[14px] leading-[1.55] text-[#5A5852]">
               WarRoom AI never pre-populates fake prospect accounts, synthetic deals, or invented
-              savings. Add a real target company domain to begin mapping verified stakeholders,
-              tracking live buying signals, and building an audit-ready CFO business case.
+              savings. Add a real target company domain to scrape live signals via Firecrawl + Exa,
+              map verified stakeholders, and build an audit-ready CFO business case.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <button
@@ -1432,6 +1479,27 @@ export function AccountIntelligenceStudio({
                 <Plus className="h-3.5 w-3.5" />
                 Create First Account Dossier
               </button>
+              {[
+                { name: 'Stripe', domain: 'stripe.com', industry: 'Fintech & Payments Infrastructure', acv: '140000' },
+                { name: 'Linear', domain: 'linear.app', industry: 'B2B Developer & Product Workflows', acv: '85000' },
+                { name: 'Razorpay', domain: 'razorpay.com', industry: 'Enterprise Payments & Banking', acv: '110000' },
+              ].map((preset) => (
+                <button
+                  key={preset.domain}
+                  type="button"
+                  onClick={() => {
+                    setNewCompany(preset.name);
+                    setNewDomain(preset.domain);
+                    setNewIndustry(preset.industry);
+                    setNewAcv(preset.acv);
+                    setShowCreateForm(true);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#DDD8CC] bg-[#FFFFFF] px-3 py-2 text-[12.5px] text-[#5A5852] transition hover:border-[#B84A27] hover:text-[#B84A27]"
+                >
+                  <span>Research {preset.name}</span>
+                  <span className="font-mono text-[10.5px] text-[#85827A]">({preset.domain})</span>
+                </button>
+              ))}
             </div>
           </div>
 

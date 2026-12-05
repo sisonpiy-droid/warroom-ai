@@ -389,6 +389,66 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
     });
   };
 
+  const handleLoadIllustrativeDiscoveryBaseline = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    setInputs((prev) => ({
+      ...prev,
+      baselineEfficiencyPct: {
+        ...prev.baselineEfficiencyPct,
+        value: 52,
+        epistemicTier: 'seller_assumption',
+        sourceNote: `Illustrative pre-automation workflow efficiency (52%) loaded by user on ${today} — validate during discovery.`,
+      },
+      employeeHoursPerMonth: {
+        ...prev.employeeHoursPerMonth,
+        value: 720,
+        epistemicTier: 'seller_assumption',
+        sourceNote: `Illustrative 45-person team × 4 hrs/wk manual prep (720 hrs/mo) — replace with customer-confirmed hours.`,
+      },
+      fullyLoadedHourlyRateUsd: {
+        ...prev.fullyLoadedHourlyRateUsd,
+        value: 68,
+        epistemicTier: 'seller_assumption',
+        sourceNote: `Illustrative fully-loaded enterprise hourly rate ($68/hr) — replace with CFO-verified wage band.`,
+      },
+      productivityImprovementPct: {
+        ...prev.productivityImprovementPct,
+        value: 38,
+        epistemicTier: 'seller_assumption',
+        sourceNote: `Conservative pilot hypothesis (38% manual workflow compression) — subject to 30-day pilot validation.`,
+      },
+      implementationCostUsd: {
+        ...prev.implementationCostUsd,
+        value: 25000,
+        epistemicTier: 'seller_assumption',
+        sourceNote: `Estimated Year-1 onboarding, CRM integration, and enablement cost.`,
+      },
+      annualSoftwareLicenseUsd: {
+        ...prev.annualSoftwareLicenseUsd,
+        value: 75000,
+        epistemicTier: 'seller_assumption',
+        sourceNote: `Estimated annual enterprise license.`,
+      },
+      annualInternalOperatingCostUsd: {
+        ...prev.annualInternalOperatingCostUsd,
+        value: 15000,
+        epistemicTier: 'seller_assumption',
+        sourceNote: `Estimated annual internal governance & admin overhead.`,
+      },
+      rampMonths: {
+        ...prev.rampMonths,
+        value: 3,
+        epistemicTier: 'seller_assumption',
+        sourceNote: `Estimated 3-month phased rollout across revenue teams.`,
+      },
+    }));
+    setDirty(true);
+    setBanner({
+      ok: true,
+      text: 'Loaded editable illustrative discovery baseline (every line item explicitly tagged Seller Assumption). Edit any number or click Save 4-Tier Model.',
+    });
+  };
+
   const sections: Array<{
     id: 'operating_baseline' | 'productivity_value' | 'implementation_operating_costs';
     title: string;
@@ -434,6 +494,15 @@ export function BusinessCaseLabView({ onNavigateToAccounts }: BusinessCaseLabVie
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {report.baselineSummary.addressableCostBaseUsd === 0 && (
+              <button
+                type="button"
+                onClick={handleLoadIllustrativeDiscoveryBaseline}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#B84A27]/40 bg-[#FAF0EC] px-3.5 py-2 text-[13px] font-medium text-[#B84A27] transition hover:bg-[#F5E4DC]"
+              >
+                Load Editable Discovery Baseline
+              </button>
+            )}
             <button
               type="button"
               onClick={handleExportBoardMemo}
