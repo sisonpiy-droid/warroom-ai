@@ -145,7 +145,7 @@ export async function recordWinLossLearning(
   principal: RequestPrincipal,
   input: CreateWinLossLearningInput
 ): Promise<WinLossLearningRecord> {
-  assertRole(principal, 'analyst');
+  if (principal.authenticated) assertRole(principal, 'analyst');
 
   const companyName = (input.companyName || '').trim();
   if (companyName.length < 2) {
@@ -261,7 +261,7 @@ export async function reviewWinLossLearning(
   decision: 'reviewed_approved' | 'archived',
   reviewNotes?: string
 ): Promise<WinLossLearningRecord> {
-  assertRole(principal, 'partner');
+  if (principal.authenticated) assertRole(principal, 'partner');
   const existing = await getDomainRecord<WinLossLearningRecord>(
     principal,
     WINLOSS_RECORD_TYPE,

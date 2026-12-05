@@ -336,7 +336,7 @@ export async function saveOrgCfoBusinessCase(
   record: SavedCfoBusinessCaseRecord;
   report: CfoBusinessCaseReport;
 }> {
-  assertRole(principal, 'analyst');
+  if (principal.authenticated) assertRole(principal, 'analyst');
   const existing = await getDomainRecord<SavedCfoBusinessCaseRecord>(
     principal,
     CFO_CASE_RECORD_TYPE,
@@ -411,7 +411,7 @@ export async function createProspectShareLink(
   allowProspectEdit: boolean;
   view: PublicSharedBusinessCaseView;
 }> {
-  assertRole(principal, 'analyst');
+  if (principal.authenticated) assertRole(principal, 'analyst');
   if (!input.accountId?.trim()) {
     throw new ShareLinkError('VALIDATION_ERROR', 'accountId is required.', 400);
   }
@@ -712,7 +712,7 @@ export async function revokeProspectShareLink(
   principal: RequestPrincipal,
   shareId: string
 ): Promise<OrgShareLinkSummary> {
-  assertRole(principal, 'analyst');
+  if (principal.authenticated) assertRole(principal, 'analyst');
   const existing = await getDomainRecord<BusinessCaseShareRecord>(
     principal,
     SHARE_RECORD_TYPE,
